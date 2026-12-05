@@ -143,7 +143,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-V1 | End-to-end test | Completed |
 | TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Completed |
-| TR-M3 | MLP experiment definitions | In progress |
+| TR-M3 | MLP experiment definitions | Completed |
 | TR-V2 | Real datasets | Not started |
 
 Dependencies, in the order work can start:
@@ -1226,7 +1226,7 @@ Tests in `training/tests/test_mlp_trainer.py`.
 ### TR-M3 MLP experiment definitions
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-M2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Fam 6; TD 7
@@ -1235,7 +1235,7 @@ Tests in `training/tests/test_mlp_trainer.py`.
 they work with the framework.
 
 - `experiments/mlp/mlp-coarse.json`: exactly the definition in `Fam` 6
-  (`kFold` with 5 folds, comparator `byMetric` on `logLoss` with direction
+  (`kFold` with 5 folds, comparator `byMetric` on `log_loss` with direction
   `min`, `hiddenLayers` 1, 2, 3, `hiddenUnits` 64, 128, 256 and
   `learningRate` a log range from 0.0001 to 0.01 with a count of 3). It
   enumerates 27 candidates.
@@ -1246,15 +1246,15 @@ they work with the framework.
 
 **Acceptance criteria.**
 
-- [ ] Both files load with the definitions loader, their `name` equals the file
+- [x] Both files load with the definitions loader, their `name` equals the file
       name, and they enumerate 27 and 9 candidates.
-- [ ] Every candidate of both definitions passes the MLP trainer's validation.
-- [ ] A copy of `mlp-coarse` with its space cut to two candidates and
+- [x] Every candidate of both definitions passes the MLP trainer's validation.
+- [x] A copy of `mlp-coarse` with its space cut to two candidates and
       `maxEpochs` set to a small value runs through `wand-train explore` on a
       synthetic training set and leaves the files of `TD` 8 with a ranking.
-- [ ] `wand-train train` on that run trains the best candidate and leaves the
+- [x] `wand-train train` on that run trains the best candidate and leaves the
       model and report of `TD` 10, and the model loads in the library.
-- [ ] The tests need no real dataset and run in seconds.
+- [x] The tests need no real dataset and run in seconds.
 
 **Implementation notes.** The test lives in
 `training/tests/test_mlp_experiments.py`. The reduced definition can be

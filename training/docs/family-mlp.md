@@ -136,12 +136,12 @@ machines, so the requirement of exact repeatability (N1) holds per machine.
 
 | Metric | Meaning |
 |---|---|
-| `epochsRun` | Epochs trained, including those without improvement |
-| `bestEpoch` | Epoch of the kept weights |
-| `stoppingLogLoss` | Stopping-set log loss at the kept epoch |
-| `parameterCount` | Number of weights and biases |
+| `epochs_run` | Epochs trained, including those without improvement |
+| `best_epoch` | Epoch of the kept weights |
+| `stopping_log_loss` | Stopping-set log loss at the kept epoch |
+| `parameter_count` | Number of weights and biases |
 
-`timePerGestureMs` is measured through the same numpy forward pass that
+`time_per_gesture_ms` is measured through the same numpy forward pass that
 inference uses, so it shows what the live system pays.
 
 ## 5. Cost of an exploration
@@ -170,7 +170,7 @@ A definition is a file in `experiments/mlp/` in the format of
   "validation": {"scheme": "kFold", "folds": 5},
   "comparator": {
     "name": "byMetric",
-    "settings": {"metric": "logLoss", "direction": "min"}
+    "settings": {"metric": "log_loss", "direction": "min"}
   },
   "hyperparameters": {
     "hiddenLayers": [1, 2, 3],
@@ -188,9 +188,10 @@ A definition is a file in `experiments/mlp/` in the format of
   `weightDecay` of 0.00001, 0.0001 and 0.001, 9 candidates) and is edited by
   hand after reading the coarse report.
 
-The comparator ranks by `logLoss`. Log loss scores the probabilities, which
+The comparator ranks by `log_loss`. Log loss scores the probabilities, which
 the confidence threshold relies on, and separates candidates that tie on
-accuracy. A definition may use `accuracy` instead.
+accuracy. A definition may use `accuracy` instead. Metric names are snake
+case, as in the results files.
 
 ## 7. Saved model
 
@@ -254,8 +255,8 @@ library at all: it is a dependency of the training tool, declared in its
   loads without pickle. The library classifier, loaded with no network library
   installed, gives probabilities equal to the trainer's to within 1e-5, that
   sum to 1; batch and single predictions agree.
-- **Metrics**: `epochsRun`, `bestEpoch`, `stoppingLogLoss` and
-  `parameterCount` are reported; `parameterCount` equals the count computed by
+- **Metrics**: `epochs_run`, `best_epoch`, `stopping_log_loss` and
+  `parameter_count` are reported; `parameter_count` equals the count computed by
   hand for a small network.
 - **Definitions**: `mlp-coarse` and `mlp-fine` pass the framework's definition
   checks and enumerate the expected number of candidates.
