@@ -143,7 +143,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-V1 | End-to-end test | Completed |
 | TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Completed |
-| TR-M3 | MLP experiment definitions | Not started |
+| TR-M3 | MLP experiment definitions | In progress |
 | TR-V2 | Real datasets | Not started |
 
 Dependencies, in the order work can start:
@@ -1226,7 +1226,7 @@ Tests in `training/tests/test_mlp_trainer.py`.
 ### TR-M3 MLP experiment definitions
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-M2, TR-A5, TR-A6
 - **Requirements**: R4, N4
 - **Design**: Fam 6; TD 7
