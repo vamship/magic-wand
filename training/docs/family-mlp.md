@@ -37,7 +37,7 @@ evaluates with numpy alone.
   implements the network's forward pass with numpy and registers itself as
   the loader of the family `mlp`.
 - **Experiment definitions**: Files in `experiments/mlp/` that explore the
-  hyperparameters of section 4.
+  hyperparameters of section 3.3.
 
 The trainer fits and saves; the classifier loads and predicts. They share only
 the saved form (section 7), so the library has no dependency on the training
@@ -57,8 +57,8 @@ of a frame-height, the duration is seconds), and a network trains poorly on
 unscaled inputs. The trainer standardizes every one of the 190 inputs to zero
 mean and unit standard deviation, using the mean and standard deviation of
 the training set it is given. An input with a standard deviation of zero is
-left unscaled. The means and deviations are saved with the model and applied
-before the first layer at inference.
+given a deviation of 1, which leaves it unscaled. The means and deviations
+are saved with the model and applied before the first layer at inference.
 
 ### 3.2 Network
 
@@ -183,8 +183,10 @@ A definition is a file in `experiments/mlp/` in the format of
   This gives 27 candidates.
 
 - `mlp-fine`: a narrow search around the best candidate of a coarse run,
-  adding `dropout` and `weightDecay`. Its ranges are edited by hand after
-  reading the coarse report.
+  adding `dropout` and `weightDecay`. It is provided with values around the
+  defaults (2 layers of 128 units, `dropout` of 0, 0.1 and 0.3, and a
+  `weightDecay` of 0.00001, 0.0001 and 0.001, 9 candidates) and is edited by
+  hand after reading the coarse report.
 
 The comparator ranks by `logLoss`. Log loss scores the probabilities, which
 the confidence threshold relies on, and separates candidates that tie on
@@ -197,11 +199,12 @@ the form of `lib/docs/design.md`, section 13:
 
 - `classifier.json`: the common fields, with the family `mlp`, and the
   hyperparameter values.
-- `classifier` is a single `.npz` file of arrays, with no code and no pickled
+- `model.npz` is a single file of arrays, with no code and no pickled
   objects:
-  - `means` and `deviations`: the 190 scaling values;
+  - `means` and `deviations`: the 190 scaling values each;
   - `weights0`, `biases0`, `weights1`, `biases1`, ...: the linear layers in
-    order, the last one having one output per label;
+    order, the last one having one output per label. A weights array has one row
+    per input and one column per output;
   - `activation`: the name, `relu` or `tanh`.
 
 Dropout is a training device and is not saved. The weights are those of the
@@ -211,7 +214,8 @@ best epoch (section 4).
 scales the gesture with the saved means and deviations, applies each linear
 layer and activation, and applies a softmax to the last output. It needs numpy
 only. A batch is a matrix product per layer, so batch and single predictions
-agree.
+agree. The trainer predicts with this same classifier, built from its arrays in
+memory, so the metrics describe what inference computes.
 
 The network library is therefore not an optional dependency of the shared
 library at all: it is a dependency of the training tool, declared in its
@@ -272,11 +276,3 @@ library at all: it is a dependency of the training tool, declared in its
 | N2 | 3.1, 4 |
 | N4 | 5 |
 | N6 | 7 |
-
-## 11. To Do
-
-- Tasks: the trainer, the library classifier and the experiment definitions
-  of this family are added to `training/docs/tasks.md` once this document is
-  approved.
-- Dependencies: PyTorch is added to the training tool's `pyproject.toml` by
-  the trainer task.
