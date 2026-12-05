@@ -1205,14 +1205,17 @@ when a network is built, not when `wand-train` starts.
       disabled.
 - [ ] `wand-train` knows the family `mlp` without a test registering it; an
       unknown family is still an error.
+- [ ] The fake family's register and unregister helpers still work beside the
+      real families.
 - [ ] `torch` and any other new dependency are declared in
       `training/pyproject.toml`, `uv.lock` is up to date, and the tests of the
       whole repository pass.
 - [ ] The tests use small networks and data and run in seconds.
 
-**Implementation notes.** `wand_train/trainers/mlp.py` and a function such as
-`register_builtin_families` in `trainers/registry.py` (or a new module) called
-from `cli.py`. Use `torch.manual_seed`, a `torch.Generator` for shuffling,
+**Implementation notes.** `wand_train/trainers/mlp.py`, and
+`register_builtin_families` in a new `trainers/builtin.py` (not in
+`registry.py`, which the trainer imports), called at the start of `main()` in
+`cli.py`. Use `torch.manual_seed`, a `torch.Generator` for shuffling,
 `torch.use_deterministic_algorithms(True)` and `torch.set_num_threads(1)` if
 results differ between runs. A numpy `RandomState` or scikit-learn's
 `train_test_split` with `stratify` can draw the stopping set. Prefer a
