@@ -142,7 +142,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A9 | Reporter | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-M1 | MLP classifier | Completed |
-| TR-M2 | MLP trainer | Not started |
+| TR-M2 | MLP trainer | In progress |
 | TR-M3 | MLP experiment definitions | Not started |
 | TR-V2 | Real datasets | Not started |
 
@@ -1110,7 +1110,7 @@ and `json`, not with the trainer, which does not exist yet.
 ### TR-M2 MLP trainer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-A3, TR-M1
 - **Requirements**: R3.1, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Fam 3, 4, 7; TD 6
