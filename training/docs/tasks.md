@@ -141,7 +141,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
 | TR-V1 | End-to-end test | Completed |
-| TR-M1 | MLP classifier | Not started |
+| TR-M1 | MLP classifier | In progress |
 | TR-M2 | MLP trainer | Not started |
 | TR-M3 | MLP experiment definitions | Not started |
 | TR-V2 | Real datasets | Not started |
@@ -1041,7 +1041,7 @@ it.
 ### TR-M1 MLP classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Fam 7; Lib 13
