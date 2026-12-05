@@ -141,7 +141,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
 | TR-V1 | End-to-end test | Completed |
-| TR-M1 | MLP classifier | Not started |
+| TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Not started |
 | TR-M3 | MLP experiment definitions | Not started |
 | TR-V2 | Real datasets | Not started |
@@ -1041,7 +1041,7 @@ it.
 ### TR-M1 MLP classifier
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: TR-L2
 - **Requirements**: R3.5, N6
 - **Design**: Fam 7; Lib 13
@@ -1084,21 +1084,21 @@ first so that large values do not overflow. It returns probabilities as
 
 **Acceptance criteria.**
 
-- [ ] For a small model whose weights are set by hand (two hidden layers,
+- [x] For a small model whose weights are set by hand (two hidden layers,
       three labels), the probabilities equal values computed by hand, for
       `relu` and for `tanh`.
-- [ ] The probabilities sum to 1 (to 1e-6), also for inputs that make the last
+- [x] The probabilities sum to 1 (to 1e-6), also for inputs that make the last
       layer's outputs very large (no overflow), and the label and confidence
       follow `TR-L2`.
-- [ ] Batch and single predictions agree.
-- [ ] `load` of a saved folder finds the family with no explicit registration.
-- [ ] Each invalid `model.npz` in the list above is rejected with a message
+- [x] Batch and single predictions agree.
+- [x] `load` of a saved folder finds the family with no explicit registration.
+- [x] Each invalid `model.npz` in the list above is rejected with a message
       that names the problem (one test each).
-- [ ] A file that holds a pickled object array is rejected, and no pickle is
+- [x] A file that holds a pickled object array is rejected, and no pickle is
       ever loaded.
-- [ ] With `torch` made unimportable in the test (for example by setting
+- [x] With `torch` made unimportable in the test (for example by setting
       `sys.modules["torch"]` to `None`), a model loads and predicts.
-- [ ] A classifier built from arrays in memory predicts the same as one loaded
+- [x] A classifier built from arrays in memory predicts the same as one loaded
       from a folder holding the same arrays.
 
 **Implementation notes.** `wand_core/classifiers/mlp.py`. Register in the

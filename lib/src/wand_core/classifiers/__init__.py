@@ -10,6 +10,9 @@ from wand_core.classifiers.errors import (
     UnknownFamilyError,
     UnsupportedFormatVersionError,
 )
+
+# Importing the MLP module registers the family "mlp".
+from wand_core.classifiers.mlp import MlpClassifier
 from wand_core.classifiers.registry import (
     load,
     register_family,
@@ -21,6 +24,7 @@ __all__ = [
     "Classifier",
     "ClassifierError",
     "InvalidClassifierFileError",
+    "MlpClassifier",
     "MissingClassifierFileError",
     "MissingDependencyError",
     "NormalizationMismatchError",
