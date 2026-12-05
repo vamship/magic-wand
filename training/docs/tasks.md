@@ -1,6 +1,6 @@
 # Training Subsystem - Tasks
 
-> **Version** 2 | **Updated** 2026-11-27 | **Approved**
+> **Version** 3 | **Updated** 2026-12-04 | **Draft**
 
 ## 1. Overview
 
@@ -21,14 +21,15 @@ The work covers the shared library's normalizer and classifier loading
 layout and the dataset discovery that training needs are in
 `data-collection/docs/tasks.md` (DC-F3 and DC-L12).
 
-**Families are not tasked yet.** The classifier families are open
-(`docs/architecture.md`, section 3.2). The tasks here build the framework,
-and test it with a fake family. Before a real family such as Naive Bayes, an
-SVM, a random forest or an MLP is implemented, it needs a design document of
-its own (`training/docs/design.md`, section 14), and then tasks for its
-trainer, its classifier and its experiment definition. Those documents and
-tasks are added when the families are brought in, and they are needed before
-exploration and training can be run on real data (TR-V2).
+**Families are tasked one at a time.** The classifier families are open
+(`docs/architecture.md`, section 3.2). The framework tasks (groups L and A)
+build the framework and test it with a fake family. Before a real family is
+implemented, it needs a design document of its own
+(`training/docs/design.md`, section 14), and then tasks for its trainer, its
+classifier and its experiment definitions. The MLP is designed and tasked
+(group M, section 10). Naive Bayes, a support vector machine and a random
+forest are not yet. At least one real family is needed before exploration and
+training can be run on real data (TR-V2).
 
 ## 2. How to use this document
 
@@ -58,6 +59,7 @@ Short names are used for documents:
 
 - **Req**: `training/docs/requirements.md`
 - **TD**: `training/docs/design.md`
+- **Fam**: `training/docs/family-mlp.md`
 - **Lib**: `lib/docs/design.md`
 - **DH**: `docs/data-handling.md`
 - **Arch**: `docs/architecture.md`
@@ -125,6 +127,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-D1 | Requirements | Completed |
 | TR-D2 | Design | Completed |
 | TR-D3 | Task list | In progress |
+| TR-D4 | MLP family design | In progress |
 | TR-F1 | Training package and tooling | Completed |
 | TR-L1 | Normalizer | Completed |
 | TR-L2 | Classifier loading | Completed |
@@ -138,6 +141,9 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A8 | Final training and models | Completed |
 | TR-A9 | Reporter | Completed |
 | TR-V1 | End-to-end test | Completed |
+| TR-M1 | MLP classifier | Not started |
+| TR-M2 | MLP trainer | Not started |
+| TR-M3 | MLP experiment definitions | Not started |
 | TR-V2 | Real datasets | Not started |
 
 Dependencies, in the order work can start:
@@ -154,6 +160,10 @@ Dependencies, in the order work can start:
                                           TR-A8 <-------------+
                                               v
                                           TR-A9 --> TR-V1 --> TR-V2
+                                                            ^
+ TR-L2 --> TR-M1 --> TR-M2 --> TR-M3 -----------------------+
+                       ^         ^
+                     TR-A3    TR-A5, TR-A6
 ```
 
 ## 4. Coverage of the design
@@ -168,20 +178,31 @@ Every part of the approved design is assigned to at least one task.
 | 5.1 Normalization | TR-L1 |
 | 5.2 Format | TR-A1 |
 | 5.3 Access and splitting | TR-A2 |
-| 6 Trainers | TR-A3, and the family tasks to come |
+| 6 Trainers | TR-A3, TR-M2 |
 | 7 Experiment definitions | TR-A4 |
 | 8 Explorer | TR-A5, TR-A6 |
 | 9 Final training and evaluation | TR-A7, TR-A8 |
 | 10 Reports and models | TR-A8, TR-A9 |
 | 11 Commands | TR-A1, TR-A6, TR-A8, TR-A9 |
 | 12 Testing | each task, TR-V1 |
+| 14 To Do (family designs) | TR-D4, TR-M1 to TR-M3 |
+
+| Fam section | Tasks |
+|---|---|
+| 2 Components | TR-M1 to TR-M3 |
+| 3 The model | TR-M2 |
+| 4 Training | TR-M2 |
+| 5 Cost of an exploration | TR-V2 |
+| 6 Experiment definitions | TR-M3 |
+| 7 Saved model | TR-M1, TR-M2 |
+| 9 Testing | each task |
 
 | Requirement | Tasks |
 |---|---|
 | R1 Training data | TR-L1, TR-A1 |
 | R2 Access | TR-A2 |
-| R3 Trainers | TR-A3, TR-L2 |
-| R4 Experiment definitions | TR-A4 |
+| R3 Trainers | TR-A3, TR-L2, TR-M1, TR-M2 |
+| R4 Experiment definitions | TR-A4, TR-M3 |
 | R5 Exploration | TR-A5, TR-A6 |
 | R6 Training and evaluation | TR-A7, TR-A8 |
 | R7 Reports and models | TR-A8, TR-A9 |
@@ -207,6 +228,13 @@ Every part of the approved design is assigned to at least one task.
 - **Status**: In progress
 - **Description**: This document. Family designs and the tasks for the
   families are added later, as described in section 1.
+
+### TR-D4 MLP family design
+
+- **Type**: docs
+- **Status**: In progress
+- **Description**: `training/docs/family-mlp.md`, the design of the MLP
+  family, and its tasks in section 10 of this document.
 
 ## 6. Foundation tasks
 
@@ -976,14 +1004,14 @@ the synthetic dataset helper of TR-A1.
 
 - **Type**: test
 - **Status**: Not started
-- **Depends on**: TR-V1, DC-F3, and the tasks of at least one real family
+- **Depends on**: TR-V1, DC-F3, TR-M3, and the tasks of any other family
 - **Requirements**: N4
-- **Design**: TD 5.2, 8, 9
+- **Design**: TD 5.2, 8, 9; Fam 5
 
 **Description.** Run the tool by hand on the real datasets in `data/` with each
 family that has been implemented, and check the results. This task can start
-only when the families are designed and implemented (section 1). Record what
-was found in `docs/notes.md` or in the task.
+only when at least one family is designed and implemented (section 1). Record
+what was found in `docs/notes.md` or in the task.
 
 **Acceptance criteria.**
 
@@ -992,8 +1020,243 @@ was found in `docs/notes.md` or in the task.
 - [ ] An exploration and a training run complete for each implemented family;
       reports and models are in `reports/` and `models/`.
 - [ ] The exploration times are reasonable on a laptop (N4); slow ones are
-      noted.
+      noted. For the MLP, `mlp-coarse` is run on the real training data, then
+      `mlp-fine` around its best candidate, and the best candidate of the
+      fine run is trained; the times and the chosen hyperparameters are
+      recorded.
+- [ ] A saved MLP loads and predicts in an environment where PyTorch is not
+      installed (N6).
 - [ ] A person reads one exploration report and one training report and
       confirms they are understandable.
 - [ ] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
+
+## 10. MLP family tasks
+
+The MLP is the first real family. Its design is `Fam`
+(`training/docs/family-mlp.md`); the group letter is `M`. The classifier in the
+library comes first, because the trainer saves what it loads and predicts with
+it.
+
+### TR-M1 MLP classifier
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-L2
+- **Requirements**: R3.5, N6
+- **Design**: Fam 7; Lib 13
+
+**Description.** The library side of the `mlp` family in `wand-core`: load a
+saved MLP and predict with numpy only.
+
+A saved MLP is a folder with `classifier.json` (family `mlp`) and `model.npz`
+(`Fam` 7). `model.npz` holds these arrays and nothing else:
+
+- `means` and `deviations`: one value each per input, 190 numbers (the
+  normalized gesture's size for the classifier's `points`). Deviations are
+  never zero (the trainer stores 1 for a constant input).
+- `weights0`, `biases0`, `weights1`, `biases1`, and so on, without gaps: the
+  linear layers in order. `weightsN` has one row per input of the layer and
+  one column per output; `biasesN` has one value per output. The first layer
+  has 190 inputs, each layer's inputs are the previous layer's outputs, and
+  the last layer has one output per label in `classifier.json`.
+- `activation`: a string, `relu` or `tanh`, the activation after every layer
+  but the last.
+
+The classifier computes `(gesture - means) / deviations`, then for each layer
+but the last `activation(inputs @ weights + biases)`, then the last layer
+without an activation, then a softmax. The softmax subtracts the row maximum
+first so that large values do not overflow. It returns probabilities as
+`Classifier.predict_probabilities` requires (`TR-L2`).
+
+- The loader reads `model.npz` with pickling disabled, and rejects with a clear
+  `ClassifierError` (a subclass or the existing `InvalidClassifierFileError`)
+  that names the problem: a missing file, a missing array, a layer whose shape
+  does not follow from the previous one, a first layer that does not take 190
+  inputs, a last layer whose outputs differ from the number of labels, a
+  `means` or `deviations` array of the wrong length, and an unknown
+  activation.
+- The family registers its loader so that `load(folder)` finds it without the
+  caller registering anything.
+- The classifier can also be built directly from the arrays, the labels and
+  the number of points, without a folder. The trainer (TR-M2) uses this.
+- Nothing in this family imports PyTorch, scikit-learn or `wand_train`.
+
+**Acceptance criteria.**
+
+- [ ] For a small model whose weights are set by hand (two hidden layers,
+      three labels), the probabilities equal values computed by hand, for
+      `relu` and for `tanh`.
+- [ ] The probabilities sum to 1 (to 1e-6), also for inputs that make the last
+      layer's outputs very large (no overflow), and the label and confidence
+      follow `TR-L2`.
+- [ ] Batch and single predictions agree.
+- [ ] `load` of a saved folder finds the family with no explicit registration.
+- [ ] Each invalid `model.npz` in the list above is rejected with a message
+      that names the problem (one test each).
+- [ ] A file that holds a pickled object array is rejected, and no pickle is
+      ever loaded.
+- [ ] With `torch` made unimportable in the test (for example by setting
+      `sys.modules["torch"]` to `None`), a model loads and predicts.
+- [ ] A classifier built from arrays in memory predicts the same as one loaded
+      from a folder holding the same arrays.
+
+**Implementation notes.** `wand_core/classifiers/mlp.py`. Register in the
+registry at import of `wand_core.classifiers` (a lazy loader function is fine),
+without importing anything but numpy. Tests in
+`lib/tests/test_classifiers_mlp.py`; write the folder in the test with numpy
+and `json`, not with the trainer, which does not exist yet.
+
+### TR-M2 MLP trainer
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-A3, TR-M1
+- **Requirements**: R3.1, R3.4, R3.6, R3.7, N1, N2, N3, N5
+- **Design**: Fam 3, 4, 7; TD 6
+
+**Description.** The trainer of the `mlp` family, a subclass of the trainer
+base (`TR-A3`), and the registration of real families with the command line.
+
+*Hyperparameters.* The trainer declares these (snake case in Python, camel
+case in definitions and files; `Fam` 3.3). `validate` fills in the defaults and
+rejects an unknown name, a wrong kind and an out-of-range value, naming the
+hyperparameter, as `TR-A3` requires.
+
+| Name | Kind | Default | Minimum | Maximum or choices |
+|---|---|---|---|---|
+| `hidden_layers` | int | 2 | 1 | 6 |
+| `hidden_units` | int | 128 | 4 | 1024 |
+| `activation` | choice | `relu` | | `relu`, `tanh` |
+| `dropout` | float | 0.1 | 0 | 0.8 |
+| `learning_rate` | float | 0.001 | 0.00001 | 0.1 |
+| `weight_decay` | float | 0.0001 | 0 | 0.1 |
+| `batch_size` | int | 64 | 8 | 1024 |
+| `max_epochs` | int | 200 | 1 | 2000 |
+| `patience` | int | 15 | 1 | 200 |
+
+*Training* (`Fam` 4), on the training set the trainer is given:
+
+1. Compute the mean and standard deviation of every input from the training
+   set. Replace a deviation of zero with 1. Scale the training set and the
+   evaluation set with them.
+2. Split off a stopping set of 10% of the training set, stratified by label
+   and drawn with the seed. A label with two or more gestures puts at least
+   one in the stopping set; a label with one gesture stays in the fitting set.
+   The rest is the fitting set. The evaluation set is not used for any
+   decision.
+3. Build a network of `hidden_layers` layers of `hidden_units` units with the
+   activation and dropout after each, and a last linear layer with one output
+   per label (the trainer's label order). Initialize with a seeded He (`relu`)
+   or Glorot (`tanh`) uniform scheme and zero biases. Optimize with Adam
+   (`learning_rate`, `weight_decay`) on the cross-entropy loss, in shuffled
+   batches of `batch_size`.
+4. After each epoch compute the log loss on the stopping set. Keep a copy of
+   the weights whenever it is the lowest so far. Stop when it has not improved
+   for `patience` epochs or after `max_epochs`. Restore the best weights.
+5. Convert the weights to numpy arrays (`Fam` 7) and build the library's MLP
+   classifier from them (`TR-M1`). `predict_probabilities` of the trainer
+   calls that classifier, so the metrics and the timing
+   (`time_per_gesture_ms`) describe what inference computes.
+
+*Saving.* `write_model` writes `model.npz` as `TR-M1` describes, with
+`np.savez` and no pickled objects. `classifier.json` is written by the base
+with `family` `mlp` and, from the model store, the hyperparameter values.
+
+*Metrics.* Besides the standard metrics: `epochs_run`, `best_epoch` (counted
+from 1), `stopping_log_loss` (at the best epoch) and `parameter_count` (all
+weights and biases).
+
+*Reproducibility.* Seed the random choices with the run's seed: the stopping
+split, the initialization, the shuffles and the dropout. Train on the CPU with
+deterministic algorithms enabled. The same training set, hyperparameters and
+seed give identical weights on one machine.
+
+*Registration.* A function that registers every real family's trainer is
+called when `wand-train` starts, so that `explore` and `train` can use the
+family named in a definition. This is the place where a later family adds
+itself. The fake family stays registered by tests only. PyTorch is imported
+when a network is built, not when `wand-train` starts.
+
+**Acceptance criteria.**
+
+- [ ] The defaults, and each unknown name, wrong kind and out-of-range value
+      above, behave as `TR-A3` requires (one test for each kind of error).
+- [ ] The means and deviations come from the training set given: with an
+      evaluation set whose values differ greatly from the training set, the
+      saved means equal those of the training set. A constant input is saved
+      with deviation 1.
+- [ ] The stopping set is a stratified 10% of the training set, shares no
+      gesture with the fitting set, and contains no gesture of the evaluation
+      set.
+- [ ] On a synthetic training set whose stopping loss stops improving, training
+      ends `patience` epochs after the best epoch, `best_epoch` and
+      `epochs_run` are correct, and the weights are those of the best epoch
+      (the saved model's stopping loss equals `stopping_log_loss`). With a
+      small `max_epochs` training ends there.
+- [ ] On a synthetic set of distinct shapes, the trained network reaches high
+      accuracy (a threshold stated in the test, far above chance).
+- [ ] Two runs with the same seed give identical saved arrays; different seeds
+      give different ones.
+- [ ] `parameter_count` equals the hand-computed count for a small network.
+- [ ] The saved folder loads with the library's `load`, with `torch` made
+      unimportable, and predicts the same probabilities as the trainer (to
+      1e-5), the probabilities sum to 1, and `model.npz` loads with pickling
+      disabled.
+- [ ] `wand-train` knows the family `mlp` without a test registering it; an
+      unknown family is still an error.
+- [ ] The fake family's register and unregister helpers still work beside the
+      real families.
+- [ ] `torch` and any other new dependency are declared in
+      `training/pyproject.toml`, `uv.lock` is up to date, and the tests of the
+      whole repository pass.
+- [ ] The tests use small networks and data and run in seconds.
+
+**Implementation notes.** `wand_train/trainers/mlp.py`, and
+`register_builtin_families` in a new `trainers/builtin.py` (not in
+`registry.py`, which the trainer imports), called at the start of `main()` in
+`cli.py`. Use `torch.manual_seed`, a `torch.Generator` for shuffling,
+`torch.use_deterministic_algorithms(True)` and `torch.set_num_threads(1)` if
+results differ between runs. A numpy `RandomState` or scikit-learn's
+`train_test_split` with `stratify` can draw the stopping set. Prefer a
+full-batch evaluation of the stopping loss each epoch. Copy the best weights
+with `state_dict` and `copy.deepcopy`. Synthetic data: the helper of `TR-A1`.
+Tests in `training/tests/test_mlp_trainer.py`.
+
+### TR-M3 MLP experiment definitions
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: TR-M2, TR-A5, TR-A6
+- **Requirements**: R4, N4
+- **Design**: Fam 6; TD 7
+
+**Description.** The two experiment definitions of the family, and a test that
+they work with the framework.
+
+- `experiments/mlp/mlp-coarse.json`: exactly the definition in `Fam` 6
+  (`kFold` with 5 folds, comparator `byMetric` on `logLoss` with direction
+  `min`, `hiddenLayers` 1, 2, 3, `hiddenUnits` 64, 128, 256 and
+  `learningRate` a log range from 0.0001 to 0.01 with a count of 3). It
+  enumerates 27 candidates.
+- `experiments/mlp/mlp-fine.json`: `kFold` with 5 folds, the same comparator,
+  `hiddenLayers` [2], `hiddenUnits` [128], `activation` ["relu"],
+  `learningRate` [0.001], `dropout` [0, 0.1, 0.3] and `weightDecay` a log
+  range from 0.00001 to 0.001 with a count of 3. It enumerates 9 candidates.
+
+**Acceptance criteria.**
+
+- [ ] Both files load with the definitions loader, their `name` equals the file
+      name, and they enumerate 27 and 9 candidates.
+- [ ] Every candidate of both definitions passes the MLP trainer's validation.
+- [ ] A copy of `mlp-coarse` with its space cut to two candidates and
+      `maxEpochs` set to a small value runs through `wand-train explore` on a
+      synthetic training set and leaves the files of `TD` 8 with a ranking.
+- [ ] `wand-train train` on that run trains the best candidate and leaves the
+      model and report of `TD` 10, and the model loads in the library.
+- [ ] The tests need no real dataset and run in seconds.
+
+**Implementation notes.** The test lives in
+`training/tests/test_mlp_experiments.py`. The reduced definition can be
+written to a temporary folder by the test, from the committed file. Running
+the real definitions on real data is `TR-V2`.
