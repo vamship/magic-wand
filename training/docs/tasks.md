@@ -142,7 +142,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-A9 | Reporter | Completed |
 | TR-V1 | End-to-end test | Completed |
 | TR-M1 | MLP classifier | Completed |
-| TR-M2 | MLP trainer | In progress |
+| TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Not started |
 | TR-V2 | Real datasets | Not started |
 
@@ -1110,7 +1110,7 @@ and `json`, not with the trainer, which does not exist yet.
 ### TR-M2 MLP trainer
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: TR-A3, TR-M1
 - **Requirements**: R3.1, R3.4, R3.6, R3.7, N1, N2, N3, N5
 - **Design**: Fam 3, 4, 7; TD 6
@@ -1180,37 +1180,37 @@ when a network is built, not when `wand-train` starts.
 
 **Acceptance criteria.**
 
-- [ ] The defaults, and each unknown name, wrong kind and out-of-range value
+- [x] The defaults, and each unknown name, wrong kind and out-of-range value
       above, behave as `TR-A3` requires (one test for each kind of error).
-- [ ] The means and deviations come from the training set given: with an
+- [x] The means and deviations come from the training set given: with an
       evaluation set whose values differ greatly from the training set, the
       saved means equal those of the training set. A constant input is saved
       with deviation 1.
-- [ ] The stopping set is a stratified 10% of the training set, shares no
+- [x] The stopping set is a stratified 10% of the training set, shares no
       gesture with the fitting set, and contains no gesture of the evaluation
       set.
-- [ ] On a synthetic training set whose stopping loss stops improving, training
+- [x] On a synthetic training set whose stopping loss stops improving, training
       ends `patience` epochs after the best epoch, `best_epoch` and
       `epochs_run` are correct, and the weights are those of the best epoch
       (the saved model's stopping loss equals `stopping_log_loss`). With a
       small `max_epochs` training ends there.
-- [ ] On a synthetic set of distinct shapes, the trained network reaches high
+- [x] On a synthetic set of distinct shapes, the trained network reaches high
       accuracy (a threshold stated in the test, far above chance).
-- [ ] Two runs with the same seed give identical saved arrays; different seeds
+- [x] Two runs with the same seed give identical saved arrays; different seeds
       give different ones.
-- [ ] `parameter_count` equals the hand-computed count for a small network.
-- [ ] The saved folder loads with the library's `load`, with `torch` made
+- [x] `parameter_count` equals the hand-computed count for a small network.
+- [x] The saved folder loads with the library's `load`, with `torch` made
       unimportable, and predicts the same probabilities as the trainer (to
       1e-5), the probabilities sum to 1, and `model.npz` loads with pickling
       disabled.
-- [ ] `wand-train` knows the family `mlp` without a test registering it; an
+- [x] `wand-train` knows the family `mlp` without a test registering it; an
       unknown family is still an error.
-- [ ] The fake family's register and unregister helpers still work beside the
+- [x] The fake family's register and unregister helpers still work beside the
       real families.
-- [ ] `torch` and any other new dependency are declared in
+- [x] `torch` and any other new dependency are declared in
       `training/pyproject.toml`, `uv.lock` is up to date, and the tests of the
       whole repository pass.
-- [ ] The tests use small networks and data and run in seconds.
+- [x] The tests use small networks and data and run in seconds.
 
 **Implementation notes.** `wand_train/trainers/mlp.py`, and
 `register_builtin_families` in a new `trainers/builtin.py` (not in
