@@ -16,6 +16,7 @@ from wand_train.explore import runs
 from wand_train.explore.enumerate import candidate_count
 from wand_train.explore.explorer import build_explorer
 from wand_train.trainers.base import HyperparameterError
+from wand_train.trainers.builtin import register_builtin_families
 from wand_train.trainers.registry import UnknownFamilyError
 
 NOT_IMPLEMENTED_STATUS = 2
@@ -358,6 +359,7 @@ def show(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    register_builtin_families()
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command is None:
