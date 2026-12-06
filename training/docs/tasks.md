@@ -1,6 +1,6 @@
 # Training Subsystem - Tasks
 
-> **Version** 3 | **Updated** 2026-12-04 | **Draft**
+> **Version** 3 | **Updated** 2026-12-06 | **Approved**
 
 ## 1. Overview
 
@@ -127,7 +127,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-D1 | Requirements | Completed |
 | TR-D2 | Design | Completed |
 | TR-D3 | Task list | In progress |
-| TR-D4 | MLP family design | In progress |
+| TR-D4 | MLP family design | Completed |
 | TR-F1 | Training package and tooling | Completed |
 | TR-L1 | Normalizer | Completed |
 | TR-L2 | Classifier loading | Completed |
@@ -144,7 +144,7 @@ fields are snake case; in JSON and YAML they are camel case
 | TR-M1 | MLP classifier | Completed |
 | TR-M2 | MLP trainer | Completed |
 | TR-M3 | MLP experiment definitions | Completed |
-| TR-V2 | Real datasets | Not started |
+| TR-V2 | Real datasets | In progress |
 
 Dependencies, in the order work can start:
 
@@ -232,7 +232,7 @@ Every part of the approved design is assigned to at least one task.
 ### TR-D4 MLP family design
 
 - **Type**: docs
-- **Status**: In progress
+- **Status**: Completed
 - **Description**: `training/docs/family-mlp.md`, the design of the MLP
   family, and its tasks in section 10 of this document.
 
@@ -1003,7 +1003,7 @@ the synthetic dataset helper of TR-A1.
 ### TR-V2 Real datasets
 
 - **Type**: test
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: TR-V1, DC-F3, TR-M3, and the tasks of any other family
 - **Requirements**: N4
 - **Design**: TD 5.2, 8, 9; Fam 5
@@ -1015,7 +1015,7 @@ what was found in `docs/notes.md` or in the task.
 
 **Acceptance criteria.**
 
-- [ ] `training-data build` on the real datasets takes seconds and its
+- [x] `training-data build` on the real datasets takes seconds and its
       `check` passes; the counts in `summary` match the datasets.
 - [ ] An exploration and a training run complete for each implemented family;
       reports and models are in `reports/` and `models/`.
@@ -1028,8 +1028,29 @@ what was found in `docs/notes.md` or in the task.
       installed (N6).
 - [ ] A person reads one exploration report and one training report and
       confirms they are understandable.
-- [ ] The committed `training-data/` matches the committed datasets (`check`
+- [x] The committed `training-data/` matches the committed datasets (`check`
       passes) before a pull request merges.
+
+**Progress (2026-12-06).** Done:
+
+- The build of the real datasets took 2.2 seconds: 7,040 gestures from 39
+  sessions, fingerprint `1cd509b48ea3`. `check` passes and the `summary`
+  counts (7,040, 954 to 1,020 per label) agree with the build.
+- `mlp-coarse` was explored on the real training data: run
+  `20261205-224452-mlp-coarse`, 27 candidates by 5 folds, 5 min 29 s start to
+  finish, 328 s of training. Best by log loss: candidate 13 (2 layers of 128
+  units, learning rate 0.0001), 0.0109. 17 of 27 candidates are within one
+  standard deviation of it, so their order is not reliable. Learning rate 0.01
+  is clearly the weakest. 6 of 135 fits ran to the 200-epoch limit, all at
+  learning rate 0.0001.
+- An earlier run on incomplete data was discarded. Its training time was
+  166 s for the same definition, so timings between runs reflect machine load
+  as well as the code.
+
+Still to do: `mlp-fine` (raise `maxEpochs` first, because of the capped fits),
+the training run of the best candidate, loading the saved MLP where PyTorch is
+not installed, and a person's reading of an exploration report and a training
+report.
 
 ## 10. MLP family tasks
 
