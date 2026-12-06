@@ -1,6 +1,6 @@
 # Training Subsystem - Tasks
 
-> **Version** 3 | **Updated** 2026-12-06 | **Draft**
+> **Version** 3 | **Updated** 2026-12-06 | **Approved**
 
 ## 1. Overview
 
