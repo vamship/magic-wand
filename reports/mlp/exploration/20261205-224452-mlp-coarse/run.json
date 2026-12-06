@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "runId": "20261205-224452-mlp-coarse",
+  "definitionName": "mlp-coarse",
+  "seed": 42,
+  "testFraction": 0.2,
+  "trainingDataFingerprint": "1cd509b48ea364c99229b9e4025ab6d3f9afb63517b3754000c6024126372cd7",
+  "startedAt": "2026-12-05T22:44:52-05:00",
+  "finishedAt": "2026-12-05T22:50:21-05:00",
+  "candidateCount": 27,
+  "toolVersion": "0.1.0"
+}
