@@ -1,0 +1,27 @@
+[project]
+name = "wand-infer"
+version = "0.1.0"
+description = "Inference application of the magic wand."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.162.0",
+    "uvicorn>=0.54.0",
+    "wand-core",
+]
+
+[project.optional-dependencies]
+# Read only by `wand-infer patterns build`.
+patterns = ["pyarrow>=17"]
+
+[project.scripts]
+wand-infer = "wand_infer.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wand_infer"]
+
+[tool.uv.sources]
+wand-core = { workspace = true }

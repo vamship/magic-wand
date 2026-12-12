@@ -110,7 +110,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D2 | Design | In progress |
 | INF-D3 | Task list | In progress |
 | INF-D4 | Architecture and glossary update | In progress |
-| INF-F1 | Inference package and tooling | In progress |
+| INF-F1 | Inference package and tooling | Completed |
 | INF-A1 | Configuration | Not started |
 | INF-A2 | Spell book and mock model | Not started |
 | INF-A3 | Catalogs | Not started |
@@ -267,7 +267,7 @@ strictness, spell pattern and mock model. Versions are increased.
 ### INF-F1 Inference package and tooling
 
 - **Type**: chore
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: none
 - **Requirements**: N6
 - **Design**: ID 5.3; Arch 6; `docs/standards.md` 2
@@ -282,18 +282,18 @@ instructions file.
 
 **Acceptance criteria.**
 
-- [ ] `uv sync` succeeds, and `uv.lock` is up to date and committed.
-- [ ] The root `pyproject.toml` lists `inference` as a workspace member and a
+- [x] `uv sync` succeeds, and `uv.lock` is up to date and committed.
+- [x] The root `pyproject.toml` lists `inference` as a workspace member and a
       dependency, adds `wand_infer` to the first-party packages of the import
       sorting rule and `inference/tests` to the test paths.
-- [ ] `inference/pyproject.toml` declares `requires-python` as 3.11 or later
+- [x] `inference/pyproject.toml` declares `requires-python` as 3.11 or later
       and depends on `wand-core` through the workspace, and on no training
       package.
-- [ ] `uv run wand-infer --help` lists the sub-commands; each one's `--help`
+- [x] `uv run wand-infer --help` lists the sub-commands; each one's `--help`
       works.
-- [ ] `uv run pytest`, `uv run ruff format --check` and `uv run ruff check`
+- [x] `uv run pytest`, `uv run ruff format --check` and `uv run ruff check`
       pass, with at least one placeholder test in `inference/tests`.
-- [ ] `inference/CLAUDE.md` exists. Like the other components' instructions
+- [x] `inference/CLAUDE.md` exists. Like the other components' instructions
       files it states the role, the task and the process, and points to
       `inference/docs/` and the root documents.
 

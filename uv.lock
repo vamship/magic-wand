@@ -18,6 +18,7 @@ members = [
     "magic-wand",
     "wand-collect",
     "wand-core",
+    "wand-infer",
     "wand-train",
 ]
 
@@ -717,6 +718,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "wand-collect" },
     { name = "wand-core" },
+    { name = "wand-infer" },
     { name = "wand-train" },
 ]
 
@@ -731,6 +733,7 @@ dev = [
 requires-dist = [
     { name = "wand-collect", editable = "data-collection" },
     { name = "wand-core", editable = "lib" },
+    { name = "wand-infer", editable = "inference" },
     { name = "wand-train", editable = "training" },
 ]
 
@@ -2053,6 +2056,30 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2" },
     { name = "pyyaml", specifier = ">=6" },
 ]
+
+[[package]]
+name = "wand-infer"
+version = "0.1.0"
+source = { editable = "inference" }
+dependencies = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+    { name = "wand-core" },
+]
+
+[package.optional-dependencies]
+patterns = [
+    { name = "pyarrow" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", specifier = ">=0.162.0" },
+    { name = "pyarrow", marker = "extra == 'patterns'", specifier = ">=17" },
+    { name = "uvicorn", specifier = ">=0.54.0" },
+    { name = "wand-core", editable = "lib" },
+]
+provides-extras = ["patterns"]
 
 [[package]]
 name = "wand-train"

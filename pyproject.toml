@@ -3,7 +3,7 @@ name = "magic-wand"
 version = "0.1.0"
 description = "Workspace root for the magic wand project."
 requires-python = ">=3.11"
-dependencies = ["wand-core", "wand-collect", "wand-train"]
+dependencies = ["wand-core", "wand-collect", "wand-train", "wand-infer"]
 
 [tool.uv]
 package = false
@@ -12,9 +12,10 @@ package = false
 wand-core = { workspace = true }
 wand-collect = { workspace = true }
 wand-train = { workspace = true }
+wand-infer = { workspace = true }
 
 [tool.uv.workspace]
-members = ["lib", "data-collection", "training"]
+members = ["lib", "data-collection", "training", "inference"]
 
 [dependency-groups]
 dev = [
@@ -30,7 +31,17 @@ line-length = 80
 select = ["E", "F", "I", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["wand_core", "wand_collect", "wand_train"]
+known-first-party = [
+    "wand_core",
+    "wand_collect",
+    "wand_train",
+    "wand_infer",
+]
 
 [tool.pytest.ini_options]
-testpaths = ["lib/tests", "data-collection/tests", "training/tests"]
+testpaths = [
+    "lib/tests",
+    "data-collection/tests",
+    "training/tests",
+    "inference/tests",
+]
