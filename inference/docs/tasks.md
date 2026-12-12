@@ -115,7 +115,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A2 | Spell book and mock model | Completed |
 | INF-A3 | Catalogs | Completed |
 | INF-A4 | Detector | Completed |
-| INF-A5 | Recognizer | Not started |
+| INF-A5 | Recognizer | In progress |
 | INF-A6 | Application state | Not started |
 | INF-A7 | Action trigger | Not started |
 | INF-A8 | Capture engine | Not started |
@@ -465,7 +465,7 @@ thread and draws nothing.
 ### INF-A5 Recognizer
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-F1
 - **Requirements**: R6.1, N1, N2, N5
 - **Design**: ID 4.7, 3.2
