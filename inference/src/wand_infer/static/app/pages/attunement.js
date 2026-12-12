@@ -14,6 +14,7 @@ import {
   tileRect,
 } from "../frost.js";
 import { html } from "../html.js";
+import { KeepSettings } from "./wandshop.js";
 import { Star } from "../icons.js";
 import { LiveView } from "../live.js";
 import { playSound } from "../sound.js";
@@ -308,6 +309,8 @@ export function Attunement({ state, notify }) {
             onClick=${() => setFrosted(!frosted)}>
             ${frosted ? "Back to the picture" : "Pick more tiles"}</button>`}
           <button class="button quiet" onClick=${pose}>Pose again</button>
+          ${attunement.phase === "done" &&
+          html`<${KeepSettings} state=${state} notify=${notify} />`}
           <button class="button" disabled=${attunement.phase !== "done"}
             onClick=${onward}>Continue</button>
         </p>

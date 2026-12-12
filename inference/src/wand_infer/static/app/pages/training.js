@@ -6,6 +6,7 @@ import { useState } from "preact/hooks";
 
 import { api } from "../api.js";
 import { html } from "../html.js";
+import { KeepSettings } from "./wandshop.js";
 import { Orb } from "../icons.js";
 import { LiveView } from "../live.js";
 import { playSound } from "../sound.js";
@@ -102,6 +103,7 @@ export function TrainingGround({ state, store, notify }) {
           <dt>Steadiness</dt><dd>${percent(training.steadiness)}</dd>
           <dt>Swiftness</dt><dd>${percent(training.swiftness)}</dd>
         </dl>
+        <${KeepSettings} state=${state} notify=${notify} />
         <${SaveBox} notify=${notify} />`}
         <p>
           ${waiting &&

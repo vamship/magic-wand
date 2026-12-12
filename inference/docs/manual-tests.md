@@ -123,6 +123,20 @@ The results table is empty until the checklist has been run by hand.
 - **5.4** Move the strictness slider to both ends.
   Expect: The threshold shown changes, from lenient to strict.
 
+### The Wand Shop
+
+- **2.1** Choose a wand with no saved calibration. Expect: Only "Begin the
+  attunement" is offered.
+- **2.2** Finish both tunings, press "Keep these settings for this wand", then
+  begin again and choose the same wand. Expect: It is marked "Attuned before"
+  and the four ways on are offered.
+- **2.3** Use it as it is. Expect: The Practice Hall, with the kept color and
+  motion. Tune the color only: the Attunement, then the Practice Hall with the
+  Bonding left out (and the other way round for the motion).
+- **2.4** Register a new wand: pick each color. Expect: A name of a color word
+  and a wood each time; "Suggest another" changes it; a name already used is
+  refused with the reason; the new wand is on the shelf after a restart.
+
 ### The Spell Chamber
 
 - **6.1** Press Go to the Spell Chamber and cast each spell.

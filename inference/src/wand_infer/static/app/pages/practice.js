@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 
 import { api } from "../api.js";
 import { html } from "../html.js";
+import { KeepSettings } from "./wandshop.js";
 import { Scroll } from "../icons.js";
 import { LiveView } from "../live.js";
 import { sigilPath } from "../look.js";
@@ -140,6 +141,7 @@ export function Practice({ state, store, notify }) {
           )}
         </ul>
         <${Strictness} state=${state} notify=${notify} />
+        <p><${KeepSettings} state=${state} notify=${notify} /></p>
         <p>
           <button class="button quiet">Keep practicing</button>
           <button class="button" onClick=${onward}>
