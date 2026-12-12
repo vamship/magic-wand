@@ -1,22 +1,20 @@
-import cv2
 import numpy as np
 import pytest
+from support import shaded_ball_frame, tiles_over
 
-from wand_core.calibration.color import ColorCalibrator
 from wand_core.settings import VisionSettings
-from wand_core.testing.synthetic import SceneStyle, render_frame
 from wand_core.types import TipDetection
 from wand_infer.induction.attunement import (
-    CLICKS_NEEDED,
     COUNTDOWN_S,
     Attunement,
     AttunementError,
 )
 from wand_infer.state import ApplicationState, AttunementPhase
 
-DISC = (0.5, 0.5)
-OFFSETS = [(0, 0), (0.01, 0), (-0.01, 0), (0, 0.012), (0, -0.012)]
-CLICKS = [(DISC[0] + dx, DISC[1] + dy) for dx, dy in OFFSETS]
+NEAR = ((21, 200, 200), (0.2, 0.25), 0.07)  # hue just inside the range
+SAME = ((15, 200, 200), (0.2, 0.25), 0.07)
+OTHER_AT = (0.2, 0.25)
+BACKGROUND = [(0.05, 0.8, 0.12, 0.9)]
 
 
 class Setup:
@@ -42,28 +40,25 @@ class Setup:
         self.attunement.pose()
         self.now += COUNTDOWN_S + 0.1
         self.attunement.on_frame(TipDetection(0.0, False))
-        assert self.view.phase is AttunementPhase.CLICKING
+        assert self.view.phase is AttunementPhase.FIND
 
     def verify(self, seconds=2.5, miss_every=0, start=0.0):
         t, index = start, 0
         while t <= start + seconds:
             found = not miss_every or index % miss_every != 0
-            self.attunement.on_frame(
-                TipDetection(t, found, 0.5, 0.5, 0.04)
+            detection = (
+                TipDetection(t, True, 0.5, 0.5, 0.04)
                 if found
                 else TipDetection(t, False)
             )
+            self.attunement.on_frame(detection)
             t += 1 / 30
             index += 1
 
 
-def frame_with_disc(center=DISC, style=None):
-    return render_frame(style or SceneStyle(), center)
-
-
 @pytest.fixture
 def setup():
-    return Setup(frame_with_disc())
+    return Setup(shaded_ball_frame())
 
 
 def test_pose_counts_down_and_then_freezes_the_frame(setup):
@@ -73,43 +68,56 @@ def test_pose_counts_down_and_then_freezes_the_frame(setup):
     assert view.countdown_ends_at == pytest.approx(setup.now + COUNTDOWN_S)
     setup.now += 1.0
     setup.attunement.on_frame(TipDetection(0.0, False))
-    assert setup.view.phase is AttunementPhase.POSE  # not yet
+    assert setup.view.phase is AttunementPhase.POSE
     assert setup.attunement.frozen_image() is None
     setup.now += COUNTDOWN_S
     setup.attunement.on_frame(TipDetection(0.1, False))
-    assert setup.view.phase is AttunementPhase.CLICKING
+    assert setup.view.phase is AttunementPhase.FIND
     assert setup.attunement.frozen_image().shape == (480, 640, 3)
 
 
-def test_clicks_on_the_disc_fill_the_meter_and_enter_verify(setup):
+def test_picking_tiles_over_the_ball_finds_it_and_goes_to_verify(setup):
     setup.freeze()
-    meters = []
-    for point in CLICKS:
-        setup.attunement.click(*point)
-        meters.append(setup.view.meter)
+    setup.attunement.pick(tiles_over())
     view = setup.view
-    assert view.clicks == CLICKS_NEEDED
-    assert view.clicks_part == 1.0 and view.clean_part == 1.0
+    assert view.picks == 3
+    assert view.found_part == 1.0 and view.alone_part == 1.0
     assert view.steady_part == 0.0
     assert view.meter == pytest.approx(0.7)
-    assert meters == sorted(meters) and meters[0] < meters[-1]
-    assert view.phase is AttunementPhase.VERIFY
-    assert view.other_regions == 0
+    assert view.phase is AttunementPhase.VERIFY and view.other_regions == 0
+    assert setup.applied[-1].hue_center == 15
 
 
-def test_the_derived_settings_equal_the_calibrators(setup):
+def test_tiles_of_the_background_find_nothing_and_say_why(setup):
     setup.freeze()
-    expected = ColorCalibrator(VisionSettings())
-    for point in CLICKS:
-        setup.attunement.click(*point)
-        result = expected.add_clicks(setup.frame, [point])
-    assert setup.applied[-1] == result.settings
+    setup.attunement.pick(BACKGROUND)
+    view = setup.view
+    assert view.phase is AttunementPhase.FIND and view.picks == 0
+    assert view.meter == 0.0 and "no color" in view.guidance
+    assert setup.applied[-1] == VisionSettings()  # the starting settings
+
+
+def test_a_click_finds_the_ball_too(setup):
+    setup.freeze()
+    setup.attunement.click(0.5, 0.5)
+    assert setup.view.found_part == 1.0 and setup.view.picks == 1
+
+
+def test_there_is_no_limit_on_picks_and_clicks():
+    setup = Setup(shaded_ball_frame(extras=[NEAR]))
+    setup.freeze()
+    for _ in range(4):
+        setup.attunement.pick(tiles_over())
+    for _ in range(6):
+        setup.attunement.click(0.5, 0.5)
+    assert setup.view.phase is AttunementPhase.TUNE
+    assert setup.view.picks == 18  # tiles and clicks
+    assert setup.view.meter == pytest.approx(0.3)  # not tied to the count
 
 
 def test_a_steady_detection_completes_the_attunement(setup):
     setup.freeze()
-    for point in CLICKS:
-        setup.attunement.click(*point)
+    setup.attunement.pick(tiles_over())
     setup.verify(seconds=1.0)
     assert 0.3 < setup.view.steady_part < 0.7
     assert setup.view.phase is AttunementPhase.VERIFY
@@ -120,14 +128,24 @@ def test_a_steady_detection_completes_the_attunement(setup):
     assert setup.attunement.done
 
 
+def test_the_steady_part_reaches_full_with_uneven_frame_times(setup):
+    setup.freeze()
+    setup.attunement.pick(tiles_over())
+    t, rng = 0.0, np.random.default_rng(1)
+    while setup.view.phase is AttunementPhase.VERIFY and t < 6.0:
+        setup.attunement.on_frame(TipDetection(t, True, 0.5, 0.5, 0.04))
+        t += 0.031 + rng.uniform(0, 0.006)
+    assert setup.view.phase is AttunementPhase.DONE
+    assert setup.view.steady_part == 1.0
+
+
 def test_a_lapse_of_detection_resets_the_steady_part(setup):
     setup.freeze()
-    for point in CLICKS:
-        setup.attunement.click(*point)
+    setup.attunement.pick(tiles_over())
     setup.verify(seconds=1.2)
     assert setup.view.steady_part > 0.4
     t = 1.3
-    for _ in range(25):  # the wand is gone for most of a second
+    for _ in range(25):
         setup.attunement.on_frame(TipDetection(t, False))
         t += 1 / 30
     assert setup.view.steady_part == 0.0
@@ -137,93 +155,110 @@ def test_a_lapse_of_detection_resets_the_steady_part(setup):
 
 def test_occasional_missed_frames_are_tolerated(setup):
     setup.freeze()
-    for point in CLICKS:
-        setup.attunement.click(*point)
-    setup.verify(seconds=3.0, miss_every=20)  # one miss in twenty
+    setup.attunement.pick(tiles_over())
+    setup.verify(seconds=3.0, miss_every=20)
     assert setup.view.phase is AttunementPhase.DONE
 
 
-def two_disc_frame():
-    frame = frame_with_disc()
-    cv2.circle(frame, (100, 100), 20, (0, 150, 240), -1)  # same color
-    return frame
-
-
-def test_another_disc_of_the_same_color_keeps_clean_empty():
-    setup = Setup(two_disc_frame())
+def test_another_region_keeps_alone_empty_until_it_is_dropped():
+    setup = Setup(shaded_ball_frame(extras=[NEAR]))
     setup.freeze()
-    for point in CLICKS:
-        setup.attunement.click(*point)
+    setup.attunement.pick(tiles_over())
     view = setup.view
-    assert view.other_regions >= 1
-    assert view.clean_part == 0.0
-    assert view.clicks_part == 1.0
-    assert view.phase is AttunementPhase.CLICKING  # no verify
+    assert view.phase is AttunementPhase.TUNE and view.other_regions == 1
+    assert view.found_part == 1.0 and view.alone_part == 0.0
+    assert view.meter == pytest.approx(0.3)
     assert "Something else" in view.guidance
-    assert view.meter < 0.5
-
-
-def test_clicks_on_the_background_do_not_count(setup):
-    setup.freeze()
-    setup.attunement.click(0.1, 0.9)
+    before = setup.applied[-1]
+    setup.attunement.exclude(*OTHER_AT)
     view = setup.view
-    assert view.clicks == 0 and view.meter == 0.0 and view.clean_part == 0.0
-    assert "no color" in view.guidance
+    assert view.other_regions == 0 and view.alone_part == 1.0
+    assert view.phase is AttunementPhase.VERIFY
+    assert setup.applied[-1].hue_half_width < before.hue_half_width
 
 
-def test_a_new_pose_discards_the_clicks_and_the_mask(setup):
+def test_a_region_of_the_same_color_cannot_be_dropped():
+    setup = Setup(shaded_ball_frame(extras=[SAME]))
     setup.freeze()
-    for point in CLICKS[:3]:
-        setup.attunement.click(*point)
-    assert setup.attunement.mask_overlay() is not None
+    setup.attunement.pick(tiles_over())
+    before = setup.applied[-1]
+    setup.attunement.exclude(*OTHER_AT)
+    view = setup.view
+    assert view.phase is AttunementPhase.TUNE and view.alone_part == 0.0
+    assert "Pose again" in view.guidance
+    assert setup.applied[-1] == before
+
+
+def test_the_overlay_marks_the_wand_green_and_the_others_red():
+    setup = Setup(shaded_ball_frame(extras=[NEAR]))
+    setup.freeze()
+    setup.attunement.pick(tiles_over())
+    shown = setup.attunement.mask_overlay()
+    plain = setup.attunement.frozen_image()
+    assert shown.shape == plain.shape
+    ball = shown[240, 320].astype(int)
+    other = shown[int(0.25 * 480), int(0.2 * 640)].astype(int)
+    assert ball[1] > ball[2] and ball[1] > ball[0]  # green
+    assert other[2] > other[1] and other[2] > other[0]  # red
+
+
+def test_requests_out_of_phase_are_refused(setup):
+    with pytest.raises(AttunementError):
+        setup.attunement.pick(tiles_over())
+    setup.freeze()
+    with pytest.raises(AttunementError, match="find the wand"):
+        setup.attunement.exclude(0.2, 0.25)
+    with pytest.raises(ValueError):
+        setup.attunement.click(1.5, 0.5)
+    with pytest.raises(ValueError):
+        setup.attunement.pick([(0.5, 0.5, 1.5, 0.6)])
+    setup.attunement.pick(tiles_over())  # now in Verify
+    with pytest.raises(AttunementError):
+        setup.attunement.click(0.5, 0.5)
+
+
+def test_a_new_pose_discards_everything(setup):
+    setup.freeze()
+    setup.attunement.pick(tiles_over())
     setup.attunement.pose()
     view = setup.view
     assert view.phase is AttunementPhase.POSE
-    assert view.clicks == 0 and view.meter == 0.0
+    assert view.picks == 0 and view.meter == 0.0
     assert setup.attunement.frozen_image() is None
-    assert setup.applied[-1] == VisionSettings()  # the starting settings
+    assert setup.applied[-1] == VisionSettings()
 
 
-def test_a_click_is_flipped_when_the_view_is_mirrored():
-    frame = frame_with_disc((0.8, 0.5))
+def test_picks_and_the_picture_are_mirrored_when_the_view_is():
+    frame = shaded_ball_frame((0.8, 0.5))
     mirrored = Setup(frame, mirror=True)
     mirrored.freeze()
-    mirrored.attunement.click(0.2, 0.5)  # the disc as the wizard sees it
-    assert mirrored.view.clicks == 1 and mirrored.view.clean_part == 1.0
+    mirrored.attunement.pick(tiles_over((0.2, 0.5)))  # as the wizard sees it
+    assert mirrored.view.found_part == 1.0
+    assert mirrored.view.phase is AttunementPhase.VERIFY
     plain = Setup(frame, mirror=False)
     plain.freeze()
-    plain.attunement.click(0.2, 0.5)
-    assert plain.view.clicks == 0
-    # The pictures are mirrored for the wizard.
+    plain.attunement.pick(tiles_over((0.2, 0.5)))
+    assert plain.view.found_part == 0.0  # the background there
     shown = mirrored.attunement.frozen_image()
     assert np.array_equal(shown, frame[:, ::-1])
 
 
-def test_the_overlay_tints_the_wand(setup):
+def test_hints_light_tiles_near_the_wand_color(setup):
     setup.freeze()
-    setup.attunement.click(*CLICKS[0])
-    plain = setup.attunement.frozen_image()
-    overlay = setup.attunement.mask_overlay()
-    assert overlay.shape == plain.shape
-    assert not np.array_equal(overlay, plain)
-
-
-def test_requests_out_of_phase_are_refused(setup):
-    with pytest.raises(AttunementError, match="pose first"):
-        setup.attunement.click(0.5, 0.5)
-    setup.freeze()
+    hints = setup.attunement.hints(0.04)
+    assert hints["rows"] == 25 and hints["columns"] == 34
+    tiles = np.array(hints["tiles"])
+    assert len(tiles) > 5
+    x = (tiles[:, 0] + 0.5) / hints["columns"]
+    y = (tiles[:, 1] + 0.5) / hints["rows"]
+    assert np.all(np.hypot((x - 0.5) * 1.33, y - 0.5) < 0.2)  # on the ball
+    coarse = setup.attunement.hints(0.1)
+    assert coarse["rows"] == 10 and 0 < len(coarse["tiles"]) < len(tiles)
     with pytest.raises(ValueError):
-        setup.attunement.click(1.5, 0.5)
+        setup.attunement.hints(0.5)
 
 
-def test_the_steady_part_reaches_full_with_uneven_frame_times(setup):
-    setup.freeze()
-    for point in CLICKS:
-        setup.attunement.click(*point)
-    t = 0.0
-    rng = np.random.default_rng(1)
-    while setup.view.phase is AttunementPhase.VERIFY and t < 6.0:
-        setup.attunement.on_frame(TipDetection(t, True, 0.5, 0.5, 0.04))
-        t += 0.031 + rng.uniform(0, 0.006)  # never exactly on the window
-    assert setup.view.phase is AttunementPhase.DONE
-    assert setup.view.steady_part == 1.0
+def test_hints_need_a_frozen_picture():
+    setup = Setup(shaded_ball_frame())
+    with pytest.raises(AttunementError):
+        setup.attunement.hints(0.04)

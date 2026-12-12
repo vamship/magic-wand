@@ -169,12 +169,17 @@ def test_the_whole_journey_with_the_mock_model(journey):
     # The Attunement: pose, freeze, click on the ball, hold it in view.
     post(client, "/api/attunement/pose")
     wait_for(
-        lambda: state.snapshot.attunement.phase.value == "clicking",
+        lambda: state.snapshot.attunement.phase.value == "find",
         "the frozen frame",
     )
     assert client.get("/api/attunement/frame").status_code == 200
-    for dx, dy in [(0, 0), (0.01, 0), (-0.01, 0), (0, 0.012), (0, -0.012)]:
-        post(client, "/api/attunement/clicks", {"x": 0.5 + dx, "y": 0.5 + dy})
+    hints = client.get("/api/attunement/hints?tile=0.05").json()
+    assert hints["tiles"]
+    tiles = [
+        {"x0": 0.46 + dx, "y0": 0.45 + dy, "x1": 0.5 + dx, "y1": 0.5 + dy}
+        for dx, dy in [(0, 0), (0.03, 0.02), (0.05, 0.04)]
+    ]
+    post(client, "/api/attunement/picks", {"tiles": tiles})
     assert client.get("/api/attunement/mask").status_code == 200
     wait_for(
         lambda: state.snapshot.attunement.phase.value == "done",

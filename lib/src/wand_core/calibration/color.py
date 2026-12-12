@@ -49,6 +49,7 @@ class Region:
     vertical: float
     area: float
     wand: bool
+    label: int = 0  # its number in ``ColorCalibration.labels``
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,7 @@ class ColorCalibration:
     regions: tuple[Region, ...] = ()
     not_separable: tuple[tuple[float, float], ...] = ()
     ignored_patches: int = 0
+    labels: np.ndarray | None = None  # region number of each pixel, 0 = none
 
 
 class ColorCalibrator:
@@ -89,6 +91,7 @@ class ColorCalibrator:
         self._patches: list[tuple[float, float, float, float]] = []
         self._excluded: list[tuple[tuple[float, float], np.ndarray]] = []
         self._ignored_patches = 0
+        self._last_labels: np.ndarray | None = None
 
     @property
     def sample_count(self) -> int:
@@ -201,6 +204,7 @@ class ColorCalibrator:
             regions=tuple(regions),
             not_separable=tuple(not_separable),
             ignored_patches=self._ignored_patches,
+            labels=self._last_labels,
         )
 
     # --- Working out the ranges ------------------------------------------
@@ -282,6 +286,7 @@ class ColorCalibrator:
         of the wand (a click, or part of a patch) flagged."""
         height, width = mask.shape
         count, labels, stats, centroids = cv2.connectedComponentsWithStats(mask)
+        self._last_labels = labels
         wand = set()
         for horizontal, vertical in self._clicks:
             x = min(width - 1, int(horizontal * width))
@@ -301,6 +306,7 @@ class ColorCalibrator:
                 float(centroids[label][1] / height),
                 float(stats[label, cv2.CC_STAT_AREA] / (width * height)),
                 label in wand,
+                label,
             )
             for label in range(1, count)
             if label in wand or stats[label, cv2.CC_STAT_AREA] >= minimum

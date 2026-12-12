@@ -134,7 +134,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
-| INF-A15 | Attunement game | In progress |
+| INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
@@ -1087,7 +1087,7 @@ clicks that could not be separated.
 ### INF-A15 Attunement game
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A9, INF-A11, INF-L1
 - **Requirements**: R3.2 to R3.7
 - **Design**: ID 3.3, 4.5, 5.2
@@ -1104,18 +1104,18 @@ follow, regions marked, a region that cannot be separated, and a lost wand.
 
 **Acceptance criteria.**
 
-- [ ] Picking tiles over a shaded synthetic ball enters Tune, fills Found and
+- [x] Picking tiles over a shaded synthetic ball enters Tune, fills Found and
       marks the whole ball; picking background tiles does not, and says why.
-- [ ] More than five picks and clicks are accepted, and the meter never
+- [x] More than five picks and clicks are accepted, and the meter never
       depends on how many there were.
-- [ ] The hints for a tile size are the tiles near the wand's color, and
+- [x] The hints for a tile size are the tiles near the wand's color, and
       change with the size.
-- [ ] With a second disc of the same hue as the ball, an excluding click on it
+- [x] With a second disc of the same hue as the ball, an excluding click on it
       narrows the settings and fills Alone, then Verify and Done follow as
       before.
-- [ ] A region that cannot be separated leaves the settings unchanged and sets
+- [x] A region that cannot be separated leaves the settings unchanged and sets
       the guidance for it.
-- [ ] The mask picture has the ball in green and the others in red.
+- [x] The mask picture has the ball in green and the others in red.
 
 ### INF-U8 Attunement game page
 

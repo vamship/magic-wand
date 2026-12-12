@@ -1,13 +1,16 @@
-"""The Attunement: color calibration told as a game.
+"""The Attunement: color calibration told as finding the wand's color.
 
-The wizard poses, the view freezes, and clicks on the ball; the library's
-color calibrator derives the vision settings from the clicks. A meter with
-three parts (clicks, a clean ball, a steady detection on live video) shows
-how good the calibration is (``inference/docs/design.md`` section 3.3).
+After a countdown the view freezes. The wizard taps tiles of a frosted
+picture to say which show the wand, then tunes the result with clicks that
+add the ball or drop another region; the library's color calibrator derives
+the vision settings from all of it. A meter with three parts (the wand
+found, the ball alone, a steady detection on live video) shows how good the
+calibration is (``inference/docs/design.md`` section 3.3).
 """
 
 from __future__ import annotations
 
+import math
 import time
 from collections import deque
 from collections.abc import Callable
@@ -15,7 +18,13 @@ from collections.abc import Callable
 import cv2
 import numpy as np
 
-from wand_core.calibration.color import ColorCalibrator, UnusableColorError
+from wand_core.calibration.color import (
+    MIN_USABLE_SATURATION,
+    MIN_USABLE_VALUE,
+    ColorCalibration,
+    ColorCalibrator,
+    UnusableColorError,
+)
 from wand_core.settings import VisionSettings
 from wand_core.types import TipDetection
 from wand_infer.state import (
@@ -26,16 +35,21 @@ from wand_infer.state import (
 )
 
 COUNTDOWN_S = 3.0
-CLICKS_NEEDED = 5
 STEADY_WINDOW_S = 2.0
 STEADY_RATIO = 0.9
 MIN_JUDGED_FRAMES = 10
 
-CLICKS_SHARE = 0.4
-CLEAN_SHARE = 0.3
+FOUND_SHARE = 0.3
+ALONE_SHARE = 0.4
 STEADY_SHARE = 0.3
 
-MASK_TINT = (60, 220, 90)  # BGR, drawn over what is taken for the wand
+HINT_HUE_FACTOR = 1.5  # a hinted tile's hue may be this far off, in margins
+HINT_LOOSEN = 0.7  # and its saturation and brightness this much lower
+MIN_TILE = 0.01  # of the picture's height
+MAX_TILE = 0.25
+
+WAND_TINT = (60, 220, 90)  # BGR, over what is taken for the wand
+OTHER_TINT = (60, 60, 230)  # BGR, over every other region
 
 
 class AttunementError(RuntimeError):
@@ -62,10 +76,11 @@ class Attunement:
         self._phase = AttunementPhase.IDLE
         self._ends_at: float | None = None
         self._frozen: np.ndarray | None = None
-        self._mask: np.ndarray | None = None
-        self._clicks = 0
-        self._other_regions = 0
-        self._clean = False
+        self._result: ColorCalibration | None = None
+        self._picks = 0
+        self._ignored_before = 0
+        self._alone = False
+        self._inseparable = False
         self._window: deque[tuple[float, bool]] = deque()
         self._steady = 0.0
         self._guidance = ""
@@ -86,15 +101,19 @@ class Attunement:
         self._base = base
         self._calibrator = ColorCalibrator(base)
 
-    def pose(self) -> None:
-        """Start (or start again) with the countdown; discards the clicks."""
+    def _forget(self) -> None:
         self._calibrator = ColorCalibrator(self._base)
         self._frozen = None
-        self._mask = None
-        self._clicks = 0
-        self._other_regions = 0
-        self._clean = False
+        self._result = None
+        self._picks = 0
+        self._ignored_before = 0
+        self._alone = False
+        self._inseparable = False
         self._reset_steady()
+
+    def pose(self) -> None:
+        """Start (or start again) with the countdown; discards the picks."""
+        self._forget()
         self._apply_vision(self._base)
         self._phase = AttunementPhase.POSE
         self._ends_at = self._clock() + COUNTDOWN_S
@@ -104,51 +123,110 @@ class Attunement:
 
     def reset(self) -> None:
         """Forget everything, as before the stage was entered."""
+        self._forget()
         self._phase = AttunementPhase.IDLE
         self._ends_at = None
-        self._frozen = self._mask = None
-        self._clicks = 0
-        self._other_regions = 0
-        self._clean = False
-        self._reset_steady()
         self._guidance = ""
         self._revision += 1
         self._write()
 
-    def click(self, horizontal: float, vertical: float) -> None:
-        """A click on the frozen picture, in view coordinates."""
-        if self._phase not in (
-            AttunementPhase.CLICKING,
-            AttunementPhase.VERIFY,
-        ):
-            raise AttunementError("the view is not frozen; pose first")
-        if self._frozen is None:
-            raise AttunementError("the view is not frozen; pose first")
-        if not (0.0 <= horizontal <= 1.0 and 0.0 <= vertical <= 1.0):
-            raise ValueError("a click is a fraction of the picture, 0 to 1")
-        camera_x = 1.0 - horizontal if self._mirror else horizontal
+    # --- Picks and clicks ----------------------------------------------------
+
+    def pick(self, tiles: list[tuple[float, float, float, float]]) -> None:
+        """Tiles (x0, y0, x1, y1, view fractions) that show the wand."""
+        self._require_frozen()
+        rects = [self._camera_rect(t) for t in tiles]
         try:
-            result = self._calibrator.add_clicks(
-                self._frozen, [(camera_x, vertical)]
+            result = self._calibrator.add_patches(self._frozen, rects)
+        except UnusableColorError:
+            self._guidance = (
+                "Those tiles have no color I can follow. "
+                "Pick the tiles that show your wand."
             )
+            self._write()
+            return
+        self._picks += len(rects) - (
+            result.ignored_patches - self._ignored_before
+        )
+        self._ignored_before = result.ignored_patches
+        self._take(result)
+
+    def click(self, horizontal: float, vertical: float) -> None:
+        """A click on the ball: adds to the calibration."""
+        self._require_frozen()
+        point = self._camera_point(horizontal, vertical)
+        try:
+            result = self._calibrator.add_clicks(self._frozen, [point])
         except UnusableColorError:
             self._guidance = (
                 "That spot has no color I can follow. Click on the ball itself."
             )
             self._write()
             return
-        self._clicks += 1
-        self._mask = result.mask
-        self._other_regions = result.other_regions
-        self._clean = result.detection.found and result.other_regions == 0
+        self._picks += 1
+        self._take(result)
+
+    def exclude(self, horizontal: float, vertical: float) -> None:
+        """A click on a region that is not the wand: narrows the ranges."""
+        self._require_frozen()
+        if self._result is None:
+            raise AttunementError("find the wand's color first")
+        point = self._camera_point(horizontal, vertical)
+        result = self._calibrator.add_exclusions(self._frozen, [point])
+        self._take(result, excluded=point)
+
+    def _require_frozen(self) -> None:
+        if self._phase not in (AttunementPhase.FIND, AttunementPhase.TUNE):
+            raise AttunementError("the picture is not ready to work on")
+        if self._frozen is None:
+            raise AttunementError("the view is not frozen; pose first")
+
+    def _camera_point(self, horizontal: float, vertical: float):
+        if not (0.0 <= horizontal <= 1.0 and 0.0 <= vertical <= 1.0):
+            raise ValueError("a click is a fraction of the picture, 0 to 1")
+        return (1.0 - horizontal if self._mirror else horizontal, vertical)
+
+    def _camera_rect(self, tile):
+        x0, y0, x1, y1 = tile
+        if not (0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0):
+            raise ValueError("a tile is a rectangle inside the picture")
+        if self._mirror:
+            x0, x1 = 1.0 - x1, 1.0 - x0
+        return (x0, y0, x1, y1)
+
+    def _take(self, result: ColorCalibration, excluded=None) -> None:
+        self._result = result
         self._apply_vision(result.settings)
         self._reset_steady()
-        self._phase = AttunementPhase.CLICKING
-        if self._clicks >= CLICKS_NEEDED and self._clean:
+        self._inseparable = bool(result.not_separable)
+        wand_regions = sum(1 for r in result.regions if r.wand)
+        self._alone = (
+            result.detection.found
+            and result.other_regions == 0
+            and wand_regions > 0
+            and not self._inseparable
+        )
+        self._phase = AttunementPhase.TUNE
+        if self._alone:
             self._phase = AttunementPhase.VERIFY
-        self._guidance = self._guidance_for_clicks(result.detection.found)
+        self._guidance = self._guidance_for(result)
         self._revision += 1
         self._write()
+
+    def _guidance_for(self, result: ColorCalibration) -> str:
+        if self._inseparable:
+            return (
+                "Something else shines just like your wand in this light. "
+                "Pose again, against another background."
+            )
+        if result.other_regions:
+            return (
+                "Something else here shines like your wand (in red). Click "
+                "it to tell me it is not your wand."
+            )
+        if not result.detection.found:
+            return "I cannot see a wand there yet. Pick more of its tiles."
+        return "Now hold your wand in view so I can follow it."
 
     # --- Frames --------------------------------------------------------------
 
@@ -166,10 +244,10 @@ class Attunement:
         if frame is None:
             return
         self._frozen = frame[0]
-        self._phase = AttunementPhase.CLICKING
+        self._phase = AttunementPhase.FIND
         self._ends_at = None
         self._guidance = (
-            f"Click on the ball of your wand, {CLICKS_NEEDED} times or more."
+            "Tap the tiles that show your wand. Drag to pick several."
         )
         self._revision += 1
         self._write()
@@ -198,7 +276,7 @@ class Attunement:
             self._phase = AttunementPhase.DONE
             self._guidance = "Your wand is attuned."
         else:
-            self._guidance = "Now wave your wand gently so I can follow it."
+            self._guidance = "Now hold your wand in view so I can follow it."
         self._write()
 
     def _reset_steady(self) -> None:
@@ -208,68 +286,87 @@ class Attunement:
     # --- Pictures ------------------------------------------------------------
 
     def frozen_image(self) -> np.ndarray | None:
-        """The frozen frame as the wizard sees it (mirrored if the view is)."""
+        """The still picture as the wizard sees it (mirrored if the view is)."""
         if self._frozen is None:
             return None
         return self._shown(self._frozen)
 
     def mask_overlay(self) -> np.ndarray | None:
-        """The frozen frame with what is taken for the wand tinted."""
+        """The still picture with the wand's regions green and the others
+        red."""
         if self._frozen is None:
             return None
         picture = self._frozen.copy()
-        if self._mask is not None:
+        result = self._result
+        if result is not None and result.labels is not None:
             tinted = picture.copy()
-            tinted[self._mask > 0] = MASK_TINT
+            for region in result.regions:
+                color = WAND_TINT if region.wand else OTHER_TINT
+                tinted[result.labels == region.label] = color
             picture = cv2.addWeighted(tinted, 0.7, picture, 0.3, 0)
         return self._shown(picture)
+
+    def hints(self, tile: float) -> dict:
+        """The tiles of size ``tile`` (a fraction of the picture's height)
+        whose average color is near the wand's starting color."""
+        if not MIN_TILE <= tile <= MAX_TILE:
+            raise ValueError("the tile size is out of range")
+        if self._frozen is None:
+            raise AttunementError("the view is not frozen; pose first")
+        view = self._shown(self._frozen)
+        height, width = view.shape[:2]
+        rows = max(1, math.ceil(1.0 / tile))
+        cols = max(1, math.ceil(width / (tile * height)))
+        small = cv2.resize(view, (cols, rows), interpolation=cv2.INTER_AREA)
+        hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV).astype(float)
+        base = self._base
+        offset = (hsv[..., 0] - base.hue_center + 90) % 180 - 90
+        near = (
+            (np.abs(offset) <= base.hue_half_width * HINT_HUE_FACTOR)
+            & (
+                hsv[..., 1]
+                >= max(MIN_USABLE_SATURATION, base.sat_min * HINT_LOOSEN)
+            )
+            & (hsv[..., 2] >= max(MIN_USABLE_VALUE, base.val_min * HINT_LOOSEN))
+        )
+        ys, xs = np.nonzero(near)
+        return {
+            "columns": cols,
+            "rows": rows,
+            "tiles": [[int(x), int(y)] for x, y in zip(xs, ys)],
+        }
 
     def _shown(self, picture: np.ndarray) -> np.ndarray:
         return picture[:, ::-1].copy() if self._mirror else picture.copy()
 
     # --- The state -----------------------------------------------------------
 
-    def _guidance_for_clicks(self, found: bool) -> str:
-        if self._other_regions:
-            return (
-                "Something else here shines like your wand. Click a more "
-                "distinctive part of the ball, or pose again against "
-                "another background."
-            )
-        if not found:
-            return "I cannot see a wand there yet. Click on the ball itself."
-        if self._clicks < CLICKS_NEEDED:
-            more = CLICKS_NEEDED - self._clicks
-            return f"Good. {more} more click{'s' if more > 1 else ''}, please."
-        return "Now wave your wand gently so I can follow it."
-
-    @property
-    def meter(self) -> float:
-        return round(
-            CLICKS_SHARE * self._clicks_part
-            + CLEAN_SHARE * float(self._clean)
-            + STEADY_SHARE * self._steady,
-            4,
-        )
-
-    @property
-    def _clicks_part(self) -> float:
-        return min(self._clicks / CLICKS_NEEDED, 1.0)
-
     def _write(self) -> None:
         phase = self._phase
-        meter = 1.0 if phase is AttunementPhase.DONE else self.meter
+        found = 1.0 if self._result is not None else 0.0
+        alone = 1.0 if self._alone or phase is AttunementPhase.DONE else 0.0
+        meter = (
+            1.0
+            if phase is AttunementPhase.DONE
+            else round(
+                FOUND_SHARE * found
+                + ALONE_SHARE * alone
+                + STEADY_SHARE * self._steady,
+                4,
+            )
+        )
+        result = self._result
         self._state.update(
             Owner.INDUCTION_SERVICE,
             attunement=AttunementState(
                 phase=phase,
                 countdown_ends_at=self._ends_at,
-                clicks=self._clicks,
-                clicks_part=round(self._clicks_part, 4),
-                clean_part=1.0 if self._clean else 0.0,
+                picks=self._picks,
+                found_part=found,
+                alone_part=alone,
                 steady_part=round(self._steady, 4),
                 meter=meter,
-                other_regions=self._other_regions,
+                other_regions=result.other_regions if result else 0,
                 guidance=self._guidance,
                 mask_revision=self._revision,
             ),

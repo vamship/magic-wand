@@ -154,3 +154,13 @@ def test_a_calibrator_without_exclusions_is_unchanged():
     result = plain.add_clicks(frame, [BALL])
     assert result.not_separable == () and result.ignored_patches == 0
     assert result.settings != VisionSettings()
+
+
+def test_the_result_carries_the_region_of_every_pixel():
+    frame, inside = shaded_ball(extras=[NEAR])
+    result = ColorCalibrator().add_patches(frame, TILES)
+    assert result.labels.shape == frame.shape[:2]
+    wand = next(r for r in result.regions if r.wand)
+    assert (result.labels[inside] == wand.label).mean() > 0.9
+    other = next(r for r in result.regions if not r.wand)
+    assert result.labels[int(0.25 * H), int(0.2 * W)] == other.label

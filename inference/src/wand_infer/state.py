@@ -49,7 +49,8 @@ STAGES = tuple(Stage)
 class AttunementPhase(str, Enum):
     IDLE = "idle"
     POSE = "pose"
-    CLICKING = "clicking"
+    FIND = "find"
+    TUNE = "tune"
     VERIFY = "verify"
     DONE = "done"
 
@@ -145,15 +146,16 @@ class SettingsState:
 class AttunementState:
     """The Attunement's phase and meter (design section 3.3).
 
-    The three parts and the total are between 0 and 1.
+    The three parts and the total are between 0 and 1. ``picks`` counts the
+    tiles and clicks that gave the calibration a color.
     ``countdown_ends_at`` is a wall-clock time in seconds.
     """
 
     phase: AttunementPhase = AttunementPhase.IDLE
     countdown_ends_at: float | None = None
-    clicks: int = 0
-    clicks_part: float = 0.0
-    clean_part: float = 0.0
+    picks: int = 0
+    found_part: float = 0.0
+    alone_part: float = 0.0
     steady_part: float = 0.0
     meter: float = 0.0
     other_regions: int = 0

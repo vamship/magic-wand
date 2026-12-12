@@ -52,6 +52,18 @@ class WandRequest(BaseModel):
 class ClickRequest(BaseModel):
     x: float
     y: float
+    kind: str = "include"
+
+
+class Tile(BaseModel):
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+
+
+class PicksRequest(BaseModel):
+    tiles: list[Tile]
 
 
 class PracticeRequest(BaseModel):
@@ -225,13 +237,41 @@ def create_router(
 
     @router.post("/attunement/clicks")
     def click(body: ClickRequest) -> dict:
+        if body.kind not in ("include", "exclude"):
+            raise InvalidRequestError("kind must be include or exclude")
+        attunement = induction().attunement
         try:
-            induction().attunement.click(body.x, body.y)
+            if body.kind == "include":
+                attunement.click(body.x, body.y)
+            else:
+                attunement.exclude(body.x, body.y)
         except AttunementError as error:
             raise ConflictError(str(error), "phase") from error
         except ValueError as error:
             raise InvalidRequestError(str(error)) from error
         return OK
+
+    @router.post("/attunement/picks")
+    def picks(body: PicksRequest) -> dict:
+        if not body.tiles:
+            raise InvalidRequestError("pick at least one tile")
+        rects = [(t.x0, t.y0, t.x1, t.y1) for t in body.tiles]
+        try:
+            induction().attunement.pick(rects)
+        except AttunementError as error:
+            raise ConflictError(str(error), "phase") from error
+        except ValueError as error:
+            raise InvalidRequestError(str(error)) from error
+        return OK
+
+    @router.get("/attunement/hints")
+    def hints(tile: float = 0.04) -> dict:
+        try:
+            return induction().attunement.hints(tile)
+        except AttunementError as error:
+            raise ConflictError(str(error), "phase") from error
+        except ValueError as error:
+            raise InvalidRequestError(str(error)) from error
 
     @router.get("/attunement/frame")
     def frame() -> Response:

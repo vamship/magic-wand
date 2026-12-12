@@ -222,3 +222,31 @@ def test_a_preview_is_refused_during_the_journey_and_when_it_fails(served):
     response = client.get("/api/cameras/0/preview")
     assert response.status_code == 409
     assert error_code(response) == "camera"
+
+
+def test_the_attunement_endpoints_check_their_input(served):
+    client, run, state, source = served
+    client.post("/api/journey/begin", json={})
+    tile = {"x0": 0.4, "y0": 0.4, "x1": 0.5, "y1": 0.5}
+    for url, body in [
+        ("/api/attunement/picks", {"tiles": [tile]}),
+        ("/api/attunement/clicks", {"x": 0.5, "y": 0.5}),
+    ]:
+        assert client.post(url, json=body).status_code == 409  # not frozen
+    assert client.get("/api/attunement/hints").status_code == 409
+    assert (
+        client.post("/api/attunement/picks", json={"tiles": []}).status_code
+        == 400
+    )
+    assert (
+        client.post(
+            "/api/attunement/clicks", json={"x": 0.5, "y": 0.5, "kind": "maybe"}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.post(
+            "/api/attunement/picks", json={"tiles": [{"x0": 1}]}
+        ).status_code
+        == 400
+    )
