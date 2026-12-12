@@ -111,7 +111,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D3 | Task list | In progress |
 | INF-D4 | Architecture and glossary update | In progress |
 | INF-F1 | Inference package and tooling | Completed |
-| INF-A1 | Configuration | Not started |
+| INF-A1 | Configuration | In progress |
 | INF-A2 | Spell book and mock model | Not started |
 | INF-A3 | Catalogs | Not started |
 | INF-A4 | Detector | Not started |
@@ -308,7 +308,7 @@ instructions file.
 ### INF-A1 Configuration
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-F1
 - **Requirements**: R2.2, R6.6, R8.5, R8.7
 - **Design**: ID 5.4, 6
