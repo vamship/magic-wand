@@ -116,7 +116,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A3 | Catalogs | Completed |
 | INF-A4 | Detector | Completed |
 | INF-A5 | Recognizer | Completed |
-| INF-A6 | Application state | In progress |
+| INF-A6 | Application state | Completed |
 | INF-A7 | Action trigger | Not started |
 | INF-A8 | Capture engine | Not started |
 | INF-A9 | Attunement | Not started |
@@ -496,7 +496,7 @@ dropped as `busy`. Stopping the worker waits for the thread to end.
 ### INF-A6 Application state
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-F1
 - **Requirements**: R1.5, R6.8
 - **Design**: ID 4.3
@@ -509,14 +509,14 @@ to a JSON-ready dictionary with camel case keys.
 
 **Acceptance criteria.**
 
-- [ ] A new state has the defaults: stage `gate`, no model, no results,
+- [x] A new state has the defaults: stage `gate`, no model, no results,
       nothing reached.
-- [ ] Each owner can update its own fields and cannot update another's.
-- [ ] A subscriber receives one snapshot per update, in order; a snapshot taken
+- [x] Each owner can update its own fields and cannot update another's.
+- [x] A subscriber receives one snapshot per update, in order; a snapshot taken
       earlier does not change after later updates.
-- [ ] Concurrent updates from several threads leave a consistent final state
+- [x] Concurrent updates from several threads leave a consistent final state
       (a test with threads).
-- [ ] The dictionary form has camel case keys and contains every field.
+- [x] The dictionary form has camel case keys and contains every field.
 
 ### INF-A7 Action trigger
 
