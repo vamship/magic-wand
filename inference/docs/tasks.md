@@ -112,7 +112,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D4 | Architecture and glossary update | In progress |
 | INF-F1 | Inference package and tooling | Completed |
 | INF-A1 | Configuration | Completed |
-| INF-A2 | Spell book and mock model | Not started |
+| INF-A2 | Spell book and mock model | In progress |
 | INF-A3 | Catalogs | Not started |
 | INF-A4 | Detector | Not started |
 | INF-A5 | Recognizer | Not started |
@@ -347,7 +347,7 @@ vision settings are those of `config/profiles/mac-camera-yellow.yaml`.
 ### INF-A2 Spell book and mock model
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A1
 - **Requirements**: R5.2, R8.4
 - **Design**: ID 4.8, 5.3, 5.4
