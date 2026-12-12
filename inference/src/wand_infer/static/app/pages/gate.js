@@ -6,6 +6,7 @@ import { useEffect, useState } from "preact/hooks";
 import { api } from "../api.js";
 import { html } from "../html.js";
 import { Key, Owl } from "../icons.js";
+import { LiveView } from "../live.js";
 
 export function modelLabel(model) {
   const kind = model.mock ? "Mock model (practice spells)" : model.id;
@@ -20,24 +21,29 @@ export function beginBody(choice) {
   return body;
 }
 
-// A live view of the chosen camera, as the wizard would see it. The parent
-// gives it a new key when the choice changes or the cameras are looked for
-// again, which opens the camera afresh; taking it off the page lets go of
-// the camera.
-export function CameraPicture({ index }) {
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  // A new address each time, or the browser shows the last picture it kept
-  // for the same address instead of asking for the live view again.
-  const [opened] = useState(() => Date.now());
-  if (failed) return html`<span class="muted camera-none">No picture</span>`;
-  return html`<div>
-    ${!loaded && html`<span class="muted camera-none">Looking...</span>`}
-    <img class="camera-preview" alt=${`Live view of camera ${index}`}
-      src=${`/api/cameras/${index}/stream?t=${opened}`}
-      hidden=${!loaded} onLoad=${() => setLoaded(true)}
-      onError=${() => setFailed(true)} />
-  </div>`;
+// The chosen camera, live. The server opens it when it is chosen and keeps
+// it open through the journey, so this is the same view the journey shows.
+function CameraView({ camera, round, notify }) {
+  const [shown, setShown] = useState({ camera: null, error: null });
+  useEffect(() => {
+    let cancelled = false;
+    setShown({ camera: null, error: null });
+    api
+      .post("/api/camera/show", { camera })
+      .then(() => !cancelled && setShown({ camera, error: null }))
+      .catch((error) => !cancelled && setShown({ camera: null, error }));
+    return () => {
+      cancelled = true;
+    };
+  }, [camera, round]);
+  if (shown.error) {
+    return html`<p class="warning camera-none">No picture:
+      ${shown.error.message}</p>`;
+  }
+  if (shown.camera !== camera) {
+    return html`<span class="muted camera-none">Looking...</span>`;
+  }
+  return html`<${LiveView} className="camera-preview" />`;
 }
 
 export function Gate({ state, notify }) {
@@ -55,10 +61,12 @@ export function Gate({ state, notify }) {
     ])
       .then(([cameras, models, profiles, defaults]) => {
         setLists({ cameras, models, profiles });
+        // Back at the Gate with the journey under way: its choices stand.
+        const chosen = state.journey.active ? state.selection : defaults;
         setChoice({
-          camera: defaults.camera ?? cameras[0]?.index ?? 0,
-          model: defaults.model ?? "mock",
-          profile: defaults.profile ?? null,
+          camera: chosen.camera ?? cameras[0]?.index ?? 0,
+          model: chosen.model ?? "mock",
+          profile: chosen.profile ?? null,
         });
       })
       .catch((error) => notify(error.message));
@@ -116,13 +124,13 @@ export function Gate({ state, notify }) {
             ${camera.name || "Camera " + camera.index}
           </label>`,
         )}
-        ${state.journey.active
-          ? html`<p class="muted">Your journey is using the seeing glass.
-            Begin again to choose another.</p>`
-          : choice.camera != null &&
-            cameras.length > 0 &&
-            html`<${CameraPicture}
-              key=${`${choice.camera}-${round}`} index=${choice.camera} />`}
+        ${choice.camera != null &&
+        cameras.length > 0 &&
+        html`<${CameraView} camera=${choice.camera} round=${round}
+          notify=${notify} />`}
+        ${state.journey.active &&
+        html`<p class="muted">Choosing another seeing glass begins your
+          journey afresh.</p>`}
         <button class="button quiet" onClick=${look}>Look again</button>
       </fieldset>
       <fieldset>

@@ -61,7 +61,9 @@ class StreamService:
                 f"view must be one of {', '.join(VIEWS)}, not {view!r}"
             )
         return StreamingResponse(
-            self._parts(request, view), media_type=MEDIA_TYPE
+            self._parts(request, view),
+            media_type=MEDIA_TYPE,
+            headers={"Cache-Control": "no-store"},
         )
 
     def _part_for(self, engine, view: str, number: int, image) -> bytes:

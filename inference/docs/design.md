@@ -98,7 +98,7 @@ application, so the two behave alike.
   component can read it, each field has one writer, and the Web UI is updated
   from it.
 - **Run Service**: lists cameras, models, profiles and wands; begins and ends
-  the journey (opens the camera, loads the model); pauses and resumes
+  the journey (loads the model; the camera is already open, see 4.4); pauses and resumes
   casting; sends each gesture's prediction to the right place for the stage.
 - **Induction Service**: the Wand Shop, the Attunement, the Training Ground
   and the Practice Hall. It owns the settings that the induction produces.
@@ -488,6 +488,16 @@ journey, and routes predictions by stage.
 
 **How it works.**
 
+- **The camera.** The Capture Engine owns the camera from the Gate to the end
+  of the application, as in the data collection application: one thread
+  opens, reads and closes it. Choosing a camera at the Gate asks the Run
+  Service to show it (`POST /api/camera/show`): the engine opens it, and the
+  Gate shows its live view like any other page. Choosing the camera already
+  open changes nothing. Beginning the journey uses the open camera (and opens
+  another only if a different one was asked for); ending the journey, or
+  going back to the Gate, leaves it open. Choosing a different camera while
+  the journey is under way ends the journey and opens that camera. The
+  camera is closed when the application stops.
 - **Catalogs.** Cameras are listed with the library's camera listing, once,
   and again only on request, because listing opens every camera in turn.
   Models are the folders `models/<family>/<model id>/` that hold a
@@ -499,7 +509,8 @@ journey, and routes predictions by stage.
   if the model is the mock, and the profile if one is chosen; checks that
   every label of the model has an action or warns; builds the Detector and
   Recognizer; asks the Capture Engine to open the camera and waits for its
-  answer. Any failure sets the failure reason and releases what was opened.
+  answer. Any failure sets the failure reason and releases what the journey
+  opened; the camera stays open.
   Success enters the Wand Shop, or the Practice Hall for a profile.
 - **Routing.** It receives each prediction and discard from the Recognizer and
   the Capture Engine and hands it to the Induction Service in the Practice
@@ -722,7 +733,7 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/run/pause` | Pause casting |
 | `POST /api/run/resume` | Resume casting |
 | `POST /api/actions/{label}/preview` | Send the action of a spell |
-| `GET /api/cameras/{index}/stream` | A live view of one camera at the Gate |
+| `POST /api/camera/show` | Open a camera at the Gate and keep it open |
 
 Responses to commands report only success or an error with its reason; the
 result appears in the next `state` event.

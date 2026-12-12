@@ -6,15 +6,14 @@ shows up in the next ``state`` event.
 
 from __future__ import annotations
 
-import asyncio
 import dataclasses
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
-from fastapi import APIRouter, Request
-from fastapi.responses import Response, StreamingResponse
+from fastapi import APIRouter
+from fastapi.responses import Response
 from pydantic import BaseModel
 
 from wand_core.casing import camel_keys
@@ -23,7 +22,6 @@ from wand_infer import spellbook
 from wand_infer.catalog import Catalog
 from wand_infer.induction.attunement import AttunementError
 from wand_infer.induction.service import UnknownSpellError, UnknownWandError
-from wand_infer.preview import CameraPreview, PreviewError
 from wand_infer.run import BeginError, JourneyError, RunService
 from wand_infer.server import (
     ConflictError,
@@ -32,7 +30,6 @@ from wand_infer.server import (
 )
 from wand_infer.settings import load_actions
 from wand_infer.state import ApplicationState, Stage
-from wand_infer.stream import MEDIA_TYPE
 from wand_infer.trigger import UnknownSpellError as UnknownActionError
 
 OK = {"ok": True}
@@ -56,6 +53,10 @@ class ClickRequest(BaseModel):
     x: float
     y: float
     kind: str = "include"
+
+
+class CameraRequest(BaseModel):
+    camera: int
 
 
 class Tile(BaseModel):
@@ -105,7 +106,6 @@ def create_router(
     state: ApplicationState,
     catalog: Catalog,
     config_dir: Path,
-    preview: CameraPreview,
     defaults: dict | None = None,
     mirror: bool = True,
 ) -> APIRouter:
@@ -126,18 +126,13 @@ def create_router(
     def cameras(refresh: bool = False) -> list:
         return [_plain(c) for c in catalog.cameras(refresh)]
 
-    @router.get("/cameras/{index}/stream")
-    async def camera_stream(request: Request, index: int):
+    @router.post("/camera/show")
+    def show_camera(body: CameraRequest) -> dict:
         try:
-            shown = await asyncio.to_thread(preview.show, index)
-        except PreviewError as error:
-            code = "journey" if "in use" in str(error) else "camera"
-            raise ConflictError(str(error), code) from error
-        return StreamingResponse(
-            preview.parts(request, shown),
-            media_type=MEDIA_TYPE,
-            headers={"Cache-Control": "no-store"},
-        )
+            run.show_camera(body.camera)
+        except BeginError as error:
+            raise ConflictError(str(error), "camera") from error
+        return OK
 
     @router.get("/models")
     def models() -> list:

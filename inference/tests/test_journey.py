@@ -125,7 +125,7 @@ def journey(tmp_path):
     run.on_action = lambda event: (actions.append(event), original(event))
     with TestClient(app) as client:
         yield client, run, state, camera, config, actions
-    run.end()
+    run.shutdown()
 
 
 def post(client, url, body=None):
@@ -317,7 +317,7 @@ def test_replay_gives_the_same_kinds_and_spells(journey, tmp_path, capsys):
     camera.record = True
     camera.draw(centers)
     wait_for(lambda: not camera.busy(), "the gestures to be drawn")
-    run.end()
+    run.shutdown()
     video = tmp_path / "gestures.avi"
     writer = cv2.VideoWriter(
         str(video), cv2.VideoWriter_fourcc(*"MJPG"), FPS, SIZE

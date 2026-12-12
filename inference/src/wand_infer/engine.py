@@ -107,6 +107,14 @@ class CaptureEngine:
     def add_motion_listener(self, listener: MotionListener) -> None:
         self._listeners.append(listener)
 
+    def clear_hooks(self) -> None:
+        """Forget the journey's listeners and callbacks; the loop goes on."""
+        self._listeners.clear()
+        self.frame_hook = None
+        self.on_gesture = lambda gesture: None
+        self.on_discard = lambda discard: None
+        self._detect = False
+
     def set_detect(self, detect: bool) -> None:
         """Choose ``detect`` (cut gestures) or ``track`` mode.
 

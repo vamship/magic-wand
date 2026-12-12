@@ -76,7 +76,7 @@ class RunService:
         )
         self._source_factory = source_factory
         self._lock = threading.RLock()
-        self.before_begin: Callable[[], None] = lambda: None
+        self._camera_index: int | None = None
         self.engine: CaptureEngine | None = None
         self.recognizer: Recognizer | None = None
         self.induction: InductionService | None = None
@@ -84,6 +84,63 @@ class RunService:
         self.on_motion: Callable[[dict], None] = lambda reading: None
         self._labels: list[str] = []
         self._strictness: float | None = None
+
+    # --- The camera: opened at the Gate, kept for the journey -----------------
+
+    def show_camera(self, index: int) -> None:
+        """Open camera ``index`` for the Gate, and keep it open: the journey
+        goes on with the camera already open. Choosing another camera while
+        the journey is under way ends the journey."""
+        with self._lock:
+            if self._engine_open(index):
+                return
+            if self.active:
+                self._drop_journey()
+                self._state.update(
+                    Owner.RUN_SERVICE, journey=JourneyState(), warnings=[]
+                )
+            self._open_engine(index)
+
+    def _engine_open(self, index: int) -> bool:
+        return (
+            self.engine is not None
+            and self.engine.running
+            and self._camera_index == index
+        )
+
+    def _open_engine(self, index: int) -> None:
+        self._stop_engine()
+        mode = CameraMode(
+            self._settings.camera.width,
+            self._settings.camera.height,
+            float(self._settings.camera.fps),
+        )
+        device = next(
+            (c.device_id for c in self._catalog.cameras() if c.index == index),
+            f"index:{index}",
+        )
+        engine = CaptureEngine(
+            self._state,
+            self._source_factory(index, mode),
+            mirror=self._settings.mirror_preview,
+            detect=False,
+            device=device,
+            index=index,
+            requested=mode,
+        )
+        engine.on_failure = self._camera_failed
+        try:
+            engine.start()
+        except EngineError as error:
+            raise BeginError(str(error)) from error
+        self.engine = engine
+        self._camera_index = index
+
+    def _stop_engine(self) -> None:
+        engine, self.engine = self.engine, None
+        self._camera_index = None
+        if engine is not None:
+            engine.stop()
 
     # --- Begin and end -------------------------------------------------------
 
@@ -99,19 +156,19 @@ class RunService:
     ) -> None:
         """Prepare everything and enter the first stage.
 
-        On failure the reason is recorded and everything opened is released.
+        On failure the reason is recorded and what the journey opened is
+        released; the camera stays open.
         """
         with self._lock:
             if self.active:
                 raise JourneyError("the journey has begun; end it first")
-            self.before_begin()  # lets go of a camera shown at the Gate
             camera = self._settings.camera.index if camera is None else camera
             model = model or self._settings.model
             profile = profile or self._settings.profile
             try:
                 self._begin(camera, model, profile)
             except Exception as error:
-                self._release()
+                self._drop_journey()
                 reason = str(error) or type(error).__name__
                 self._state.update(
                     Owner.RUN_SERVICE,
@@ -139,25 +196,8 @@ class RunService:
         self._labels = labels
         warnings = label_warnings(actions, labels)
 
-        mode = CameraMode(
-            self._settings.camera.width,
-            self._settings.camera.height,
-            float(self._settings.camera.fps),
-        )
-        source = self._source_factory(camera, mode)
-        device = next(
-            (c.device_id for c in self._catalog.cameras() if c.index == camera),
-            f"index:{camera}",
-        )
-        self.engine = CaptureEngine(
-            self._state,
-            source,
-            mirror=self._settings.mirror_preview,
-            detect=False,
-            device=device,
-            index=camera,
-            requested=mode,
-        )
+        if not self._engine_open(camera):
+            self._open_engine(camera)
         self.trigger = ActionTrigger(
             self._state,
             actions,
@@ -182,7 +222,6 @@ class RunService:
         self.engine.on_failure = self._camera_failed
         self.engine.on_gesture = self._gesture
         self.engine.add_motion_listener(self._motion)
-        self.engine.start()
         width, height = self.engine.frame_size
         self.induction = InductionService(
             self._state,
@@ -204,22 +243,30 @@ class RunService:
             self._set_stage(Stage.WAND_SHOP, STAGES[:2])
 
     def end(self) -> None:
-        """End the journey: close the camera, drop the detector."""
+        """End the journey. The camera stays open for the Gate."""
         with self._lock:
-            self._release()
+            self._drop_journey()
             self._state.update(
                 Owner.RUN_SERVICE,
                 journey=JourneyState(),
                 warnings=[],
             )
 
-    def _release(self) -> None:
-        if self.engine is not None:
-            self.engine.stop()
+    def shutdown(self) -> None:
+        """End the journey and close the camera (the application stops)."""
+        with self._lock:
+            self._drop_journey()
+            self._stop_engine()
+            self._state.update(
+                Owner.RUN_SERVICE, journey=JourneyState(), warnings=[]
+            )
+
+    def _drop_journey(self) -> None:
         if self.recognizer is not None:
             self.recognizer.stop()
-        self.engine = self.recognizer = self.induction = None
-        self.trigger = None
+        if self.engine is not None:
+            self.engine.clear_hooks()
+        self.recognizer = self.induction = self.trigger = None
 
     def _camera_failed(self, reason: str) -> None:
         self._state.modify(

@@ -35,7 +35,7 @@ def served(tmp_path):
     )
     with TestClient(app) as client:
         yield client, run, state, source
-    run.end()
+    run.shutdown()
 
 
 def error_code(response):
@@ -161,7 +161,6 @@ def test_the_attunement_pictures_are_jpegs(served):
     client, run, state, source = served
     client.post("/api/journey/begin", json={})
     source.feed(scene_frames(gesture_centers()[:5]))
-    import time
 
     deadline = time.monotonic() + 5
     while run.engine.latest_frame() is None:
@@ -205,90 +204,21 @@ class FakeRequest:
         return self.left < 0
 
 
-def keep_showing(source, positions):
-    """A camera that gives a picture of the scene thirty times a second."""
-    import time
-
-    from wand_core.sources import Frame
-
-    image = scene_frames(positions)[0][0]
-
-    def read():
-        time.sleep(0.03)
-        return Frame(image, time.monotonic())
-
-    source.read = read
-
-
-def test_a_camera_preview_streams_mirrored_pictures_and_lets_go(served):
-    import asyncio
-
-    import cv2
-    import numpy as np
-
+def test_showing_a_camera_opens_it_and_the_stream_serves_it(served):
     client, run, state, source = served
-    preview = client.app.state.preview
-    keep_showing(source, [(0.8, 0.5)])
-    shown = preview.show(0)
-    assert source.opened
-
-    async def collect():
-        return [part async for part in preview.parts(FakeRequest(3), shown)]
-
-    parts = asyncio.run(collect())
-    assert len(parts) >= 2 and parts[0].startswith(b"--frame")
-    jpeg = parts[0].split(b"\r\n\r\n", 1)[1].rsplit(b"\r\n", 1)[0]
-    picture = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
-    hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
-    columns = np.nonzero(cv2.inRange(hsv, (5, 120, 120), (25, 255, 255)))[1]
-    assert columns.mean() / picture.shape[1] == pytest.approx(0.2, abs=0.03)
-    # With nobody watching, the camera is let go of on its own.
-    deadline = time.monotonic() + 6
-    while not source.closed:
-        assert time.monotonic() < deadline
-        time.sleep(0.05)
-
-
-def test_choosing_another_camera_ends_the_first_view_and_frees_the_first(
-    served,
-):
-    import asyncio
-
-    client, run, state, source = served
-    preview = client.app.state.preview
-    keep_showing(source, [(0.5, 0.5)])
-    first = preview.show(0)
-
-    async def watch():
-        count = 0
-        async for _ in preview.parts(FakeRequest(10_000), first):
-            count += 1
-            if count == 2:
-                await asyncio.to_thread(preview.show, 1)  # another camera
-        return count
-
-    assert asyncio.run(asyncio.wait_for(watch(), 10)) >= 2  # it ended
-
-
-def test_beginning_the_journey_lets_go_of_the_camera_shown(served):
-    client, run, state, source = served
-    preview = client.app.state.preview
-    keep_showing(source, [(0.5, 0.5)])
-    preview.show(0)
-    assert source.opened and not source.closed
-    run.before_begin()
-    assert source.closed
-
-
-def test_a_preview_is_refused_during_the_journey_and_when_it_fails(served):
-    client, run, state, source = served
+    response = client.post("/api/camera/show", json={"camera": 0})
+    assert response.status_code == 200 and source.opened
+    assert run.engine.running and not state.snapshot.journey.active
     client.post("/api/journey/begin", json={})
-    response = client.get("/api/cameras/0/stream")
-    assert response.status_code == 409
-    assert error_code(response) == "journey"
+    assert state.snapshot.journey.active and not source.closed
     client.post("/api/journey/end")
+    assert not source.closed  # the camera stays open at the Gate
+
+
+def test_a_camera_that_fails_to_open_is_a_conflict(served):
+    client, run, state, source = served
     source.fail_open = True
-    response = client.get("/api/cameras/0/stream")
+    response = client.post("/api/camera/show", json={"camera": 0})
     assert response.status_code == 409
     assert error_code(response) == "camera"
 

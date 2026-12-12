@@ -49,7 +49,7 @@ def make(config, tmp_path):
 
     yield build
     for service in services:
-        service.end()
+        service.shutdown()
 
 
 def prediction(label, confidence):
@@ -95,15 +95,49 @@ def test_an_unusable_model_fails(make):
     assert state.snapshot.journey.failure
 
 
-def test_end_returns_to_the_gate_and_closes_the_camera(make):
+def test_end_returns_to_the_gate_and_keeps_the_camera_open(make):
     service, state, source, _ = make()
     service.begin()
     service.end()
-    assert source.closed
+    assert not source.closed and service.engine.running
     assert state.snapshot.journey.stage is Stage.GATE
     assert not state.snapshot.journey.active
-    service.begin()  # and can begin again
+    assert service.recognizer is None and service.induction is None
+    service.begin()  # and can begin again, on the same camera
     assert state.snapshot.journey.active
+    service.shutdown()
+    assert source.closed and service.engine is None
+
+
+def test_the_camera_is_open_at_the_gate_and_the_journey_uses_it(make):
+    service, state, source, _ = make()
+    service.show_camera(0)
+    assert source.opened and service.engine.running
+    engine = service.engine
+    service.show_camera(0)  # the same camera: nothing changes
+    assert service.engine is engine
+    service.begin(0)
+    assert service.engine is engine and state.snapshot.journey.active
+    service.go_to(Stage.GATE)  # back at the Gate the camera is still open
+    assert service.engine.running and not source.closed
+
+
+def test_choosing_another_camera_ends_the_journey_and_opens_it(make):
+    sources = {}
+    service, state, source, _ = make()
+    service._source_factory = lambda i, m: sources.setdefault(i, QueueSource())
+    service.begin(0)
+    service.show_camera(1)
+    assert not state.snapshot.journey.active
+    assert sources[0].closed and sources[1].opened
+    assert service.engine.running
+
+
+def test_a_camera_that_cannot_open_is_reported_and_not_kept(make):
+    service, state, source, _ = make(QueueSource(fail_open=True))
+    with pytest.raises(BeginError, match="cannot open"):
+        service.show_camera(0)
+    assert service.engine is None
 
 
 def test_the_journey_cannot_skip_what_is_not_done(make):
