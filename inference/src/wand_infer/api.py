@@ -55,6 +55,11 @@ class ClickRequest(BaseModel):
     kind: str = "include"
 
 
+class NewWandRequest(BaseModel):
+    color: str
+    name: str
+
+
 class CameraRequest(BaseModel):
     camera: int
 
@@ -155,6 +160,34 @@ def create_router(
              "color": w.color}
             for w in shop.wands
         ]  # fmt: skip
+
+    @router.get("/wands/suggestion")
+    def wand_suggestion(color: str) -> dict:
+        from wand_infer import wandshop
+
+        try:
+            return {"name": wandshop.suggest_name(color)}
+        except wandshop.WandError as error:
+            raise InvalidRequestError(str(error)) from error
+
+    @router.post("/wands")
+    def register_wand(body: NewWandRequest) -> dict:
+        from wand_infer import wandshop
+
+        try:
+            wand = wandshop.register_wand(config_dir, body.color, body.name)
+        except wandshop.NameTakenError as error:
+            raise ConflictError(str(error), "name_taken") from error
+        except wandshop.WandError as error:
+            raise InvalidRequestError(str(error)) from error
+        if run.induction is not None:
+            run.induction.reload_wands()
+        return {
+            "id": wand.id,
+            "name": wand.name,
+            "description": wand.description,
+            "color": wand.color,
+        }
 
     @router.get("/spells")
     def spells() -> list:

@@ -142,7 +142,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U10 | Training page: guide line and Bond | Completed |
 | INF-A18 | Bonding | Completed |
 | INF-U11 | Bonding page | Completed |
-| INF-A19 | Wand registry and name suggestions | In progress |
+| INF-A19 | Wand registry and name suggestions | Completed |
 | INF-A20 | Wand calibration and the route | Not started |
 | INF-U12 | Wand Shop: routing, keeping and registering | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1305,7 +1305,7 @@ step and, at the end, the two readings and the box to save a profile.
 ### INF-A19 Wand registry and name suggestions
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A11
 - **Requirements**: R2.6
 - **Design**: ID 3.1a, 5.4
@@ -1319,13 +1319,13 @@ that file after `wands.yaml`, and `POST /api/wands` and `GET
 
 **Acceptance criteria.**
 
-- [ ] The suggestion for each color is a word of that color and a wood, and a
+- [x] The suggestion for each color is a word of that color and a wood, and a
       seeded generator gives repeatable suggestions.
-- [ ] A registered wand is on the list at once, is kept in
+- [x] A registered wand is on the list at once, is kept in
       `wands.local.yaml` and is there after a restart; `wands.yaml` is never
       written.
-- [ ] A name used already (any case) is refused; an unknown color is refused.
-- [ ] Each color's starting settings find a ball of that color in a synthetic
+- [x] A name used already (any case) is refused; an unknown color is refused.
+- [x] Each color's starting settings find a ball of that color in a synthetic
       frame.
 
 ### INF-A20 Wand calibration and the route

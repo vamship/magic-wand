@@ -22,10 +22,12 @@ from wand_core.settings import (
     load_settings,
     positive,
     read_yaml,
+    validate,
 )
 
 INFERENCE_FILE = "inference.yaml"
 WANDS_FILE = "wands.yaml"
+WANDS_LOCAL_FILE = "wands.local.yaml"
 ACTIONS_FILE = "actions.yaml"
 LABELS_FILE = "labels.yaml"
 
@@ -101,6 +103,7 @@ class Wand(SettingsModel):
     name: str
     description: str = ""
     color: str
+    ball_color: str | None = None  # pink, blue, ...; for registered wands
     vision: dict[str, Any] = {}
 
     @model_validator(mode="after")
@@ -219,7 +222,15 @@ def load_inference_settings(config_dir: Path) -> InferenceSettings:
 
 
 def load_wands(config_dir: Path) -> WandsSettings:
-    return load_settings(WandsSettings, Path(config_dir) / WANDS_FILE)
+    """The wands of ``wands.yaml``, then those the wizard registered in
+    ``wands.local.yaml`` (which add to the list and do not replace it)."""
+    path = Path(config_dir) / WANDS_FILE
+    data = read_yaml(path)
+    local = Path(config_dir) / WANDS_LOCAL_FILE
+    if local.exists():
+        extra = read_yaml(local).get("wands") or []
+        data = {**data, "wands": [*(data.get("wands") or []), *extra]}
+    return validate(WandsSettings, data, source=str(path))
 
 
 def load_actions(config_dir: Path) -> ActionsSettings:

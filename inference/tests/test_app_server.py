@@ -249,3 +249,22 @@ def test_the_attunement_endpoints_check_their_input(served):
         ).status_code
         == 400
     )
+
+
+def test_a_wand_is_suggested_and_registered_over_http(served):
+    client, run, state, source = served
+    client.post("/api/journey/begin", json={})
+    name = client.get("/api/wands/suggestion?color=green").json()["name"]
+    assert len(name.split()) == 2
+    assert client.get("/api/wands/suggestion?color=purple").status_code == 400
+    response = client.post("/api/wands", json={"color": "green", "name": name})
+    assert response.status_code == 200 and response.json()["name"] == name
+    assert name in [w["name"] for w in client.get("/api/wands").json()]
+    ids = [w.id for w in run.induction.wands()]
+    assert response.json()["id"] in ids  # the journey knows it too
+    chosen = client.put("/api/wand", json={"id": response.json()["id"]})
+    assert chosen.status_code == 200
+    again = client.post("/api/wands", json={"color": "green", "name": name})
+    assert again.status_code == 409 and error_code(again) == "name_taken"
+    bad = client.post("/api/wands", json={"color": "green", "name": "  "})
+    assert bad.status_code == 400

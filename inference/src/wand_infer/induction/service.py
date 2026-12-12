@@ -24,7 +24,7 @@ from wand_core.settings import (
 from wand_infer.detector import DetectorOutput
 from wand_infer.induction.attunement import Attunement
 from wand_infer.induction.training import TrainingGround
-from wand_infer.settings import Wand, WandsSettings
+from wand_infer.settings import Wand, WandsSettings, load_wands
 from wand_infer.state import (
     ApplicationState,
     Owner,
@@ -117,6 +117,10 @@ class InductionService:
 
     def wands(self) -> list[Wand]:
         return list(self._wands.wands)
+
+    def reload_wands(self) -> None:
+        """Read the wands again (after one was registered)."""
+        self._wands = load_wands(self._config_dir)
 
     def choose_wand(self, wand_id: str) -> Wand:
         """Choose a wand: its vision settings replace the current ones and
