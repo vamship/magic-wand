@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 import threading
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 
 from wand_core.settings import resolve_settings
@@ -41,6 +42,16 @@ from wand_infer.state import (
 from wand_infer.trigger import ActionEvent, ActionTrigger
 
 logger = logging.getLogger(__name__)
+
+# The stages that tune something, and the ones each choice after the Wand Shop
+# visits (design section 3.1a).
+TUNING = (Stage.ATTUNEMENT, Stage.TRAINING_GROUND)
+ROUTES = {
+    "use": (),
+    "color": (Stage.ATTUNEMENT,),
+    "motion": (Stage.TRAINING_GROUND,),
+    "both": TUNING,
+}
 
 SourceFactory = Callable[[int, CameraMode], FrameSource]
 
@@ -289,6 +300,7 @@ class RunService:
                     False,
                     False,
                     f"the camera failed: {reason}",
+                    s.journey.route,
                 )
             },
         )
@@ -307,7 +319,14 @@ class RunService:
             self.induction.enter(stage.value)
         self._state.update(
             Owner.RUN_SERVICE,
-            journey=JourneyState(stage, tuple(reached), True, paused, None),
+            journey=JourneyState(
+                stage,
+                tuple(reached),
+                True,
+                paused,
+                None,
+                self._state.snapshot.journey.route,
+            ),
         )
         self._apply_mode()
 
@@ -332,7 +351,12 @@ class RunService:
             if index + 1 >= len(STAGES):
                 raise JourneyError("this is the last stage")
             self._check_ready(current)
+            route = self._state.snapshot.journey.route
             target = STAGES[index + 1]
+            while (
+                route is not None and target in TUNING and target not in route
+            ):
+                target = STAGES[STAGES.index(target) + 1]
             reached = self._state.snapshot.journey.reached
             if target not in reached:
                 reached = (*reached, target)
@@ -359,6 +383,28 @@ class RunService:
             if stage not in journey.reached:
                 raise JourneyError(f"the {stage.value} has not been reached")
             self._set_stage(stage, journey.reached)
+
+    def set_route(self, choice: str | None) -> None:
+        """Choose what to do after the Wand Shop: ``use`` the saved
+        calibration, tune the ``color``, the ``motion`` or ``both``. None
+        forgets the choice (a wand was chosen again)."""
+        with self._lock:
+            self._require_active()
+            if choice is None:
+                route = None
+            elif choice not in ROUTES:
+                raise JourneyError(f"unknown route: {choice}")
+            else:
+                wand = self._state.snapshot.wand
+                if wand is None:
+                    raise JourneyError("choose a wand first")
+                if choice == "use" and not self.induction.has_calibration(wand):
+                    raise JourneyError("this wand has no saved calibration")
+                route = ROUTES[choice]
+            self._state.modify(
+                Owner.RUN_SERVICE,
+                lambda s: {"journey": replace(s.journey, route=route)},
+            )
 
     def pause(self) -> None:
         self._set_paused(True)

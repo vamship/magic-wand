@@ -92,6 +92,9 @@ class JourneyState:
     active: bool = False
     paused: bool = False
     failure: str | None = None
+    # The tuning stages to visit after the Wand Shop; None until chosen
+    # (which means all of them).
+    route: tuple[Stage, ...] | None = None
 
 
 @dataclass(frozen=True)

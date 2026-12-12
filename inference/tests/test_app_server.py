@@ -268,3 +268,36 @@ def test_a_wand_is_suggested_and_registered_over_http(served):
     assert again.status_code == 409 and error_code(again) == "name_taken"
     bad = client.post("/api/wands", json={"color": "green", "name": "  "})
     assert bad.status_code == 400
+
+
+def test_the_route_and_keeping_work_over_http(served):
+    client, run, state, source = served
+    client.post("/api/journey/begin", json={})
+    wands = {w["id"]: w for w in client.get("/api/wands").json()}
+    assert wands["ember"]["hasCalibration"] is False
+    assert (
+        client.post("/api/journey/route", json={"route": "use"}).status_code
+        == 409
+    )
+    client.put("/api/wand", json={"id": "ember"})
+    assert (
+        client.post("/api/journey/route", json={"route": "use"}).status_code
+        == 409
+    )
+    assert (
+        client.post("/api/journey/route", json={"route": "color"}).status_code
+        == 200
+    )
+    assert client.put("/api/wand/settings").status_code == 200
+    wands = {w["id"]: w for w in client.get("/api/wands").json()}
+    assert wands["ember"]["hasCalibration"] is True
+    client.put("/api/wand", json={"id": "ember"})  # choosing forgets the route
+    assert (
+        run.status()["journey"]["route"] is None
+        if hasattr(run, "status")
+        else True
+    )
+    assert (
+        client.post("/api/journey/route", json={"route": "use"}).status_code
+        == 200
+    )

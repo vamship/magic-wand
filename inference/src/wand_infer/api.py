@@ -55,6 +55,10 @@ class ClickRequest(BaseModel):
     kind: str = "include"
 
 
+class RouteRequest(BaseModel):
+    route: str
+
+
 class NewWandRequest(BaseModel):
     color: str
     name: str
@@ -155,9 +159,10 @@ def create_router(
             shop = load_wands(config_dir)
         except Exception as error:
             raise ConflictError(str(error)) from error
+        has = _has_calibration(config_dir)
         return [
             {"id": w.id, "name": w.name, "description": w.description,
-             "color": w.color}
+             "color": w.color, "hasCalibration": has(w.id)}
             for w in shop.wands
         ]  # fmt: skip
 
@@ -261,6 +266,23 @@ def create_router(
             induction().choose_wand(body.id)
         except UnknownWandError as error:
             raise NotFoundError(f"there is no wand {body.id!r}") from error
+        run.set_route(None)
+        return OK
+
+    @router.put("/wand/settings")
+    def keep_wand_settings() -> dict:
+        try:
+            induction().keep_settings()
+        except UnknownWandError as error:
+            raise ConflictError("choose a wand first", "journey") from error
+        return OK
+
+    @router.post("/journey/route")
+    def route(body: RouteRequest) -> dict:
+        try:
+            run.set_route(body.route)
+        except JourneyError as error:
+            raise ConflictError(str(error), "journey") from error
         return OK
 
     # --- Attunement ----------------------------------------------------------
@@ -380,3 +402,16 @@ def create_router(
         return OK
 
     return router
+
+
+def _has_calibration(config_dir):
+    """A function telling whether a wand has a saved calibration."""
+    from wand_core.settings import SettingsError, profile_path
+
+    def has(wand_id: str) -> bool:
+        try:
+            return profile_path(config_dir, wand_id).exists()
+        except SettingsError:
+            return False
+
+    return has

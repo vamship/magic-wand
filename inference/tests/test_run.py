@@ -12,7 +12,7 @@ from wand_infer.catalog import Catalog
 from wand_infer.recognizer import Outcome
 from wand_infer.run import BeginError, JourneyError, RunService
 from wand_infer.settings import load_inference_settings
-from wand_infer.state import ApplicationState, Stage
+from wand_infer.state import ApplicationState, Stage, TrainingStep
 
 REPO_CONFIG = Path(__file__).resolve().parents[2] / "config"
 
@@ -230,3 +230,113 @@ def test_a_gesture_in_the_chamber_gets_a_result_or_is_ignored(make, config):
     wait_until(
         lambda: state.snapshot.ignored_count + len(state.snapshot.history) == 1
     )
+
+
+def saved_calibration(config, wand_id, hue=44, start_speed=0.77):
+    from wand_core.settings import (
+        MotionSettings,
+        VisionSettings,
+        load_vision,
+    )
+
+    vision = VisionSettings.model_validate(
+        {**load_vision(config).model_dump(), "hue_center": hue}
+    )
+    motion = MotionSettings.model_validate(
+        {**MotionSettings().model_dump(), "start_speed": start_speed}
+    )
+    save_profile(config, wand_id, WorkingSettings(vision=vision, motion=motion))
+
+
+def test_choosing_a_wand_loads_its_saved_vision_and_motion(make, config):
+    saved_calibration(config, "sunbeam")
+    service, state, *_ = make()
+    service.begin()
+    service.induction.choose_wand("sunbeam")
+    settings = state.snapshot.settings
+    assert settings.vision.hue_center == 44
+    assert settings.motion.start_speed == 0.77
+    assert settings.vision_source == "profile:sunbeam"
+    assert service.induction.has_calibration("sunbeam")
+    assert not service.induction.has_calibration("ember")
+    service.induction.choose_wand("ember")  # no calibration: starts afresh
+    settings = state.snapshot.settings
+    assert settings.vision.hue_center == 15
+    assert settings.motion.start_speed != 0.77
+    assert settings.vision_source == "wand:ember"
+
+
+@pytest.mark.parametrize(
+    ("route", "first"),
+    [
+        ("use", Stage.PRACTICE_HALL),
+        ("color", Stage.ATTUNEMENT),
+        ("motion", Stage.TRAINING_GROUND),
+        ("both", Stage.ATTUNEMENT),
+    ],
+)
+def test_each_route_goes_to_its_first_stage(make, config, route, first):
+    saved_calibration(config, "ember")
+    service, state, *_ = make()
+    service.begin()
+    service.induction.choose_wand("ember")
+    service.set_route(route)
+    service.advance()
+    journey = state.snapshot.journey
+    assert journey.stage is first
+    skipped = {Stage.ATTUNEMENT, Stage.TRAINING_GROUND} - {first}
+    if route != "both":
+        assert not skipped & set(journey.reached)
+
+
+def test_the_motion_route_leaves_the_attunement_out_to_the_hall(make, config):
+    saved_calibration(config, "ember")
+    service, state, *_ = make()
+    service.begin()
+    service.induction.choose_wand("ember")
+    service.set_route("motion")
+    service.advance()
+    service.induction.training._step = TrainingStep.DONE
+    service.advance()
+    assert state.snapshot.journey.stage is Stage.PRACTICE_HALL
+    assert Stage.ATTUNEMENT not in state.snapshot.journey.reached
+
+
+def test_using_a_calibration_needs_one_and_a_wand(make, config):
+    service, state, *_ = make()
+    service.begin()
+    with pytest.raises(JourneyError, match="choose a wand"):
+        service.set_route("use")
+    service.induction.choose_wand("ember")
+    with pytest.raises(JourneyError, match="no saved calibration"):
+        service.set_route("use")
+    with pytest.raises(JourneyError, match="unknown route"):
+        service.set_route("nonsense")
+    service.set_route("both")
+    assert state.snapshot.journey.route is not None
+
+
+def test_choosing_another_wand_forgets_the_route(make, config):
+    service, state, *_ = make()
+    service.begin()
+    service.induction.choose_wand("ember")
+    service.set_route("color")
+    service.set_route(None)
+    assert state.snapshot.journey.route is None
+
+
+def test_keeping_the_settings_overwrites_the_wands_profile(make, config):
+    from wand_core.settings import load_profile
+
+    service, state, *_ = make()
+    service.begin()
+    service.induction.choose_wand("ember")
+    assert not (config / "profiles" / "ember.yaml").exists()
+    service.induction.keep_settings()
+    first = load_profile(config, "ember")
+    service.induction._set_motion(
+        first.motion.model_copy(update={"start_speed": 0.31})
+    )
+    service.induction.keep_settings()
+    assert load_profile(config, "ember").motion.start_speed == 0.31
+    assert (config / "profiles" / "ember.yaml").exists()

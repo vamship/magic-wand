@@ -16,9 +16,11 @@ import numpy as np
 from wand_core.classifiers import Prediction
 from wand_core.settings import (
     MotionSettings,
+    SettingsError,
     VisionSettings,
     WorkingSettings,
     load_profile,
+    profile_path,
     save_profile,
 )
 from wand_infer.detector import DetectorOutput
@@ -118,6 +120,20 @@ class InductionService:
     def wands(self) -> list[Wand]:
         return list(self._wands.wands)
 
+    def has_calibration(self, wand_id: str) -> bool:
+        """Whether the wand has a saved calibration (a profile of its id)."""
+        try:
+            return profile_path(self._config_dir, wand_id).exists()
+        except SettingsError:
+            return False
+
+    def keep_settings(self) -> Path:
+        """Keep the settings in force as the chosen wand's calibration."""
+        wand = self._state.snapshot.wand
+        if wand is None:
+            raise UnknownWandError("no wand is chosen")
+        return self.save_profile(wand)
+
     def reload_wands(self) -> None:
         """Read the wands again (after one was registered)."""
         self._wands = load_wands(self._config_dir)
@@ -128,9 +144,14 @@ class InductionService:
         wand = self._wands.get(wand_id)
         if wand is None:
             raise UnknownWandError(wand_id)
-        vision = wand.vision_settings(self._defaults.vision)
-        motion = self._state.snapshot.settings.motion
-        self._write_settings(vision, motion, f"wand:{wand.id}", "vision")
+        if self.has_calibration(wand.id):
+            saved = load_profile(self._config_dir, wand.id)
+            vision, motion = saved.vision, saved.motion
+            self._write_settings(vision, motion, f"profile:{wand.id}")
+        else:
+            vision = wand.vision_settings(self._defaults.vision)
+            motion = self._defaults.motion
+            self._write_settings(vision, motion, f"wand:{wand.id}")
         self.attunement.set_base(vision)
         self.attunement.reset()
         self.training.reset()
