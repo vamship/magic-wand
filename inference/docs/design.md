@@ -347,9 +347,9 @@ and plays the sounds.
   stages are lit and can be clicked; stages not yet reached are dim and
   locked.
 - Pages:
-  - **Gate**: the cameras, with a live view of the chosen one, the models (the mock marked as such;
-    unusable ones greyed with the reason), the saved profiles ("returning
-    wizards"), the warnings, and the button to begin.
+  - **Gate**: the cameras, with a live view of the chosen one, the models
+    (the mock marked as such; unusable ones greyed with the reason), the saved
+    profiles ("returning wizards"), the warnings, and the button to begin.
   - **Wand Shop**: a shelf of the available wands, each a wand icon with a
     ball in its color, its name and description. Choosing one lights it and
     enables Continue.
