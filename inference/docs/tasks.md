@@ -119,7 +119,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A6 | Application state | Completed |
 | INF-A7 | Action trigger | Completed |
 | INF-A8 | Capture engine | Completed |
-| INF-A9 | Attunement | Not started |
+| INF-A9 | Attunement | In progress |
 | INF-A10 | Training Ground | Not started |
 | INF-A11 | Induction service | Not started |
 | INF-A12 | Run service | Not started |
@@ -599,7 +599,7 @@ It is given a frame source, so tests use a fake one.
 ### INF-A9 Attunement
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A6, INF-A8
 - **Requirements**: R3.1 to R3.6, N5
 - **Design**: ID 3.3, 4.5
