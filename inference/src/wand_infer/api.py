@@ -79,6 +79,7 @@ def create_router(
     state: ApplicationState,
     catalog: Catalog,
     config_dir: Path,
+    defaults: dict | None = None,
 ) -> APIRouter:
     router = APIRouter()
 
@@ -86,6 +87,10 @@ def create_router(
         if run.induction is None:
             raise ConflictError("the journey has not begun")
         return run.induction
+
+    @router.get("/defaults")
+    def get_defaults() -> dict:
+        return defaults or {}
 
     # --- Lists ---------------------------------------------------------------
 

@@ -3,6 +3,8 @@
 
 import { html } from "./html.js";
 import { ICONS } from "./icons.js";
+import { Gate } from "./pages/gate.js";
+import { WandShop } from "./pages/wandshop.js";
 
 const ICON_OF = {
   gate: "key",
@@ -21,7 +23,7 @@ function Frame({ stage, children }) {
   </section>`;
 }
 
-export const PAGES = Object.fromEntries(
+const EMPTY = Object.fromEntries(
   Object.keys(ICON_OF).map((id) => [
     id,
     (props) => html`<${Frame} stage=${props.stage}>
@@ -29,3 +31,5 @@ export const PAGES = Object.fromEntries(
     <//>`,
   ]),
 );
+
+export const PAGES = { ...EMPTY, gate: Gate, wand_shop: WandShop };

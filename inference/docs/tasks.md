@@ -126,7 +126,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A13 | Application server | Completed |
 | INF-A14 | Models and replay commands | Completed |
 | INF-U1 | Theme and shell | Completed |
-| INF-U2 | Gate and Wand Shop pages | In progress |
+| INF-U2 | Gate and Wand Shop pages | Completed |
 | INF-U3 | Attunement page | Not started |
 | INF-U4 | Training Ground page | Not started |
 | INF-U5 | Practice Hall page | Not started |
@@ -872,7 +872,7 @@ hand.
 ### INF-U2 Gate and Wand Shop pages
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U1
 - **Requirements**: R1.1 to R1.4, R2.1, R7.2
 - **Design**: ID 4.1
@@ -887,12 +887,12 @@ Texts speak in the story's voice.
 
 **Acceptance criteria.**
 
-- [ ] The Gate lists cameras, models and profiles from the endpoints; an
+- [x] The Gate lists cameras, models and profiles from the endpoints; an
       unusable model cannot be chosen and shows its reason; the mock is
       labelled as a mock.
-- [ ] Begin sends the choice, and a failed begin shows its reason at the Gate.
-- [ ] Choosing a profile and beginning goes to the Practice Hall.
-- [ ] The Wand Shop shows every wand; choosing one sends it, and Continue
+- [x] Begin sends the choice, and a failed begin shows its reason at the Gate.
+- [x] Choosing a profile and beginning goes to the Practice Hall.
+- [x] The Wand Shop shows every wand; choosing one sends it, and Continue
       advances to the Attunement.
 
 ### INF-U3 Attunement page

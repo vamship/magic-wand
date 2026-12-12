@@ -10,7 +10,7 @@ from wand_infer.catalog import Catalog
 from wand_infer.server import STATIC_DIR
 
 REPO_CONFIG = Path(__file__).resolve().parents[2] / "config"
-TEXT = [*STATIC_DIR.glob("app/*.js"), *STATIC_DIR.glob("*.css")]
+TEXT = [*STATIC_DIR.glob("app/**/*.js"), *STATIC_DIR.glob("*.css")]
 TEXT += [*STATIC_DIR.glob("*.html")]
 
 

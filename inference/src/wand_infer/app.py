@@ -58,7 +58,17 @@ def create_application(
     )
     run.on_motion = hub.on_motion
     stream = StreamService(lambda: run.engine)
-    router = api.create_router(run, state, catalog, config_dir)
+    router = api.create_router(
+        run,
+        state,
+        catalog,
+        config_dir,
+        {
+            "camera": settings.camera.index,
+            "model": settings.model,
+            "profile": settings.profile,
+        },
+    )
     router.include_router(stream.router)
     app = build_app(
         state, hub, [router], static_dir=static_dir, on_shutdown=run.end

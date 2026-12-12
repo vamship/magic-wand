@@ -1,0 +1,138 @@
+// The Gate: choose a camera and a model, or a returning wizard's profile,
+// and begin. The configured defaults are preselected.
+
+import { useEffect, useState } from "preact/hooks";
+
+import { api } from "../api.js";
+import { html } from "../html.js";
+import { Key, Owl } from "../icons.js";
+
+export function modelLabel(model) {
+  const kind = model.mock ? "Mock model (practice spells)" : model.id;
+  const accuracy =
+    model.accuracy == null ? "" : `, ${(model.accuracy * 100).toFixed(0)}%`;
+  return `${kind}${accuracy}`;
+}
+
+export function beginBody(choice) {
+  const body = { camera: choice.camera, model: choice.model };
+  if (choice.profile) body.profile = choice.profile;
+  return body;
+}
+
+export function Gate({ state, notify }) {
+  const [lists, setLists] = useState(null);
+  const [choice, setChoice] = useState({});
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    Promise.all([
+      api.get("/api/cameras"),
+      api.get("/api/models"),
+      api.get("/api/profiles"),
+      api.get("/api/defaults"),
+    ])
+      .then(([cameras, models, profiles, defaults]) => {
+        setLists({ cameras, models, profiles });
+        setChoice({
+          camera: defaults.camera ?? cameras[0]?.index ?? 0,
+          model: defaults.model ?? "mock",
+          profile: defaults.profile ?? null,
+        });
+      })
+      .catch((error) => notify(error.message));
+  }, []);
+
+  async function look() {
+    try {
+      const cameras = await api.get("/api/cameras?refresh=true");
+      setLists({ ...lists, cameras });
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  async function begin() {
+    setBusy(true);
+    try {
+      await api.post("/api/journey/begin", beginBody(choice));
+      notify(null);
+    } catch (error) {
+      notify(null); // the state's failure reason is shown below
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!lists) return html`<section class="scroll"><p>Opening the
+    gate...</p></section>`;
+  const { cameras, models, profiles } = lists;
+  const usable = models.find((m) => m.id === choice.model)?.usable;
+  const failure = state.journey.failure;
+  return html`<section class="scroll gate">
+    <h1 class="stage-title"><${Key} size=${48} /> The Gate</h1>
+    <p class="muted" style="text-align:center">
+      Welcome, young wizard. Show me your wand, and I shall let you in.
+    </p>
+    ${failure && html`<p class="notice" role="alert">The gate stays shut:
+      ${failure}</p>`}
+    ${state.warnings.map(
+      (warning) => html`<p class="warning">${warning}</p>`,
+    )}
+    <div class="columns">
+      <fieldset>
+        <legend>Your eyes (camera)</legend>
+        ${cameras.length === 0 &&
+        html`<p class="muted">No camera found.</p>`}
+        ${cameras.map(
+          (camera) => html`<label class="choice">
+            <input type="radio" name="camera" checked=${choice.camera ===
+            camera.index} onChange=${() =>
+              setChoice({ ...choice, camera: camera.index })} />
+            ${camera.name || "Camera " + camera.index}
+          </label>`,
+        )}
+        <button class="button quiet" onClick=${look}>Look again</button>
+      </fieldset>
+      <fieldset>
+        <legend>Your spell book (model)</legend>
+        ${models.map(
+          (model) => html`<label
+            class=${"choice" + (model.usable ? "" : " disabled")}
+            title=${model.usable ? "" : model.reason}
+          >
+            <input type="radio" name="model" disabled=${!model.usable}
+              checked=${choice.model === model.id} onChange=${() =>
+                setChoice({ ...choice, model: model.id })} />
+            ${modelLabel(model)}
+            ${!model.usable &&
+            html`<span class="warning"> - ${model.reason}</span>`}
+          </label>`,
+        )}
+      </fieldset>
+      <fieldset>
+        <legend>Returning wizards</legend>
+        <label class="choice">
+          <input type="radio" name="profile" checked=${!choice.profile}
+            onChange=${() => setChoice({ ...choice, profile: null })} />
+          I am new here
+        </label>
+        ${profiles.map(
+          (name) => html`<label class="choice">
+            <input type="radio" name="profile"
+              checked=${choice.profile === name} onChange=${() =>
+                setChoice({ ...choice, profile: name })} />
+            ${name}
+          </label>`,
+        )}
+      </fieldset>
+    </div>
+    <p style="text-align:center">
+      <button class="button" disabled=${busy || !usable} onClick=${begin}>
+        ${choice.profile ? "Return to the Hall" : "Begin the induction"}
+      </button>
+    </p>
+    <p class="muted" style="text-align:center"><${Owl} size=${28} />
+      Your camera is used on this computer only.</p>
+  </section>`;
+}

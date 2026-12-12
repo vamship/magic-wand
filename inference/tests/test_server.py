@@ -46,6 +46,7 @@ def test_the_lists_are_served(served):
     assert [m["id"] for m in client.get("/api/models").json()] == ["mock"]
     assert len(client.get("/api/wands").json()) >= 2
     assert client.get("/api/cameras").status_code == 200
+    assert client.get("/api/defaults").json()["model"] == "mock"
     assert client.get("/api/state").json()["journey"]["stage"] == "gate"
 
 
