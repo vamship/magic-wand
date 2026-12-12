@@ -13,6 +13,7 @@ sees; the tip is flipped to them when the view is mirrored.
 from __future__ import annotations
 
 import math
+from collections import deque
 from collections.abc import Callable
 from typing import Any
 
@@ -41,32 +42,36 @@ FOLLOW_S = 14.0
 FOLLOW_MIN_ON_TARGET = 0.5
 START_SPEED = 0.2  # frame-heights per second
 END_SPEED = 0.8
+GET_READY = "Get ready. Follow the orb with your wand along the line."
+BOND_MESSAGE = "Hold your wand where I can see it."
+LEG_S = FOLLOW_S / 2.0  # each line is followed for half of the follow
+BOND_HOLD_S = 2.0
+BOND_RATIO = 0.9
+BOND_MIN_FRAMES = 10
 STROKE_PERIOD_S = 2.0
 STROKE_DEPTH = 0.3  # the speed swings by this fraction, so there are strokes
 CENTER = (0.5, 0.5)
 STEADINESS_SCALE = 0.25  # idle speed that gives a steadiness of 0
 SWIFTNESS_SCALE = 2.0  # typical gesture speed that gives a swiftness of 1
-CURVE_SAMPLES = 4000
+LINE_FROM = 0.14  # the lines run from here to 1 minus here
+LINE_TO = 1.0 - LINE_FROM
 TIME_STEP_S = 0.002
 
 
-def orb_curve(aspect_ratio: float) -> tuple[np.ndarray, np.ndarray]:
-    """The closed path of the orb and the distance along it.
+def legs(aspect_ratio: float) -> list[dict[str, float]]:
+    """The two lines the orb travels, in view coordinates: from side to
+    side through the middle, then up and down through the middle."""
+    return [
+        {"x0": LINE_FROM, "y0": CENTER[1], "x1": LINE_TO, "y1": CENTER[1]},
+        {"x0": CENTER[0], "y0": LINE_FROM, "x1": CENTER[0], "y1": LINE_TO},
+    ]
 
-    A Lissajous figure over most of the view, in view coordinates. Returns
-    the points (n, 2) and the cumulative arc length in frame-heights.
-    """
-    angle = np.linspace(0.0, 2.0 * math.pi, CURVE_SAMPLES)
-    points = np.column_stack(
-        [
-            CENTER[0] + 0.36 * np.sin(2.0 * angle + math.pi / 2),
-            CENTER[1] + 0.34 * np.sin(3.0 * angle),
-        ]
+
+def _line_length(leg: dict[str, float], aspect_ratio: float) -> float:
+    """The length of a line in frame-heights."""
+    return math.hypot(
+        (leg["x1"] - leg["x0"]) * aspect_ratio, leg["y1"] - leg["y0"]
     )
-    steps = np.diff(points, axis=0)
-    steps[:, 0] *= aspect_ratio
-    lengths = np.concatenate([[0.0], np.cumsum(np.hypot(*steps.T))])
-    return points, lengths
 
 
 def orb_speed(seconds: float) -> float:
@@ -80,10 +85,12 @@ def orb_speed(seconds: float) -> float:
 
 
 class OrbPath:
-    """Where the orb is, at any time since the follow began."""
+    """Where the orb is, and on which line, at any time since the follow
+    began: back and forth along each line, at the follow's speeds."""
 
     def __init__(self, aspect_ratio: float) -> None:
-        self._points, self._lengths = orb_curve(aspect_ratio)
+        self._legs = legs(aspect_ratio)
+        self._lengths = [_line_length(g, aspect_ratio) for g in self._legs]
         moments = np.arange(0.0, FOLLOW_S + TIME_STEP_S, TIME_STEP_S)
         speeds = np.array([orb_speed(t) for t in moments])
         self._moments = moments
@@ -91,13 +98,30 @@ class OrbPath:
             [[0.0], np.cumsum((speeds[1:] + speeds[:-1]) / 2 * TIME_STEP_S)]
         )
 
+    def leg(self, seconds: float) -> int:
+        """0 for the side-to-side line, 1 for the up-and-down line."""
+        return 0 if seconds < LEG_S else 1
+
+    def line(self, seconds: float) -> dict[str, float]:
+        return self._legs[self.leg(seconds)]
+
     def at(self, seconds: float) -> tuple[float, float]:
         seconds = min(max(seconds, 0.0), FOLLOW_S)
-        travelled = float(np.interp(seconds, self._moments, self._distance))
-        along = travelled % float(self._lengths[-1])
-        x = float(np.interp(along, self._lengths, self._points[:, 0]))
-        y = float(np.interp(along, self._lengths, self._points[:, 1]))
-        return x, y
+        leg = self.leg(seconds)
+        start = LEG_S if leg else 0.0
+        travelled = float(
+            np.interp(seconds, self._moments, self._distance)
+            - np.interp(start, self._moments, self._distance)
+        )
+        length = self._lengths[leg]
+        along = travelled % (2.0 * length)
+        along = along if along <= length else 2.0 * length - along
+        fraction = along / length
+        line = self._legs[leg]
+        return (
+            line["x0"] + (line["x1"] - line["x0"]) * fraction,
+            line["y0"] + (line["y1"] - line["y0"]) * fraction,
+        )
 
 
 class TrainingGround:
@@ -135,6 +159,7 @@ class TrainingGround:
         self._steadiness: float | None = None
         self._swiftness: float | None = None
         self._written: tuple | None = None
+        self._window: deque[tuple[float, bool]] = deque()
 
     def reset(self) -> None:
         """Forget everything, as before the stage was entered."""
@@ -146,11 +171,10 @@ class TrainingGround:
         """Begin the first step, or repeat the step that could not finish."""
         if self._step is TrainingStep.DONE:
             return
-        step = (
-            TrainingStep.FOLLOW
-            if self._step is TrainingStep.FOLLOW
-            else TrainingStep.STILL
-        )
+        if self._step in (TrainingStep.FOLLOW, TrainingStep.BOND):
+            step = self._step
+        else:
+            step = TrainingStep.STILL
         self._begin(step)
 
     def _begin(self, step: TrainingStep) -> None:
@@ -164,11 +188,14 @@ class TrainingGround:
         self._on_target_frames = 0
         self._on_target = False
         self._progress = 0.0
-        self._message = (
-            "Hold the tip of your wand on the orb, and keep it still."
-            if step is TrainingStep.STILL
-            else "Get ready. Follow the orb with your wand."
-        )
+        self._window.clear()
+        self._message = {
+            TrainingStep.STILL: (
+                "Hold the tip of your wand on the orb, and keep it still."
+            ),
+            TrainingStep.FOLLOW: GET_READY,
+            TrainingStep.BOND: BOND_MESSAGE,
+        }[step]
         self._write(force=True)
 
     @property
@@ -179,6 +206,9 @@ class TrainingGround:
 
     def on_frame(self, detection: TipDetection) -> dict[str, Any] | None:
         """Take the next detection; returns the orb for the motion reading."""
+        if self._step is TrainingStep.BOND:
+            self._frame_bond(detection)
+            return {"orb": None, "line": None}
         if self._step not in (TrainingStep.STILL, TrainingStep.FOLLOW):
             return None
         if self._failed is not None:
@@ -201,7 +231,11 @@ class TrainingGround:
             self._on_target = self._near(detection, orb, FOLLOW_ON_TARGET_FH)
             self._frame_follow(detection, now)
         self._write()
-        return self._orb_extra(orb, self._on_target)
+        line = None
+        if self._step is TrainingStep.FOLLOW and self._t0 is not None:
+            elapsed = max(0.0, now - self._t0 - READY_S)
+            line = self._path.line(elapsed)
+        return self._orb_extra(orb, self._on_target, line)
 
     def _follow_orb(self, now: float) -> tuple[float, float]:
         elapsed = now - self._t0 - READY_S
@@ -237,14 +271,18 @@ class TrainingGround:
             self._still = self._collected
             self._begin(TrainingStep.FOLLOW)
             self._t0 = None
-            self._message = "Well held. Now follow the orb with your wand."
+            self._message = GET_READY
 
     def _frame_follow(self, detection: TipDetection, now: float) -> None:
         elapsed = now - self._t0 - READY_S
         if elapsed < 0:
-            self._message = "Get ready. Follow the orb with your wand."
+            self._message = GET_READY
             return
-        self._message = "Follow the orb!"
+        self._message = (
+            "Follow the orb from side to side along the line."
+            if self._path.leg(elapsed) == 0
+            else "Now follow the orb up and down along the line."
+        )
         self._collected.append(detection)
         self._frames += 1
         self._on_target_frames += int(self._on_target)
@@ -270,11 +308,37 @@ class TrainingGround:
         self._apply_motion(result.settings)
         self._steadiness = _clamp(1.0 - result.idle_ceiling / STEADINESS_SCALE)
         self._swiftness = _clamp(result.typical_gesture_speed / SWIFTNESS_SCALE)
-        self._step = TrainingStep.DONE
-        self._progress = 1.0
-        self._on_target = False
-        self._message = "Your training is complete."
-        self._write(force=True)
+        self._begin(TrainingStep.BOND)
+
+    def _frame_bond(self, detection: TipDetection) -> None:
+        """Hold the wand in view: found in 90% of frames for two seconds."""
+        now = detection.timestamp_s
+        if not self._window and not detection.found:
+            self._progress = 0.0  # the hold begins when the tip is found
+            self._write()
+            return
+        self._window.append((now, detection.found))
+        # Keep the newest sample that is at least the hold old, so the span
+        # can reach the full hold even when frames are not evenly spaced.
+        while len(self._window) > 1 and now - self._window[1][0] >= BOND_HOLD_S:
+            self._window.popleft()
+        found = sum(1 for _, ok in self._window if ok)
+        ratio = found / len(self._window)
+        if len(self._window) >= BOND_MIN_FRAMES and ratio < BOND_RATIO:
+            self._window.clear()
+            self._progress = 0.0
+            self._message = "I lost your wand. Hold it where I can see it."
+            self._write()
+            return
+        span = now - self._window[0][0]
+        self._progress = min(span / BOND_HOLD_S, 1.0)
+        if self._progress >= 1.0 and ratio >= BOND_RATIO:
+            self._step = TrainingStep.DONE
+            self._message = "Your training is complete."
+            self._write(force=True)
+        else:
+            self._message = BOND_MESSAGE
+            self._write()
 
     def _fail(self, kind: str, message: str) -> None:
         self._failed = kind
@@ -283,10 +347,14 @@ class TrainingGround:
         self._write(force=True)
 
     def _orb_extra(
-        self, orb: tuple[float, float], glow: bool
+        self,
+        orb: tuple[float, float],
+        glow: bool,
+        line: dict[str, float] | None = None,
     ) -> dict[str, Any]:
         return {
-            "orb": {"x": round(orb[0], 4), "y": round(orb[1], 4), "glow": glow}
+            "orb": {"x": round(orb[0], 4), "y": round(orb[1], 4), "glow": glow},
+            "line": line,
         }
 
     # --- The state -----------------------------------------------------------

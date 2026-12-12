@@ -58,6 +58,7 @@ class TrainingStep(str, Enum):
     IDLE = "idle"
     STILL = "still"
     FOLLOW = "follow"
+    BOND = "bond"
     DONE = "done"
 
 

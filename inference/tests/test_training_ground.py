@@ -7,7 +7,9 @@ from wand_core.calibration.motion import calibrate_motion
 from wand_core.settings import MotionSettings
 from wand_core.types import TipDetection
 from wand_infer.induction.training import (
+    BOND_HOLD_S,
     FOLLOW_S,
+    LEG_S,
     READY_S,
     STILL_HOLD_S,
     OrbPath,
@@ -51,7 +53,7 @@ class Rig:
             detection = TipDetection(self.t, False)
         self.detections.append(detection)
         extra = self.ground.on_frame(detection)
-        if extra:
+        if extra and extra["orb"]:
             self.orb = (extra["orb"]["x"], extra["orb"]["y"])
         self.t += 1 / FPS
         return extra
@@ -63,6 +65,9 @@ class Rig:
     def follow(self, seconds):
         for _ in range(round(seconds * FPS)):
             self.frame()  # the tip is where the orb was a frame ago
+
+    def bond(self, seconds=BOND_HOLD_S + 0.5):
+        self.run(seconds)
 
 
 def speed_of_path(path, start, end):
@@ -79,6 +84,14 @@ def test_the_orb_speed_rises_and_the_orb_stays_inside_the_view():
     assert 0.7 <= speed_of_path(path, FOLLOW_S - 2.0, FOLLOW_S) <= 0.9
     points = np.array([path.at(t) for t in np.arange(0, FOLLOW_S, 0.01)])
     assert points.min() > 0.05 and points.max() < 0.95
+    # The first half goes side to side along the middle, the second half up
+    # and down along the middle.
+    first = np.array([path.at(t) for t in np.arange(0, 6.9, 0.05)])
+    second = np.array([path.at(t) for t in np.arange(7.1, FOLLOW_S, 0.05)])
+    assert np.allclose(first[:, 1], 0.5) and np.ptp(first[:, 0]) > 0.6
+    assert np.allclose(second[:, 0], 0.5) and np.ptp(second[:, 1]) > 0.6
+    assert path.line(1.0) == {"x0": 0.14, "y0": 0.5, "x1": 0.86, "y1": 0.5}
+    assert path.line(10.0) == {"x0": 0.5, "y0": 0.14, "x1": 0.5, "y1": 0.86}
     assert path.at(0.0) == pytest.approx(path.at(-3.0))  # before it starts
 
 
@@ -133,6 +146,9 @@ def test_following_the_orb_completes_the_training():
     rig = Rig()
     finish_still(rig)
     rig.follow(READY_S + FOLLOW_S + 0.5)
+    assert rig.view.step is TrainingStep.BOND
+    assert len(rig.applied) == 1  # the settings are derived before the bond
+    rig.bond()
     view = rig.view
     assert view.step is TrainingStep.DONE and view.failed is None
     assert view.progress == 1.0
@@ -172,7 +188,7 @@ def test_ignoring_the_orb_ends_with_the_escaped_message_and_can_repeat():
     rig.ground.start()  # repeat
     assert rig.view.failed is None and rig.view.progress == 0.0
     rig.follow(READY_S + FOLLOW_S + 0.5)
-    assert rig.view.step is TrainingStep.DONE
+    assert rig.view.step is TrainingStep.BOND
 
 
 def test_no_tip_for_two_seconds_gives_the_not_found_message():
@@ -214,3 +230,57 @@ def test_reset_forgets_everything():
     rig.ground.reset()
     assert rig.view.step is TrainingStep.IDLE and rig.view.progress == 0.0
     assert math.isclose(rig.view.progress, 0.0)
+
+
+def test_the_reading_carries_the_line_the_orb_follows():
+    rig = Rig()
+    finish_still(rig)
+    first = rig.frame()
+    assert first["line"] == {"x0": 0.14, "y0": 0.5, "x1": 0.86, "y1": 0.5}
+    rig.follow(READY_S + LEG_S + 0.5)
+    assert rig.frame()["line"]["x0"] == 0.5  # now up and down
+    assert "up and down" in rig.view.message
+
+
+def finish_follow(rig):
+    finish_still(rig)
+    while rig.view.step is TrainingStep.FOLLOW:
+        rig.frame()
+    assert rig.view.step is TrainingStep.BOND
+    assert rig.view.progress == 0.0
+
+
+def test_the_bond_fills_while_the_wand_is_in_view_and_changes_nothing():
+    rig = Rig()
+    finish_follow(rig)
+    settings = list(rig.applied)
+    extra = rig.frame()
+    assert extra == {"orb": None, "line": None}
+    rig.bond(1.0)
+    assert 0.3 < rig.view.progress < 0.7
+    assert rig.view.step is TrainingStep.BOND
+    rig.bond(1.4)
+    assert rig.view.step is TrainingStep.DONE and rig.view.progress == 1.0
+    assert rig.applied == settings
+
+
+def test_losing_the_wand_restarts_the_bond():
+    rig = Rig()
+    finish_follow(rig)
+    rig.bond(1.2)
+    assert rig.view.progress > 0.4
+    rig.run(1.0, found=False)
+    assert rig.view.progress == 0.0 and "lost" in rig.view.message
+    assert rig.view.step is TrainingStep.BOND
+    rig.bond(2.5)
+    assert rig.view.step is TrainingStep.DONE
+
+
+def test_the_bond_reaches_full_with_uneven_frame_times():
+    rig = Rig()
+    finish_follow(rig)
+    rng = np.random.default_rng(1)
+    while rig.view.step is TrainingStep.BOND and rig.t < 200:
+        rig.frame()
+        rig.t += rng.uniform(0, 0.006)
+    assert rig.view.step is TrainingStep.DONE

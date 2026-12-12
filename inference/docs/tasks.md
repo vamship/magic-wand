@@ -137,7 +137,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Completed |
 | INF-A16 | Attunement of five picks and five clicks | Completed |
-| INF-A17 | Training with a guide line and the Bond | In progress |
+| INF-A17 | Training with a guide line and the Bond | Completed |
 | INF-U9 | Attunement page: found and alone | Not started |
 | INF-U10 | Training page: guide line and Bond | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1182,7 +1182,7 @@ to Find from Tune keeps the picks. Tiles with no usable color do not count.
 ### INF-A17 Training with a guide line and the Bond
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A10
 - **Requirements**: R4.2, R4.2a
 - **Design**: ID 3.4
@@ -1196,12 +1196,12 @@ training reading, and a Bond step after the follow measures the tip found in
 
 **Acceptance criteria.**
 
-- [ ] The orb's positions stay on the horizontal line in the first half and on
+- [x] The orb's positions stay on the horizontal line in the first half and on
       the vertical line in the second, and its speed rises as stated.
-- [ ] The reading carries the line's end points for each leg.
-- [ ] A follow that succeeds goes to the Bond; the Bond is full after two
+- [x] The reading carries the line's end points for each leg.
+- [x] A follow that succeeds goes to the Bond; the Bond is full after two
       seconds of detection and restarts after a lapse; it changes no settings.
-- [ ] The motion settings from the two measurements are still derived, and the
+- [x] The motion settings from the two measurements are still derived, and the
       result stays correct for a fake wand moving along the lines.
 
 ### INF-U9 Attunement page: found and alone
