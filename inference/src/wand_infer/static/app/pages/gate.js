@@ -27,11 +27,14 @@ export function beginBody(choice) {
 export function CameraPicture({ index }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // A new address each time, or the browser shows the last picture it kept
+  // for the same address instead of asking for the live view again.
+  const [opened] = useState(() => Date.now());
   if (failed) return html`<span class="muted camera-none">No picture</span>`;
   return html`<div>
     ${!loaded && html`<span class="muted camera-none">Looking...</span>`}
     <img class="camera-preview" alt=${`Live view of camera ${index}`}
-      src=${`/api/cameras/${index}/stream`}
+      src=${`/api/cameras/${index}/stream?t=${opened}`}
       hidden=${!loaded} onLoad=${() => setLoaded(true)}
       onError=${() => setFailed(true)} />
   </div>`;

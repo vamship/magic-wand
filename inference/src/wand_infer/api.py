@@ -134,7 +134,9 @@ def create_router(
             code = "journey" if "in use" in str(error) else "camera"
             raise ConflictError(str(error), code) from error
         return StreamingResponse(
-            preview.parts(request, shown), media_type=MEDIA_TYPE
+            preview.parts(request, shown),
+            media_type=MEDIA_TYPE,
+            headers={"Cache-Control": "no-store"},
         )
 
     @router.get("/models")
