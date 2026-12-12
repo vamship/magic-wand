@@ -114,7 +114,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A1 | Configuration | Completed |
 | INF-A2 | Spell book and mock model | Completed |
 | INF-A3 | Catalogs | Completed |
-| INF-A4 | Detector | Not started |
+| INF-A4 | Detector | In progress |
 | INF-A5 | Recognizer | Not started |
 | INF-A6 | Application state | Not started |
 | INF-A7 | Action trigger | Not started |
@@ -428,7 +428,7 @@ an unusable model carries the reason. Profiles are the files of
 ### INF-A4 Detector
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-F1
 - **Requirements**: R6.1, R6.7, N1, N5
 - **Design**: ID 4.7, 3.2
