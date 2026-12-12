@@ -133,7 +133,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
-| INF-L1 | Patches and excluding clicks in the color calibrator | In progress |
+| INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
 | INF-A15 | Attunement game | Not started |
 | INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1057,7 +1057,7 @@ region of the same color).
 ### INF-L1 Patches and excluding clicks in the color calibrator
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: none
 - **Requirements**: R3.3, R3.4, R3.7
 - **Design**: Lib 7
@@ -1071,17 +1071,17 @@ clicks that could not be separated.
 
 **Acceptance criteria.**
 
-- [ ] A patch over a shaded synthetic ball (highlight, body and shadow in one
+- [x] A patch over a shaded synthetic ball (highlight, body and shadow in one
       patch, or in three) gives ranges that mark the whole ball; a patch of the
       background adds nothing and is reported.
-- [ ] On a synthetic frame with two discs of clearly different hue, a click on
+- [x] On a synthetic frame with two discs of clearly different hue, a click on
       each and an excluding click on the second leaves the first marked alone.
-- [ ] Two discs of the same color: the excluding click is reported as not
+- [x] Two discs of the same color: the excluding click is reported as not
       separable and the settings do not change.
-- [ ] The settings equal those from the same clicks in another order.
-- [ ] Clicking the ball again after an exclusion never marks the excluded
+- [x] The settings equal those from the same clicks in another order.
+- [x] Clicking the ball again after an exclusion never marks the excluded
       region again, or reports it as not separable.
-- [ ] The existing calibrator tests pass unchanged, and the library's design
+- [x] The existing calibrator tests pass unchanged, and the library's design
       version is approved with the change.
 
 ### INF-A15 Attunement game
