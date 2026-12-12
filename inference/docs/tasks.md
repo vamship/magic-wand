@@ -132,7 +132,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
-| INF-V1 | End-to-end test | In progress |
+| INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | Not started |
 | INF-V3 | Real model | Not started |
 
@@ -1044,7 +1044,7 @@ gesture.
 ### INF-V1 End-to-end test
 
 - **Type**: test
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A13, INF-A14
 - **Requirements**: N5, N6, N7
 - **Design**: ID 7
@@ -1060,16 +1060,16 @@ same gestures written to a video, and loads a saved real classifier.
 
 **Acceptance criteria.**
 
-- [ ] The journey completes with the state at each stage as `ID` 3.1 says and
+- [x] The journey completes with the state at each stage as `ID` 3.1 says and
       the vision and motion settings changed by their stages.
-- [ ] In the Spell Chamber, a gesture equal to a pattern gives a recognized
+- [x] In the Spell Chamber, a gesture equal to a pattern gives a recognized
       result and an `action` event for that spell; a random motion gives
       neither and increments the ignored count; a motion that is too short
       gives a discard and no event.
-- [ ] `replay` of the same gestures prints the same kinds and spells.
-- [ ] A saved real classifier loads and predicts in the test with `wand-train`
+- [x] `replay` of the same gestures prints the same kinds and spells.
+- [x] A saved real classifier loads and predicts in the test with `wand-train`
       and any neural network library made unimportable.
-- [ ] After the journey, the only file created is the profile the test chose
+- [x] After the journey, the only file created is the profile the test chose
       to save (N7).
 
 ### INF-V2 Walkthrough with the mock model
