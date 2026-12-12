@@ -35,6 +35,8 @@ class CameraPreview:
         self._mirror = mirror
         self._is_busy = is_busy
         self._lock = threading.Lock()
+        self._io = threading.Lock()
+        self._closed: list[FrameSource] = []
         self._current: (
             tuple[threading.Event, threading.Event, FrameSource] | None
         ) = None
@@ -48,7 +50,7 @@ class CameraPreview:
             cancel.set()
             if not closed.wait(STOP_WAIT_S):
                 # The browser never started reading: free the camera here.
-                source.close()
+                self._close(source, closed)
 
     def open(self, index: int) -> FrameSource:
         """Open a camera for showing; any other being shown is let go of."""
@@ -64,6 +66,21 @@ class CameraPreview:
             self._current = (threading.Event(), threading.Event(), source)
         return source
 
+    def _read(self, source: FrameSource):
+        # A read that is under way cannot be cancelled, and closing a camera
+        # during a read crashes the process; so both take the same lock.
+        with self._io:
+            if source in self._closed:
+                return None
+            return source.read()
+
+    def _close(self, source: FrameSource, closed: threading.Event) -> None:
+        with self._io:
+            if source not in self._closed:
+                self._closed.append(source)
+                source.close()
+        closed.set()
+
     async def parts(self, request, source: FrameSource):
         """The multipart parts of the live view; ends when the browser goes,
         another camera is chosen or the journey begins."""
@@ -72,7 +89,7 @@ class CameraPreview:
         cancel, closed, _ = current
         try:
             while not cancel.is_set() and not await request.is_disconnected():
-                frame = await asyncio.to_thread(source.read)
+                frame = await asyncio.to_thread(self._read, source)
                 if frame is None:
                     await asyncio.sleep(0.02)
                     continue
@@ -82,8 +99,7 @@ class CameraPreview:
                 yield make_part(encode_jpeg(image.copy()))
                 await asyncio.sleep(FRAME_PAUSE_S)
         finally:
-            await asyncio.to_thread(source.close)
             with self._lock:
                 if self._current is current:
                     self._current = None
-            closed.set()
+            await asyncio.to_thread(self._close, source, closed)
