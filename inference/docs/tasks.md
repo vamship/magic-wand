@@ -122,7 +122,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A9 | Attunement | Completed |
 | INF-A10 | Training Ground | Completed |
 | INF-A11 | Induction service | Completed |
-| INF-A12 | Run service | Not started |
+| INF-A12 | Run service | In progress |
 | INF-A13 | Application server | Not started |
 | INF-A14 | Models and replay commands | Not started |
 | INF-U1 | Theme and shell | Not started |
@@ -721,7 +721,7 @@ re-entering a stage starts it afresh and keeps the settings of the others.
 ### INF-A12 Run service
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A3, INF-A7, INF-A8, INF-A11
 - **Requirements**: R1.1 to R1.6, R6.7, R6.10, R8.6
 - **Design**: ID 4.4, 3.1, 3.2
