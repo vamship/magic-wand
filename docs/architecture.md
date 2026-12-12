@@ -1,6 +1,6 @@
 # Architecture
 
-> **Version** 12 | **Updated** 2026-11-27 | **Approved**
+> **Version** 13 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -301,7 +301,12 @@ Design: `training/docs/design.md`.
 The application that recognizes spells live. It runs the pipeline of section
 2.1 on the camera's video with a trained classifier and the calibration for
 the current camera and room, shows the live view, and hosts the action
-trigger. Design: `inference/docs/design.md`.
+trigger. It is a local web application, like data collection, presented as
+the induction of a wizard: the user chooses a wand, calibrates vision and
+motion through short games (the shared color and motion calibrators), practices
+and then casts spells. A saved profile skips the calibration. It records
+nothing. Requirements: `inference/docs/requirements.md`. Design:
+`inference/docs/design.md`.
 
 ## 4. Components
 
@@ -535,14 +540,24 @@ All configuration is in `config/`.
 - `motion.yaml` (in git): default values for the motion settings, such as the
   speed thresholds, the valid gesture duration and the minimum gesture size.
   Calibration starts from these.
-- `actions.yaml` (in git): the effect for each spell, and the confidence
-  threshold of the action trigger.
+- `actions.yaml` (in git): the effect for each spell (a visual effect, a
+  color, a text and a sound preset), and the strictness setting and the range
+  of confidence thresholds it maps to. A gesture below the threshold is
+  ignored.
+- `wands.yaml` (in git): the wands of the inference application, each a ball
+  color with its starting vision settings.
+- `spell-patterns.json` (in git): the reference path of each spell, derived
+  from the training data, used for guides and for the mock model.
+- `inference.yaml` (in git): settings of the inference application, such as
+  where models are stored, the model and profile to preselect, the requested
+  camera mode and the server port.
 - `data-collection.yaml` (in git): settings of the data collection
   application, such as where datasets are stored, the requested camera mode,
   the countdown length, the video clip padding and the keyboard shortcuts.
 - `*.local.yaml` (not in git): a per-machine override. Values in
   `data-collection.local.yaml` replace those in `data-collection.yaml`, for
-  example to use a different dataset folder.
+  example to use a different dataset folder. `inference.local.yaml` works the
+  same way for `inference.yaml`.
 - `profiles/` (not in git): calibration profiles that the user saved for a
   particular camera, room and lighting. A profile holds a full set of vision
   and motion settings.
@@ -620,8 +635,7 @@ load.
 
 Items to fill in before final submission:
 
-- Action trigger: the effects for each spell, and physical actuation if time
-  permits.
-- Inference application: its user interface and how it applies a calibration
-  profile.
+- Action trigger: the final effects, texts and sounds for each spell, and
+  physical actuation if time permits.
+- Spell challenge game in the inference application (a later iteration).
 - Final values for the motion settings, tuned from real recordings.

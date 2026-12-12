@@ -1,6 +1,6 @@
 # Glossary
 
-> **Version** 4 | **Updated** 2026-11-26 | **Approved**
+> **Version** 5 | **Updated** 2026-12-12 | **Draft**
 
 ## Overview
 
@@ -35,7 +35,13 @@ belong to one component are defined in that component's documents.
   an exploration evaluates.
 - **Idle**: the state in which the tip is not moving, or moves below the speed
   threshold, so that natural hand tremor is ignored.
+- **Induction**: the sequence of stages in the inference application that
+  calibrates it for one wizard, wand, camera and room: choosing a wand, color
+  attunement and motion training, followed by practice.
 - **Label**: the name of a spell.
+- **Mock model**: a stand-in classifier that matches gestures against the
+  spell patterns, used to try the inference application before a trained
+  model exists.
 - **Model id**: the identifier of a trained classifier, of the form
   `<family>-<timestamp>`. Its report and its files carry the same id.
 - **Motion**: the state in which the tip moves at or above the speed
@@ -45,9 +51,14 @@ belong to one component are defined in that component's documents.
 - **Session**: one run of data collection by one person with fixed settings.
   Capturing can be paused and resumed within a session. A session stays open
   until the user ends it; an ended session can be reviewed but not resumed.
+- **Spell pattern**: the reference path of one spell, taken from a real
+  recorded gesture, shown as a guide and used by the mock model.
 - **Status**: whether a stored sample is `accepted` or `rejected`. Rejected
   samples stay in the dataset. Deleting a sample is different: it removes the
   sample from the dataset entirely.
+- **Strictness**: a setting from lenient to strict that sets the confidence
+  threshold. A stricter setting ignores more gestures and gives fewer false
+  spells.
 - **Subsystem**: one of the three parts of the system, each with its own
   folder and documents: data collection, training and inference.
 - **Test set**: the part of the training data that is set aside, and used only

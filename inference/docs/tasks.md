@@ -1,0 +1,1126 @@
+# Inference Application - Tasks
+
+> **Version** 2 | **Updated** 2026-12-12 | **Draft**
+
+## 1. Overview
+
+This document breaks the inference application into tasks. Each task has a
+title, a description, acceptance criteria and implementation notes, and it
+gives its type, its dependencies, and the requirements and design sections it
+implements. A task is written so that someone who has not seen the rest of the
+project can implement it from the task text, going to the referenced documents
+for exact definitions.
+
+After reading it you will know what has to be built, how each piece is judged
+to be done, the order in which the pieces depend on each other, and where each
+piece is specified. Section 4 shows that every part of the design is covered
+by at least one task.
+
+The application needs no change to the shared library: the tracker, segmenter,
+normalizer, classifier loading, color and motion calibrators, path renderer,
+frame sources and profile loading already exist in `wand-core`. The first
+release runs on the mock model (task INF-A2), so no trained model is needed
+until the last task (INF-V3). The tasks that produce a trained model are in
+`training/docs/tasks.md` (TR-V2).
+
+The spell challenge (`requirements.md`, section 5) is a later iteration and has
+no tasks yet.
+
+## 2. How to use this document
+
+### 2.1 Task format
+
+Tasks follow the format in `docs/standards.md` section 1.1. The description
+and the acceptance criteria are binding; the implementation notes are
+suggestions.
+
+- The **ID** of every task here starts with the component code `INF`
+  (inference), which makes it unique across the repository.
+- The **branch** of a task is named from its type, ID and title
+  (`docs/standards.md` section 1.2). Task INF-A4, "Detector", of type `feat`
+  is developed on `feat/inf-a4-detector`.
+- The **definition of done** (`docs/standards.md` section 1.4) applies to every
+  task.
+- Tasks with no dependency between them can be done in parallel.
+
+### 2.2 References
+
+- **Req**: `inference/docs/requirements.md`
+- **ID**: `inference/docs/design.md`
+- **Lib**: `lib/docs/design.md`
+- **DCD**: `data-collection/docs/design.md`
+- **Arch**: `docs/architecture.md`
+
+### 2.3 Technology and layout (suggested)
+
+- Python 3.11 or later, managed with uv; `src` layout. The application
+  `wand-infer` (imported as `wand_infer`, under `inference/src`) is a new
+  workspace member. It uses `wand-core`, `fastapi` and `uvicorn` (the versions
+  used by `data-collection/pyproject.toml`). Each task adds the dependencies
+  it uses. It must not depend on `wand-train`, on scikit-learn or on a neural
+  network library (N6). The reader of the training data for `patterns build`
+  (`pyarrow`) is an optional dependency group, used by that command only.
+- The Web UI follows `DCD` 4.1: Preact and htm from vendored files, no build
+  step; the vendored files are copied from
+  `data-collection/src/wand_collect/static` with their `VERSIONS.md`.
+- Suggested module layout:
+
+```text
+config/
+  inference.yaml  wands.yaml  actions.yaml  spell-patterns.json
+
+inference/
+  CLAUDE.md
+  src/wand_infer/
+    cli.py  settings.py  state.py  server.py
+    catalog.py  detector.py  recognizer.py  trigger.py  spellbook.py
+    engine.py   run.py   replay.py
+    induction/  wands.py  attunement.py  training.py  practice.py  service.py
+    static/     (the Web UI)
+  tests/
+```
+
+### 2.4 Names used across tasks
+
+Tasks use these names so independently built parts fit together. In Python the
+fields are snake case; in JSON and YAML they are camel case
+(`docs/standards.md`).
+
+- **Gesture**: the timestamped tip positions of one finished gesture, as the
+  library's segmenter reports them (`Lib` 8).
+- **Prediction**: the library's prediction: `label`, `confidence` and
+  `probabilities` in the classifier's label order (`Lib` 13).
+- **Stages**: `gate`, `wand_shop`, `attunement`, `training_ground`,
+  `practice_hall`, `spell_chamber` (`ID` 3.1).
+- **Engine modes**: `track` and `detect` (`ID` 3.1).
+- **Result kinds**: `recognized`, `ignored`, `discarded`. Discard reasons are
+  the segmenter's (`too_long`, `too_short`, `too_small`, `tracking_lost`) and
+  `busy` (`ID` 4.7).
+- **Action**: `effect`, `color`, `text` and `sound` (`ID` 5.4).
+- **Events**: `state`, `motion`, `action` (`ID` 5.1).
+- **View coordinates**: positions as the wizard sees the live view: fractions
+  of its width and height, the horizontal axis flipped when the view is
+  mirrored (`ID` 3.4).
+
+## 3. Summary
+
+| ID | Task | Status |
+|---|---|---|
+| INF-D1 | Requirements | In progress |
+| INF-D2 | Design | In progress |
+| INF-D3 | Task list | In progress |
+| INF-D4 | Architecture and glossary update | In progress |
+| INF-F1 | Inference package and tooling | Not started |
+| INF-A1 | Configuration | Not started |
+| INF-A2 | Spell book and mock model | Not started |
+| INF-A3 | Catalogs | Not started |
+| INF-A4 | Detector | Not started |
+| INF-A5 | Recognizer | Not started |
+| INF-A6 | Application state | Not started |
+| INF-A7 | Action trigger | Not started |
+| INF-A8 | Capture engine | Not started |
+| INF-A9 | Attunement | Not started |
+| INF-A10 | Training Ground | Not started |
+| INF-A11 | Induction service | Not started |
+| INF-A12 | Run service | Not started |
+| INF-A13 | Application server | Not started |
+| INF-A14 | Models and replay commands | Not started |
+| INF-U1 | Theme and shell | Not started |
+| INF-U2 | Gate and Wand Shop pages | Not started |
+| INF-U3 | Attunement page | Not started |
+| INF-U4 | Training Ground page | Not started |
+| INF-U5 | Practice Hall page | Not started |
+| INF-U6 | Spell Chamber page | Not started |
+| INF-U7 | Effects and sounds | Not started |
+| INF-V1 | End-to-end test | Not started |
+| INF-V2 | Walkthrough with the mock model | Not started |
+| INF-V3 | Real model | Not started |
+
+Dependencies, in the order work can start:
+
+```text
+ INF-F1 --> INF-A1, INF-A4, INF-A5, INF-A6
+ INF-A1 --> INF-A2 --> INF-A3
+ INF-A1, INF-A5, INF-A6 --> INF-A7
+ INF-A4, INF-A5, INF-A6 --> INF-A8
+ INF-A6, INF-A8 --> INF-A9, INF-A10
+ INF-A2, INF-A3, INF-A9, INF-A10 --> INF-A11
+ INF-A3, INF-A7, INF-A8, INF-A11 --> INF-A12 --> INF-A13
+ INF-A3, INF-A4, INF-A5, INF-A7 --> INF-A14
+ INF-A13 --> INF-U1 --> INF-U2, INF-U3, INF-U4, INF-U5, INF-U6
+ INF-U6 --> INF-U7
+ INF-A13, INF-A14 --> INF-V1
+ INF-U2 to INF-U7, INF-V1 --> INF-V2
+ INF-V2, TR-V2 (a trained model) --> INF-V3
+```
+
+## 4. Coverage of the design
+
+| ID section | Tasks |
+|---|---|
+| 2 Components | INF-A2 to INF-A13, INF-U1 to INF-U7 |
+| 3.1 The journey | INF-A11, INF-A12, INF-U1 |
+| 3.2 Recognizing a gesture | INF-A4, INF-A5, INF-A7, INF-A8, INF-A12 |
+| 3.3 The Attunement | INF-A9, INF-U3 |
+| 3.4 The Training Ground | INF-A10, INF-U4 |
+| 4.1 Web UI | INF-U1 to INF-U7 |
+| 4.2 Application server | INF-A13 |
+| 4.3 Application state | INF-A6 |
+| 4.4 Run service | INF-A3, INF-A12 |
+| 4.5 Induction service | INF-A9, INF-A10, INF-A11 |
+| 4.6 Capture engine | INF-A8 |
+| 4.7 Detector and recognizer | INF-A4, INF-A5 |
+| 4.8 Spell book | INF-A2 |
+| 4.9 Action trigger | INF-A7 |
+| 5.1, 5.2 Events and HTTP | INF-A13 |
+| 5.3 Command line | INF-F1, INF-A2, INF-A13, INF-A14 |
+| 5.4 Configuration | INF-A1, INF-A2 |
+| 6 Data | INF-A1, INF-A3, INF-A11 |
+| 7 Testing | each task, INF-V1 to INF-V3 |
+
+| Requirement | Tasks |
+|---|---|
+| R1 | INF-A3, INF-A12, INF-U2 |
+| R2 | INF-A1, INF-A11, INF-U2 |
+| R3 | INF-A9, INF-U3 |
+| R4 | INF-A10, INF-A11, INF-U4 |
+| R5 | INF-A2, INF-A11, INF-U5 |
+| R6 | INF-A7, INF-A8, INF-A12, INF-U6, INF-U7 |
+| R7 | INF-U1 to INF-U7 |
+| R8 | INF-A1, INF-A2, INF-A13, INF-A14 |
+| N1 | INF-A4, INF-A5 |
+| N2 | INF-A5, INF-V3 |
+| N3 | INF-A8, INF-V2 |
+| N4 | INF-V2 |
+| N5 | INF-A4, INF-A5, INF-A9, INF-A10, INF-A14, INF-V1 |
+| N6 | INF-F1, INF-V1 |
+| N7 | INF-V1 |
+
+## 5. Documentation tasks
+
+### INF-D1 Requirements
+
+- **Type**: docs
+- **Status**: In progress
+- **Depends on**: none
+- **Requirements**: all
+- **Design**: none
+
+**Description.** Write `inference/docs/requirements.md`.
+
+**Acceptance criteria.**
+
+- [ ] The document is reviewed and approved.
+
+### INF-D2 Design
+
+- **Type**: docs
+- **Status**: In progress
+- **Depends on**: INF-D1
+- **Requirements**: all
+- **Design**: all
+
+**Description.** Write `inference/docs/design.md`.
+
+**Acceptance criteria.**
+
+- [ ] The document is reviewed and approved, and its To Do lists only items
+      that cannot be decided before the application has run with people.
+
+### INF-D3 Task list
+
+- **Type**: docs
+- **Status**: In progress
+- **Depends on**: INF-D2
+- **Requirements**: all
+- **Design**: all
+
+**Description.** Write this document.
+
+**Acceptance criteria.**
+
+- [ ] Every requirement and design section is covered (section 4).
+- [ ] The document is reviewed and approved.
+
+### INF-D4 Architecture and glossary update
+
+- **Type**: docs
+- **Status**: In progress
+- **Depends on**: INF-D2
+- **Requirements**: all
+- **Design**: none
+
+**Description.** Update `docs/architecture.md`, `docs/glossary.md` and
+`README.md` for the inference application: the inference section points to the
+requirements and design, the configuration section adds `inference.yaml`,
+`wands.yaml`, `actions.yaml` and `spell-patterns.json`, and the To Do items
+that the design settles are removed. The glossary gains the terms induction,
+strictness, spell pattern and mock model. Versions are increased.
+
+**Acceptance criteria.**
+
+- [ ] Architecture, glossary and README agree with the inference design.
+- [ ] The documents are reviewed and approved.
+
+## 6. Foundation tasks
+
+### INF-F1 Inference package and tooling
+
+- **Type**: chore
+- **Status**: Not started
+- **Depends on**: none
+- **Requirements**: N6
+- **Design**: ID 5.3; Arch 6; `docs/standards.md` 2
+
+**Description.** Create the package so every later task starts from a working,
+linted, tested workspace. `inference` becomes a member of the uv workspace with
+the package name `wand-infer`, the import name `wand_infer` and the command
+`wand-infer`. The command prints usage and has the sub-commands of `ID` 5.3
+(`serve`, `models`, `replay`, `patterns build`) as shells that print "not
+implemented yet" and exit with status 2. The component gets its own
+instructions file.
+
+**Acceptance criteria.**
+
+- [ ] `uv sync` succeeds, and `uv.lock` is up to date and committed.
+- [ ] The root `pyproject.toml` lists `inference` as a workspace member and a
+      dependency, adds `wand_infer` to the first-party packages of the import
+      sorting rule and `inference/tests` to the test paths.
+- [ ] `inference/pyproject.toml` declares `requires-python` as 3.11 or later
+      and depends on `wand-core` through the workspace, and on no training
+      package.
+- [ ] `uv run wand-infer --help` lists the sub-commands; each one's `--help`
+      works.
+- [ ] `uv run pytest`, `uv run ruff format --check` and `uv run ruff check`
+      pass, with at least one placeholder test in `inference/tests`.
+- [ ] `inference/CLAUDE.md` exists. Like the other components' instructions
+      files it states the role, the task and the process, and points to
+      `inference/docs/` and the root documents.
+
+**Implementation notes.**
+
+- Use `argparse` with sub-parsers in `cli.py`; `main()` is the entry point in
+  `[project.scripts]`.
+- Model `inference/CLAUDE.md` on `training/CLAUDE.md`.
+
+## 7. Application tasks
+
+### INF-A1 Configuration
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-F1
+- **Requirements**: R2.2, R6.6, R8.5, R8.7
+- **Design**: ID 5.4, 6
+
+**Description.** Load and validate `config/inference.yaml` (with its
+`inference.local.yaml` override), `config/wands.yaml` and
+`config/actions.yaml`, and ship default versions of all three. Loading returns
+typed settings objects. Keys are camel case in the files and snake case in
+Python (`docs/standards.md` 4). The keys, defaults and rules are those of `ID`
+5.4, including the table of default actions for the labels of
+`config/labels.yaml`. `wands.yaml` ships with two wands: orange, whose vision
+settings are those of `config/vision.yaml` (so it names none), and yellow, whose
+vision settings are those of `config/profiles/mac-camera-yellow.yaml`.
+
+**Acceptance criteria.**
+
+- [ ] With no `inference.yaml`, every default of `ID` 5.4 applies; values in
+      the local file replace values of the main one, key by key.
+- [ ] Each of these fails with an error that names the file and the key: a
+      missing `strictness`, a strictness or range bound outside 0 to 1, a
+      range whose `min` is not below its `max`, an unknown effect, an unknown
+      sound preset, a color that is not a hex color, a wand with no `id` or a
+      duplicate `id`, an unknown vision key in a wand, an unknown key anywhere,
+      and a `historySize` below 1.
+- [ ] A helper, given a list of label ids, returns warnings for labels with no
+      entry in the actions and for entries whose id is not a label.
+- [ ] The shipped files load; the actions cover every label of the shipped
+      `labels.yaml`; the orange wand's settings equal the defaults and the
+      yellow wand's equal the yellow profile's vision settings.
+
+**Implementation notes.**
+
+- Reuse the library's YAML reading and merging helpers (`wand_core.settings`)
+  and the validation style of the other settings.
+
+### INF-A2 Spell book and mock model
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A1
+- **Requirements**: R5.2, R8.4
+- **Design**: ID 4.8, 5.3, 5.4
+
+**Description.** The Spell Book of `ID` 4.8. (1) Reading and validating
+`config/spell-patterns.json`: for each label id its `steps` (63 pairs) and
+`durationS`, with the `fingerprint` and the `normalization` settings; a file
+whose normalization differs from the library's is refused. (2) A function that
+gives each pattern as points to draw (the cumulative path of the steps, scaled
+to fit a unit square, with the aspect kept). (3) The mock model, a classifier of
+the library's interface (`Lib` 13) built from the patterns: for a normalized
+gesture it computes the distance between the gesture's (dx, dy) steps and each
+pattern's, and returns probabilities from a softmax of the negative distances,
+with a temperature chosen so that a gesture equal to a pattern gets a
+confidence of at least 0.9 for it. (4) The command
+`wand-infer patterns build [--training-data <folder>]`, which reads
+`training-data/gestures.parquet` and, for each label, picks the sample whose
+normalized gesture is closest (Euclidean) to the label's mean, and writes the
+file with the training data's fingerprint. The reader of the parquet file
+(`pyarrow`) is an optional dependency group, and only this command imports it.
+Run the command once on the repository's training data and commit the file.
+
+**Acceptance criteria.**
+
+- [ ] The committed `config/spell-patterns.json` has an entry for every label
+      of `config/labels.yaml`, and its fingerprint equals that of the committed
+      `training-data/gestures.json`.
+- [ ] `patterns build` on a small synthetic training data file (written by the
+      test) picks, for each label, the sample nearest the mean, and writes a
+      file that the reader accepts.
+- [ ] A patterns file with another normalization version, with a missing
+      label, or with a wrong number of steps is refused with a message that
+      names the problem.
+- [ ] For every pattern, the mock gives the pattern's own label the highest
+      probability, at least 0.9; the probabilities sum to 1; a batch gives the
+      same predictions as single gestures; random steps give a confidence
+      below 0.9.
+- [ ] The points to draw of a pattern fit the unit square and start where the
+      path starts.
+- [ ] Importing the application's modules, other than the command, does not
+      import `pyarrow` (a test checks this).
+
+### INF-A3 Catalogs
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A1, INF-A2
+- **Requirements**: R1.1, R1.2, R2.1
+- **Design**: ID 4.4
+
+**Description.** The lists the Gate and the Wand Shop show. Cameras come from
+the library's camera listing, read once and read again only when asked. Models
+are the folders `<modelsLocation>/<family>/<model id>/` that hold a
+`classifier.json`, plus the mock model, always listed, with family `mock` and a
+flag that marks it as a mock. For each model the catalog gives the family, the
+id, the label ids, the test accuracy from the saved metrics summary (absent
+when there is none) and whether it is usable. Usability is decided by loading
+the classifier with the library, which checks the format and the normalization;
+an unusable model carries the reason. Profiles are the files of
+`config/profiles/`, listed by name. Wands are those of `wands.yaml`.
+
+**Acceptance criteria.**
+
+- [ ] A folder of synthetic classifiers (written by the test, in the format of
+      `Lib` 13) lists each with the right family, id, labels and accuracy.
+- [ ] A classifier with an unknown format version, one with normalization
+      settings that differ from the library's, and one with a missing model
+      file are each listed as unusable, with different, readable reasons; they
+      do not stop the listing.
+- [ ] The mock is listed first, usable and marked as a mock, with a models
+      folder that does not exist and with one that does.
+- [ ] Profiles list by name from a temporary config folder; a folder with no
+      profiles gives an empty list.
+- [ ] A camera listing is read once, and again only after a refresh (tested
+      with a fake lister that counts calls).
+
+### INF-A4 Detector
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-F1
+- **Requirements**: R6.1, R6.7, N1, N5
+- **Design**: ID 4.7, 3.2
+
+**Description.** The Detector chains the library's tracker and segmenter with
+a set of vision and motion settings. One call takes a frame and returns a
+detection of the tip, a motion reading (tip position, speed, moving or idle,
+the start and end thresholds) and a report: nothing, a finished gesture, or a
+discard reason. The segmenter can be switched off and on (the `track` and
+`detect` modes). The settings can be replaced between frames. The Detector can
+produce the detection mask of the last frame. It opens no camera, starts no
+thread and draws nothing.
+
+**Acceptance criteria.**
+
+- [ ] Synthetic frames of a colored disc that rests, moves along a path and
+      rests give one gesture whose positions follow the path; the motion
+      readings change from idle to moving and back.
+- [ ] Each discard reason (`too_short`, `too_long`, `too_small`,
+      `tracking_lost`) is produced by a synthetic input made for it.
+- [ ] While the segmenter is off, no gesture is reported and the tip is still
+      detected; after switching on, motion is reported again.
+- [ ] Replacing the vision settings between two frames changes what is
+      detected from the next frame on.
+- [ ] The Detector contains no tracking or segmentation logic of its own: it
+      calls `wand_core` (checked by review).
+- [ ] The mask of the last frame is available and has the frame's size.
+
+**Implementation notes.**
+
+- The library's own tests have helpers for synthetic frames and positions
+  (`wand_core.testing`); use them.
+
+### INF-A5 Recognizer
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-F1
+- **Requirements**: R6.1, N1, N2, N5
+- **Design**: ID 4.7, 3.2
+
+**Description.** The Recognizer holds a loaded classifier. A synchronous step
+takes a gesture, normalizes it with the library's normalizer, predicts, and
+returns the prediction and the time the two steps took in milliseconds. A
+worker thread with a queue of four gestures runs that step for each gesture
+submitted and passes each answer to a callback. Submitting never blocks. If
+the queue is full, the gesture is not queued and the callback is told it was
+dropped as `busy`. Stopping the worker waits for the thread to end.
+
+**Acceptance criteria.**
+
+- [ ] With a fake classifier returning known probabilities, a submitted
+      gesture produces the expected prediction, once, and the time is
+      positive.
+- [ ] The classifier is given the library's normalized gesture of the
+      submitted positions (compared with a direct call of the normalizer).
+- [ ] Gestures are answered in the order they were submitted.
+- [ ] With a classifier that blocks until released, filling the queue makes the
+      next submission return at once and be reported as `busy`; releasing the
+      classifier answers the queued gestures.
+- [ ] After stopping, the thread has ended and submitting reports an error.
+- [ ] An exception inside the classifier is reported through the callback as a
+      failure and does not end the worker.
+
+### INF-A6 Application state
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-F1
+- **Requirements**: R1.5, R6.8
+- **Design**: ID 4.3
+
+**Description.** The Application State holds the fields of `ID` 4.3. Each
+field has one owner, and a write by another component is refused (use
+separate update methods for each owner). Every update is atomic, produces a
+new immutable snapshot, and notifies subscribers with it. A snapshot converts
+to a JSON-ready dictionary with camel case keys.
+
+**Acceptance criteria.**
+
+- [ ] A new state has the defaults: stage `gate`, no model, no results,
+      nothing reached.
+- [ ] Each owner can update its own fields and cannot update another's.
+- [ ] A subscriber receives one snapshot per update, in order; a snapshot taken
+      earlier does not change after later updates.
+- [ ] Concurrent updates from several threads leave a consistent final state
+      (a test with threads).
+- [ ] The dictionary form has camel case keys and contains every field.
+
+### INF-A7 Action trigger
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A1, INF-A5, INF-A6
+- **Requirements**: R6.2 to R6.6
+- **Design**: ID 4.9
+
+**Description.** The Action Trigger of `ID` 4.9. It is given the actions, the
+labels of the model with their display names (from `config/labels.yaml`; an id
+with no name is shown by the id), the history size, the strictness and the
+threshold range. The threshold is the range's `min` plus the strictness times
+the range's width. For a prediction at or above the threshold it builds a
+recognized result (id, time, spell, display name, confidence, classification
+time, and the confidence's position between the threshold and 1), adds it to
+the history and announces the result and an `action` event through callbacks.
+A prediction below the threshold only increments the ignored count. A discard
+does nothing. It can change the strictness and send a preview of any spell's
+action.
+
+**Acceptance criteria.**
+
+- [ ] A confidence equal to the threshold is recognized; one just below is
+      ignored and counted, with no event and no history entry.
+- [ ] Strictness 0 gives the range's `min` and 1 gives its `max`; a value
+      outside 0 to 1 is refused.
+- [ ] A changed strictness applies to the next prediction and leaves earlier
+      results as they were.
+- [ ] The position of the confidence is 0 at the threshold and 1 at a
+      confidence of 1.
+- [ ] A recognized result gets the spell's entry, or the default for a spell
+      with no entry; the action's text is the display name unless the entry
+      sets one.
+- [ ] The history keeps the newest `historySize` results, newest first.
+- [ ] A preview sends an action event of kind `preview` and adds no result.
+
+### INF-A8 Capture engine
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A4, INF-A5, INF-A6
+- **Requirements**: R6.1, R6.7 to R6.9, R8.6, N3
+- **Design**: ID 4.6, 3.2
+
+**Description.** The Capture Engine owns a frame source and one thread that
+runs the loop of `ID` 4.6, calling the Detector for each frame. It has the two
+modes `track` and `detect`, set by command. It publishes the latest annotated
+picture (the tip marker and the motion state; or the mask), mirrored when
+requested, and the motion reading for each frame, with the tip position in
+view coordinates and an optional extra (the orb) supplied by a hook. A
+finished gesture goes to the Recognizer and a discard reason to a callback.
+Every tip detection goes to a hook, and the latest raw frame can be requested.
+It reads the settings from the state and applies them between frames. It
+requests the configured mode, writes the delivered mode to the state, and
+writes the measured frame rate about once a second. It reports a camera that
+cannot open or that gives no frame for two seconds as a failure with a reason.
+It is given a frame source, so tests use a fake one.
+
+**Acceptance criteria.**
+
+- [ ] With a fake source of synthetic frames, the engine delivers the gesture
+      to the Recognizer once, with the positions of the unmirrored frames,
+      while the published picture is mirrored when `mirrorPreview` is set and
+      not when it is off.
+- [ ] In `track` mode the same input produces no gesture while the picture and
+      the tip marker go on; in `detect` mode gestures return.
+- [ ] A discard reason reaches its callback; every tip detection reaches the
+      hook; the latest raw frame is the unannotated, unmirrored frame.
+- [ ] Changing the settings in the state changes the detection from the next
+      frame.
+- [ ] A source that cannot open, and one that stops delivering frames,
+      produce a failure with a reason, and the thread ends.
+- [ ] The measured frame rate of a fake source with known timestamps is within
+      5% of the true value.
+- [ ] A blocked classifier does not delay the loop: the engine still processes
+      frames.
+- [ ] Stopping the engine ends the thread and closes the source.
+
+### INF-A9 Attunement
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A6, INF-A8
+- **Requirements**: R3.1 to R3.6, N5
+- **Design**: ID 3.3, 4.5
+
+**Description.** The Attunement of `ID` 3.3 as a unit with no web code. It is
+given the engine's hooks (latest raw frame and tip detections) and a way to
+write vision settings, and it has the phases Pose, Clicking, Verify and Done.
+Pose counts down three seconds and then freezes the latest raw frame. Each
+click (in view coordinates, flipped to camera coordinates when the view is
+mirrored) goes to the library's color calibrator with the frozen frame; the
+derived vision settings are written to the state and the mask is kept. The
+meter has the three parts of `ID` 3.3 with their shares and conditions. When
+Clicks and Clean are full it enters Verify, in which Steady fills while the
+tip is found in at least 90% of the frames over two consecutive seconds, and
+resets when detection lapses. A new pose discards the clicks. Guidance texts
+for each situation (not enough clicks, other regions, wand lost) are part of
+the state, in the voice of `Req` R7.2.
+
+**Acceptance criteria.**
+
+- [ ] Clicks on a synthetic disc of a color near the starting settings fill the
+      Clicks part at five clicks, fill Clean, and enter Verify; the meter is
+      the sum of the three parts with their shares.
+- [ ] A scene with a second disc of the same color keeps Clean empty, reports
+      the number of other regions, and sets the guidance for it.
+- [ ] Clicks off the disc, on the background, leave the meter low and do not
+      raise Clean.
+- [ ] In Verify, a tip detected in 90% of the frames for two seconds of frame
+      time fills Steady and ends in Done; a lapse resets it (tested with
+      synthetic timestamps, not real time).
+- [ ] A new pose discards the clicks and the mask and returns to Pose.
+- [ ] A click is flipped horizontally when the view is mirrored, and the
+      calibrator is given the camera's coordinates.
+- [ ] The vision settings in the state after Done equal those the library's
+      calibrator returns for the same frame and clicks.
+
+### INF-A10 Training Ground
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A6, INF-A8
+- **Requirements**: R4.1 to R4.5, N5
+- **Design**: ID 3.4, 4.5
+
+**Description.** The Training Ground of `ID` 3.4 as a unit with no web code.
+It is given the engine's tip detections and the mirror setting, and it has the
+steps Still and Follow. It computes the orb's position in view coordinates for
+every frame from the time since the step began: at the center for Still; for
+Follow, a smooth closed curve over most of the view (a Lissajous figure with
+frequencies in the ratio 2 to 3 is suitable) traversed for 14 seconds with its
+speed rising from about 0.3 to about 1.2 frame-heights per second. It converts
+the tip to view coordinates, and decides whether it is on the orb (within 0.12
+frame-heights in Still, 0.15 in Follow; the distance is in frame-heights, so
+the horizontal difference is scaled by the aspect ratio). Still collects the
+positions while on the orb and discards them if the tip is off the orb for
+more than half a second; it ends after three seconds collected. Follow
+collects throughout and succeeds when the tip was on the orb at least 60% of
+the time, and otherwise reports that the orb escaped and can be repeated. When
+both have succeeded, the speeds of the two collections go to the library's
+motion calibrator, the proposal becomes the motion settings in the state, and
+the two readings (steadiness from the idle speed, swiftness from the start
+speed) are recorded. A step that sees no tip for two seconds reports that the
+wand was not found.
+
+**Acceptance criteria.**
+
+- [ ] The orb is at the center during Still, and its speed in Follow rises from
+      about 0.3 to about 1.2 frame-heights per second (measured on its
+      positions, within 20%); it stays inside the view.
+- [ ] Synthetic tip positions that rest on the orb complete Still after three
+      seconds of frame time; leaving the orb for more than half a second
+      restarts the collection.
+- [ ] Synthetic positions that follow the orb complete Follow; positions that
+      ignore it end it with the escaped message and allow a repeat; no tip for
+      two seconds gives the not-found message.
+- [ ] The motion settings in the state equal the library's calibrator's on the
+      same two speed lists.
+- [ ] The tip is flipped to view coordinates when the view is mirrored, and
+      the orb is given in view coordinates.
+
+### INF-A11 Induction service
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A2, INF-A3, INF-A9, INF-A10
+- **Requirements**: R1.3, R2.2, R4.6, R5.1 to R5.5
+- **Design**: ID 4.5, 3.1
+
+**Description.** The Induction Service of `ID` 4.5 joins the Wand Shop, the
+Attunement, the Training Ground and the Practice Hall. It owns the Settings
+field, which starts as the defaults of `vision.yaml` and `motion.yaml`. Choosing
+a wand records it, replaces the vision settings with the wand's over the
+defaults, and invalidates the later calibration stages. It starts, restarts and
+reads the Attunement and the Training Ground, and moves the engine's mode as
+`ID` 3.1 says. It saves the settings in force as a profile through the library
+(the data collection format) under a name given, and loads a profile into the
+settings; a name that holds a path separator, or an empty one, is refused. In
+the Practice Hall it keeps the chosen spell and, for each prediction passed to
+it, records the confidence given to the chosen spell and the spell the
+classifier favored; with no spell chosen it records nothing. It ensures that
+re-entering a stage starts it afresh and keeps the settings of the others.
+
+**Acceptance criteria.**
+
+- [ ] Choosing the yellow wand yields vision settings equal to the wand's over
+      the defaults, and a later wand choice invalidates the Attunement and the
+      Training Ground results.
+- [ ] A saved profile loads back to the same settings, and the library's
+      profile loader (used by data collection) reads the file.
+- [ ] A name with a path separator or an empty name is refused; no file is
+      written.
+- [ ] Loading a profile sets both settings and marks the three calibration
+      stages as reached.
+- [ ] A prediction in the Practice Hall with a chosen spell records its
+      confidence and the favored spell; with none chosen, nothing.
+- [ ] Re-entering the Attunement discards its clicks and keeps the motion
+      settings.
+
+### INF-A12 Run service
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A3, INF-A7, INF-A8, INF-A11
+- **Requirements**: R1.1 to R1.6, R6.7, R6.10, R8.6
+- **Design**: ID 4.4, 3.1, 3.2
+
+**Description.** The Run Service of `ID` 4.4. Begin takes a camera, a model id
+(or the mock) and an optional profile, and validates in the order of the
+design: the actions file, the model (the mock is built from the patterns), the
+profile, the labels of the model against the actions (warnings), then it builds
+the Detector, Recognizer and Action Trigger and opens the camera through the
+engine. It warns when the delivered camera mode differs from the request. It
+enters the Wand Shop, or the Practice Hall when a profile was given. Advance
+and going back follow `ID` 3.1: a stage can be entered only when reached, going
+back to a calibration stage starts it afresh, and going back to the Gate ends
+the journey. Pause and resume switch the engine between `detect` and `track` in
+the Spell Chamber. It routes each prediction to the Induction Service in the
+Practice Hall and to the Action Trigger in the Spell Chamber, and counts a
+discard in the Spell Chamber. A failure at any step leaves the Gate with the
+failure reason and releases everything opened. A request that does not fit the
+journey's state is refused with a reason.
+
+**Acceptance criteria.**
+
+- [ ] A begin with the mock model and a fake camera reaches the Wand Shop; the
+      state holds the model (marked as the mock), the selection and the
+      warnings.
+- [ ] A begin with a profile reaches the Practice Hall with the three
+      calibration stages reached.
+- [ ] Each failure (an invalid actions file, a missing profile, an unusable
+      model, a camera that cannot open) leaves the Gate with its own reason, no
+      thread running and no camera open.
+- [ ] A label of the model with no action entry gives a warning and does not
+      stop the begin; a delivered camera mode that differs from the request
+      gives a warning.
+- [ ] Advancing through all stages works; entering a stage not yet reached, a
+      begin during a journey and a change of camera or model after beginning
+      are refused.
+- [ ] Predictions reach the Induction Service in the Practice Hall and the
+      Action Trigger in the Spell Chamber, and neither elsewhere.
+- [ ] Pause makes the same input produce no gesture; resume restores gestures;
+      ending the journey returns to the Gate and closes the camera.
+
+### INF-A13 Application server
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A12
+- **Requirements**: R8.1, R8.7, R8.8, R6.3
+- **Design**: ID 4.2, 5.1, 5.2
+
+**Description.** The FastAPI application and the `wand-infer serve` command.
+It serves the endpoints of `ID` 5.2 and the static Web UI files, sends the
+state, `motion` and `action` events on the event stream as `ID` 4.2
+describes, and streams the live video as MJPEG, encoding only while a browser
+is connected. It listens on the configured host and port (local only by
+default). `serve` accepts the options of `ID` 5.3. An invalid configuration
+stops the start with a message naming the file and key. Until the Web UI
+tasks are done the static folder holds a minimal placeholder page.
+
+**Acceptance criteria.**
+
+- [ ] With the test client, every endpoint of `ID` 5.2 responds as described,
+      including the errors for requests that do not fit the journey's state.
+- [ ] The event stream sends the snapshot first, then a snapshot after each
+      state change; a slow client gets the newest snapshot, and `action`
+      events are not dropped.
+- [ ] The `motion` events carry the tip position, and the orb in the Training
+      Ground.
+- [ ] The video endpoint returns a multipart stream of JPEG frames while the
+      camera is open, and `view=mask` returns the mask.
+- [ ] The frozen frame and the mask of the Attunement are served as pictures;
+      `GET /api/spells` returns the name, color and pattern points of every
+      spell of the model.
+- [ ] `uv run wand-infer serve --port 8123` listens on `127.0.0.1:8123` only.
+- [ ] An invalid `actions.yaml` makes `serve` exit with status 1 and a message
+      with the file and key.
+
+**Implementation notes.**
+
+- The data collection server has the same streaming and event code
+  (`DCD` 4.2); copy its approach, not its modules.
+
+### INF-A14 Models and replay commands
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A3, INF-A4, INF-A5, INF-A7
+- **Requirements**: R8.2, R8.3, N5
+- **Design**: ID 5.3
+
+**Description.** `wand-infer models` prints the catalog of models, one line
+each: id, family, labels, accuracy and "usable" or the reason it is not (the
+mock is marked). `wand-infer replay <video> --model <id> --profile <name>`
+opens the video with the library's video source, runs the Detector and the
+Recognizer step (without a thread) on every frame, applies the Action
+Trigger's threshold rule, and prints one line per result: the time in the
+video, the kind (`recognized`, `ignored` or `discarded`), the spell and its
+confidence (or the discard reason). `--strictness` replaces the file's value
+and `--json` prints one JSON object per line instead. It exits with status 1
+and a message when the video, model or profile cannot be used.
+
+**Acceptance criteria.**
+
+- [ ] `models` on a folder of synthetic classifiers prints each model and the
+      reasons for the unusable ones, and works with no camera.
+- [ ] `replay` on a synthetic video with known gestures and a fake classifier
+      prints the expected results in time order; `--strictness` changes the
+      kinds; `--json` lines parse as JSON with camel case keys.
+- [ ] A video that does not exist, an unusable model and a missing profile each
+      give status 1 and a message that says which.
+- [ ] Replay uses the same Detector and Recognizer step as the live path (one
+      shared implementation, checked by review).
+
+## 8. Web UI tasks
+
+### INF-U1 Theme and shell
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A13
+- **Requirements**: R7.1 to R7.5
+- **Design**: ID 4.1
+
+**Description.** The single-page application shell (Preact and htm, vendored,
+no build step) that keeps the latest state snapshot from the event stream and
+shows the page of the current stage, and the theme of `ID` 4.1: the palette as
+style variables, the two vendored fonts (Cinzel and EB Garamond, with their
+licenses and sources in `VERSIONS.md`), the set of SVG icons (wand, star,
+scroll, key, hourglass, candle, owl, orb) as components, the scroll-like panel
+and the gold-lined buttons, and the navigation path of six stars of `ID` 4.1,
+with the sound mute switch. The pages of the stages are empty frames here, each
+with the stage's title. JavaScript and CSS lines are wrapped at 80 columns by
+hand.
+
+**Acceptance criteria.**
+
+- [ ] The vendored libraries and fonts are present with a `VERSIONS.md` that
+      lists each file's name, version, license and source.
+- [ ] The shell shows the page of the current stage; two browser windows show
+      the same page and state.
+- [ ] The navigation marks the current stage, lights the reached stages and
+      makes them clickable, and locks the others.
+- [ ] Every text and its background meet a contrast of 4.5 to 1 (checked with a
+      script or a tool and noted in the task).
+- [ ] Each icon renders at 24 and 96 pixels; none is a logo or crest of a
+      third party.
+- [ ] No JavaScript or CSS line exceeds 80 columns.
+
+### INF-U2 Gate and Wand Shop pages
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U1
+- **Requirements**: R1.1 to R1.4, R2.1, R7.2
+- **Design**: ID 4.1
+
+**Description.** The Gate page: the cameras with previews, the models (the mock
+marked, unusable ones greyed with the reason), the saved profiles as returning
+wizards, the warnings and the failure reason, and the button to begin, with the
+defaults of the configuration preselected. The Wand Shop page: a shelf with a
+wand for each entry of `wands.yaml` (a wand icon with a ball of the wand's
+color, its name and description); choosing one lights it and enables Continue.
+Texts speak in the story's voice.
+
+**Acceptance criteria.**
+
+- [ ] The Gate lists cameras, models and profiles from the endpoints; an
+      unusable model cannot be chosen and shows its reason; the mock is
+      labelled as a mock.
+- [ ] Begin sends the choice, and a failed begin shows its reason at the Gate.
+- [ ] Choosing a profile and beginning goes to the Practice Hall.
+- [ ] The Wand Shop shows every wand; choosing one sends it, and Continue
+      advances to the Attunement.
+
+### INF-U3 Attunement page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U1, INF-A9
+- **Requirements**: R3.1 to R3.5
+- **Design**: ID 3.3, 4.1
+
+**Description.** The Attunement page: the live view with the countdown of the
+pose, then the frozen frame with the mask over it, a spark effect and the
+`spark` sound at every click, the meter with its three parts named in the
+story's words, the guidance text from the state, the live view again for the
+Verify phase, the Pose again button, and Continue when the attunement is done.
+
+**Acceptance criteria.**
+
+- [ ] The countdown shows, then the frozen frame; clicks are sent in view
+      coordinates and the mask updates after each.
+- [ ] The three parts of the meter and the total follow the state; Continue is
+      disabled until the meter is full.
+- [ ] The guidance text changes with the situation (other regions, wand lost).
+- [ ] Pose again returns to the countdown.
+- [ ] The page is checked once with a camera and the wand, and the result noted
+      in the task.
+
+### INF-U4 Training Ground page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U1, INF-A10
+- **Requirements**: R4.1 to R4.6
+- **Design**: ID 3.4, 4.1
+
+**Description.** The Training Ground page: the live view with the orb drawn at
+the position of each `motion` reading, glowing brighter while the state says
+the tip is on it, a progress ring for the step, the instruction of the step,
+the outcome of a step that could not finish with a button to repeat it, and,
+at the end, the two readings (steadiness and swiftness) and a box to name and
+save a profile, with Continue.
+
+**Acceptance criteria.**
+
+- [ ] The orb follows the readings at the frame rate, rests during Still and
+      moves during Follow; it glows when the tip is on it.
+- [ ] The ring follows the step's progress and the instruction follows the
+      step.
+- [ ] A failed step shows its reason and a repeat button.
+- [ ] Saving a profile sends the name and shows the result, including the
+      refusal of a bad name.
+- [ ] The page is checked once with a camera and the wand, and the result noted
+      in the task.
+
+### INF-U5 Practice Hall page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U1, INF-A11
+- **Requirements**: R5.1 to R5.5
+- **Design**: ID 4.1
+
+**Description.** The Practice Hall page: the live view with the glowing trail
+of the tip while it moves, which fades out over 1.5 seconds once the reading
+says idle; the list of the spells with their sigils (from `GET /api/spells`);
+the guide pattern of the chosen spell drawn on the view; the confidence of the
+last attempt at the chosen spell; the strictness slider (lenient to strict)
+with the threshold it gives; and the buttons Keep practicing and Go to the
+Spell Chamber. Sigils are drawn from the pattern points in the spell's color
+inside a round medallion; the same sigil component is used by the Spell Chamber.
+
+**Acceptance criteria.**
+
+- [ ] The trail follows the tip in view coordinates, mirrored as the view is,
+      and fades after the wand stops, whatever its length.
+- [ ] Choosing a spell shows its guide; choosing it again clears it.
+- [ ] After an attempt at the chosen spell, the confidence and the favored
+      spell are shown, and no effect or sound is played.
+- [ ] The slider changes the strictness through the endpoint and shows the
+      threshold in force.
+- [ ] Go to the Spell Chamber advances; Keep practicing leaves things as they
+      are.
+
+### INF-U6 Spell Chamber page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U1, INF-A7
+- **Requirements**: R6.2 to R6.8, R6.10
+- **Design**: ID 4.1
+
+**Description.** The Spell Chamber page: the live view with the effect layer
+over it, and over the view the latest spell as a sigil with its name and the
+confidence as a percentage. The sigil's size, glow and color follow the
+confidence position of the result as `ID` 4.1 states (size 0.8 plus 0.6 of the
+position, glow 0.3 plus 0.7 of it, color from copper to bright gold). The page
+also shows the history of recent spells (small sigils with name and
+percentage), the strictness slider, Pause or Resume, a muted line with the
+frame rate, the classification time and the number of ignored gestures, and the
+keys P and M. An ignored gesture or a discarded motion changes nothing on the
+page except the count.
+
+**Acceptance criteria.**
+
+- [ ] A recognized result shows the sigil, name and percentage; two results of
+      different confidence differ visibly in size and brightness, and the
+      sizes and glows equal the formulas (checked on the computed styles).
+- [ ] An ignored gesture and a discard show no spell, no effect and no sound,
+      and only the count increases.
+- [ ] The history shows the recognized spells, newest first, up to the
+      configured size.
+- [ ] The slider changes the strictness, applying to the next gesture.
+- [ ] Pause and Resume, and the key P, change the run and the button's label
+      follows the state; M switches the view to the mask and back.
+
+### INF-U7 Effects and sounds
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U6
+- **Requirements**: R6.3, R3.2
+- **Design**: ID 4.1
+
+**Description.** The effect layer and the sound presets of `ID` 4.1. On each
+`action` event the page draws the event's effect (`sparkle`, `flash`, `ripple`
+or `none`) in its color with its text for about two seconds, and plays its
+sound preset, synthesized with the Web Audio interface (no sound files):
+`chime`, `shimmer`, `whoosh`, `bell` and the `spark` tick of the Attunement.
+Effects of events in quick succession may overlap. The mute switch silences
+everything. If the browser refuses to play, a notice with a button to enable
+sound appears. The Preview row of the Spell Chamber (one button for each
+spell) sends the preview request so each action can be tried without a
+gesture.
+
+**Acceptance criteria.**
+
+- [ ] Each of the three effects draws and ends by itself after about two
+      seconds; `none` draws nothing; the text is shown with every effect except
+      `none`.
+- [ ] Each sound preset plays and ends by itself within three seconds; an event
+      with no sound plays none; mute silences all.
+- [ ] A refused playback shows the notice, and the button then allows sound.
+- [ ] The effect layer does not block clicks on the page.
+- [ ] Every spell's preview is tried once by eye and ear, and the impression
+      noted in the task for the later choice of final effects and sounds.
+
+## 9. Verification tasks
+
+### INF-V1 End-to-end test
+
+- **Type**: test
+- **Status**: Not started
+- **Depends on**: INF-A13, INF-A14
+- **Requirements**: N5, N6, N7
+- **Design**: ID 7
+
+**Description.** An automated test of the whole journey without a camera or a
+browser: a fake frame source of synthetic frames (a disc that is held up,
+clicked on, held still, followed and drawn through the spell patterns), the
+mock model, a temporary config folder, and the application started with the
+test client. It goes through the Gate, the Wand Shop, the Attunement, the
+Training Ground and the Practice Hall into the Spell Chamber, receives the
+events, and checks the results and actions; it also runs `replay` on the
+same gestures written to a video, and loads a saved real classifier.
+
+**Acceptance criteria.**
+
+- [ ] The journey completes with the state at each stage as `ID` 3.1 says and
+      the vision and motion settings changed by their stages.
+- [ ] In the Spell Chamber, a gesture equal to a pattern gives a recognized
+      result and an `action` event for that spell; a random motion gives
+      neither and increments the ignored count; a motion that is too short
+      gives a discard and no event.
+- [ ] `replay` of the same gestures prints the same kinds and spells.
+- [ ] A saved real classifier loads and predicts in the test with `wand-train`
+      and any neural network library made unimportable.
+- [ ] After the journey, the only file created is the profile the test chose
+      to save (N7).
+
+### INF-V2 Walkthrough with the mock model
+
+- **Type**: test
+- **Status**: Not started
+- **Depends on**: INF-U2 to INF-U7, INF-V1
+- **Requirements**: R1 to R7, N3, N4
+- **Design**: ID 3, 4
+
+**Description.** Write `inference/docs/manual-tests.md`, a checklist in the
+manner of `data-collection/docs/manual-tests.md`, and run it by hand with a
+real camera and a real wand and the mock model: each stage of the journey, the
+orb, the trail, the strictness at both ends, the confidence cue, the effects
+and sounds, going back and forward, returning with a saved profile, pause and
+resume, an unplugged camera, and a browser window resized. Record what was
+found, including impressions of the theme, the effects and the sounds, so that
+the final choices can be made (`ID` 9).
+
+**Acceptance criteria.**
+
+- [ ] The checklist covers every item above.
+- [ ] The whole journey is completed by someone who has not seen the
+      application, without help, and where they hesitated is noted.
+- [ ] The frame rate stays within a few frames of the camera's rate while the
+      orb and the trail are drawn (N3), measured and noted.
+- [ ] The run is done on macOS; Linux is done or its absence is noted (N4).
+- [ ] Defects found are fixed or recorded as tasks.
+
+### INF-V3 Real model
+
+- **Type**: test
+- **Status**: Not started
+- **Depends on**: INF-V2, TR-V2 (a trained model in `models/`)
+- **Requirements**: R6, N2
+- **Design**: ID 4, 7, 9
+
+**Description.** Run the checklist again with the first trained model chosen
+at the Gate instead of the mock. Choose the threshold range and the default
+strictness from the model's training report (`training/docs/design.md`,
+section 9.3), the final effects, colors and sounds from the notes of INF-V2,
+and update `config/actions.yaml`, the To Do of `ID` 9 and `docs/notes.md`
+accordingly.
+
+**Acceptance criteria.**
+
+- [ ] The trained model is listed and usable at the Gate and replaces the mock
+      with no other change.
+- [ ] Each of the model's spells is recognized when drawn, and a few backward
+      or random motions are ignored, at the chosen default strictness; the
+      rates are noted.
+- [ ] The action starts within 100 ms of the gesture being reported (N2),
+      measured and noted.
+- [ ] `config/actions.yaml` holds the chosen range, strictness, effects,
+      colors and sounds.
