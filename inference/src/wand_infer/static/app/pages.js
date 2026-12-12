@@ -4,6 +4,7 @@
 import { html } from "./html.js";
 import { ICONS } from "./icons.js";
 import { Gate } from "./pages/gate.js";
+import { Attunement } from "./pages/attunement.js";
 import { WandShop } from "./pages/wandshop.js";
 
 const ICON_OF = {
@@ -32,4 +33,9 @@ const EMPTY = Object.fromEntries(
   ]),
 );
 
-export const PAGES = { ...EMPTY, gate: Gate, wand_shop: WandShop };
+export const PAGES = {
+  ...EMPTY,
+  gate: Gate,
+  wand_shop: WandShop,
+  attunement: Attunement,
+};

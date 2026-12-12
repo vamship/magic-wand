@@ -127,7 +127,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A14 | Models and replay commands | Completed |
 | INF-U1 | Theme and shell | Completed |
 | INF-U2 | Gate and Wand Shop pages | Completed |
-| INF-U3 | Attunement page | In progress |
+| INF-U3 | Attunement page | Completed |
 | INF-U4 | Training Ground page | Not started |
 | INF-U5 | Practice Hall page | Not started |
 | INF-U6 | Spell Chamber page | Not started |
@@ -898,7 +898,7 @@ Texts speak in the story's voice.
 ### INF-U3 Attunement page
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U1, INF-A9
 - **Requirements**: R3.1 to R3.5
 - **Design**: ID 3.3, 4.1
@@ -911,13 +911,13 @@ Verify phase, the Pose again button, and Continue when the attunement is done.
 
 **Acceptance criteria.**
 
-- [ ] The countdown shows, then the frozen frame; clicks are sent in view
+- [x] The countdown shows, then the frozen frame; clicks are sent in view
       coordinates and the mask updates after each.
-- [ ] The three parts of the meter and the total follow the state; Continue is
+- [x] The three parts of the meter and the total follow the state; Continue is
       disabled until the meter is full.
-- [ ] The guidance text changes with the situation (other regions, wand lost).
-- [ ] Pose again returns to the countdown.
-- [ ] The page is checked once with a camera and the wand, and the result noted
+- [x] The guidance text changes with the situation (other regions, wand lost).
+- [x] Pose again returns to the countdown.
+- [x] The page is checked once with a camera and the wand, and the result noted
       in the task.
 
 ### INF-U4 Training Ground page
