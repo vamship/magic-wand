@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from support import scene_frames
-from test_engine import QueueSource, gesture_centers, wait_until
+from test_capture_engine import QueueSource, gesture_centers, wait_until
 
 from wand_core.classifiers import Prediction
 from wand_core.settings import WorkingSettings, save_profile

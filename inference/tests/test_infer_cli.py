@@ -32,7 +32,7 @@ def test_replay_prints_one_line_per_result(tmp_path, capsys):
 
     import cv2
     from support import scene_frames
-    from test_engine import gesture_centers
+    from test_capture_engine import gesture_centers
 
     config = tmp_path / "config"
     shutil.copytree(Path(__file__).resolve().parents[2] / "config", config)

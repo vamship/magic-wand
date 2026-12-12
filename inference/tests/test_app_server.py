@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from support import scene_frames
-from test_engine import QueueSource, gesture_centers
+from test_capture_engine import QueueSource, gesture_centers
 
 from wand_core.settings import WorkingSettings, save_profile
 from wand_infer.app import create_application

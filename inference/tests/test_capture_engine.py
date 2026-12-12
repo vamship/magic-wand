@@ -1,4 +1,3 @@
-import threading
 import time
 from collections import deque
 
@@ -234,7 +233,8 @@ def test_stopping_ends_the_thread_and_closes_the_source(make_engine):
     engine, state, source = make_engine()
     engine.start()
     assert source.opened and engine.running
+    thread = engine._thread
     engine.stop()
     assert not engine.running and source.closed
-    assert not [t for t in threading.enumerate() if t.name == "capture-engine"]
+    assert thread is None or not thread.is_alive()
     engine.stop()  # twice is safe
