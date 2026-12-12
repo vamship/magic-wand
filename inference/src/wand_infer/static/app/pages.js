@@ -5,6 +5,7 @@ import { html } from "./html.js";
 import { ICONS } from "./icons.js";
 import { Gate } from "./pages/gate.js";
 import { Attunement } from "./pages/attunement.js";
+import { Practice } from "./pages/practice.js";
 import { TrainingGround } from "./pages/training.js";
 import { WandShop } from "./pages/wandshop.js";
 
@@ -40,4 +41,5 @@ export const PAGES = {
   wand_shop: WandShop,
   attunement: Attunement,
   training_ground: TrainingGround,
+  practice_hall: Practice,
 };

@@ -129,7 +129,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U2 | Gate and Wand Shop pages | Completed |
 | INF-U3 | Attunement page | Completed |
 | INF-U4 | Training Ground page | Completed |
-| INF-U5 | Practice Hall page | In progress |
+| INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Not started |
 | INF-U7 | Effects and sounds | Not started |
 | INF-V1 | End-to-end test | Not started |
@@ -950,7 +950,7 @@ save a profile, with Continue.
 ### INF-U5 Practice Hall page
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U1, INF-A11
 - **Requirements**: R5.1 to R5.5
 - **Design**: ID 4.1
@@ -966,14 +966,14 @@ inside a round medallion; the same sigil component is used by the Spell Chamber.
 
 **Acceptance criteria.**
 
-- [ ] The trail follows the tip in view coordinates, mirrored as the view is,
+- [x] The trail follows the tip in view coordinates, mirrored as the view is,
       and fades after the wand stops, whatever its length.
-- [ ] Choosing a spell shows its guide; choosing it again clears it.
-- [ ] After an attempt at the chosen spell, the confidence and the favored
+- [x] Choosing a spell shows its guide; choosing it again clears it.
+- [x] After an attempt at the chosen spell, the confidence and the favored
       spell are shown, and no effect or sound is played.
-- [ ] The slider changes the strictness through the endpoint and shows the
+- [x] The slider changes the strictness through the endpoint and shows the
       threshold in force.
-- [ ] Go to the Spell Chamber advances; Keep practicing leaves things as they
+- [x] Go to the Spell Chamber advances; Keep practicing leaves things as they
       are.
 
 ### INF-U6 Spell Chamber page
