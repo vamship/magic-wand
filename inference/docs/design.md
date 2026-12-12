@@ -279,12 +279,15 @@ the Recognizer (Practice Hall and Spell Chamber).
 2. **Follow.** A guide line is drawn on the view and a message tells the
    wizard to follow the orb along it. The orb first moves from side to side
    along a horizontal line through the middle of the view, then up and down
-   along a vertical one, each for 7 seconds after a short wait (14 seconds in
-   all). Its speed rises from about 0.2 to about 0.8 frame-heights per second
+   along a vertical one, each for 7 seconds after a short wait. Between the
+   lines the orb glides to the middle and rests for 3.5 seconds, with the
+   next line already drawn, so the wizard can move the wand across; nothing
+   is measured then (17.5 seconds in all). Its speed rises from about 0.2 to about 0.8 frame-heights per second
    over the whole follow, as it did before, so the wizard's speeds cover idle
    to a brisk gesture. The tip positions are collected throughout. The step
-   succeeds if the tip was within 0.22 frame-heights of the orb for at least
-   50% of the time; otherwise it reports that the orb escaped and can be
+   succeeds if the tip was within 0.35 frame-heights of the orb for at least
+   40% of the time (the tolerance is generous, as the orb is hard to follow
+   exactly); otherwise it reports that the orb escaped and can be
    repeated.
 3. The two measurements go to the library's motion calibrator, which proposes
    the motion settings. They become the induction's motion settings, and the

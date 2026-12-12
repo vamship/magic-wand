@@ -92,9 +92,11 @@ The results table is empty until the checklist has been run by hand.
 
 - **4.2** Follow the orb as it travels.
   Expect: A line is drawn on the view and a message says to follow the orb
-  along it. The orb moves side to side for about seven seconds and then up and
-  down along a second line, faster over time; the ring fills over about
-  fifteen seconds.
+  along it. The orb moves side to side for about seven seconds, glides to the
+  middle and rests for three or four seconds (the next line is drawn and the
+  message says to get ready), then moves up and down along it, faster over
+  time; the ring fills over about eighteen seconds. The glow stays on while
+  the tip is within a good hand's width of the orb.
 
 - **4.2a** Hold the wand in view after the follow.
   Expect: The ring fills over two seconds (Bond); covering the ball for a

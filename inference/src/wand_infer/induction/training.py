@@ -33,18 +33,21 @@ from wand_infer.state import (
 )
 
 STILL_ON_TARGET_FH = 0.12  # frame-heights
-FOLLOW_ON_TARGET_FH = 0.22
+FOLLOW_ON_TARGET_FH = 0.35  # generous: the tip need not be exact
 STILL_HOLD_S = 3.0
 STILL_LOSS_S = 0.5  # off the orb for longer than this restarts the hold
 NOT_FOUND_S = 2.0
 READY_S = 2.5  # the orb waits before it starts to move
-FOLLOW_S = 14.0
-FOLLOW_MIN_ON_TARGET = 0.5
+MOVE_S = 14.0  # the orb moves for this long in all, over two lines
+LEG_S = MOVE_S / 2.0  # each line is followed for half of it
+PAUSE_S = 3.5  # between the lines, time to move the wand across
+GLIDE_S = 1.5  # at the start of the pause the orb glides to the middle
+FOLLOW_S = MOVE_S + PAUSE_S
+FOLLOW_MIN_ON_TARGET = 0.4
 START_SPEED = 0.2  # frame-heights per second
 END_SPEED = 0.8
 GET_READY = "Get ready. Follow the orb with your wand along the line."
 BOND_MESSAGE = "Hold your wand where I can see it."
-LEG_S = FOLLOW_S / 2.0  # each line is followed for half of the follow
 BOND_HOLD_S = 2.0
 BOND_RATIO = 0.9
 BOND_MIN_FRAMES = 10
@@ -75,8 +78,9 @@ def _line_length(leg: dict[str, float], aspect_ratio: float) -> float:
 
 
 def orb_speed(seconds: float) -> float:
-    """The orb's speed along its path, in frame-heights per second."""
-    progress = min(max(seconds / FOLLOW_S, 0.0), 1.0)
+    """The orb's speed along its path, in frame-heights per second, after
+    ``seconds`` of moving (not counting the pause)."""
+    progress = min(max(seconds / MOVE_S, 0.0), 1.0)
     trend = START_SPEED + (END_SPEED - START_SPEED) * progress
     swing = 1.0 + STROKE_DEPTH * math.sin(
         2.0 * math.pi * seconds / STROKE_PERIOD_S
@@ -86,12 +90,13 @@ def orb_speed(seconds: float) -> float:
 
 class OrbPath:
     """Where the orb is, and on which line, at any time since the follow
-    began: back and forth along each line, at the follow's speeds."""
+    began: back and forth along the first line, a pause in the middle, then
+    back and forth along the second, at the follow's speeds."""
 
     def __init__(self, aspect_ratio: float) -> None:
         self._legs = legs(aspect_ratio)
         self._lengths = [_line_length(g, aspect_ratio) for g in self._legs]
-        moments = np.arange(0.0, FOLLOW_S + TIME_STEP_S, TIME_STEP_S)
+        moments = np.arange(0.0, MOVE_S + TIME_STEP_S, TIME_STEP_S)
         speeds = np.array([orb_speed(t) for t in moments])
         self._moments = moments
         self._distance = np.concatenate(
@@ -99,22 +104,39 @@ class OrbPath:
         )
 
     def leg(self, seconds: float) -> int:
-        """0 for the side-to-side line, 1 for the up-and-down line."""
+        """0 for the side-to-side line, 1 for the up-and-down line (which
+        is shown from the start of the pause)."""
         return 0 if seconds < LEG_S else 1
 
     def line(self, seconds: float) -> dict[str, float]:
         return self._legs[self.leg(seconds)]
 
+    def pausing(self, seconds: float) -> bool:
+        return LEG_S <= seconds < LEG_S + PAUSE_S
+
     def at(self, seconds: float) -> tuple[float, float]:
         seconds = min(max(seconds, 0.0), FOLLOW_S)
-        leg = self.leg(seconds)
+        if seconds < LEG_S:
+            return self._on_leg(seconds, 0)
+        if seconds < LEG_S + PAUSE_S:
+            glide = min((seconds - LEG_S) / GLIDE_S, 1.0)
+            x, y = self._on_leg(LEG_S, 0)
+            return (
+                x + (CENTER[0] - x) * glide,
+                y + (CENTER[1] - y) * glide,
+            )
+        return self._on_leg(seconds - PAUSE_S, 1)
+
+    def _on_leg(self, moving: float, leg: int) -> tuple[float, float]:
+        """The orb ``moving`` seconds into the whole of the moving, on
+        ``leg``: it starts in the middle of the line and goes back and forth."""
         start = LEG_S if leg else 0.0
         travelled = float(
-            np.interp(seconds, self._moments, self._distance)
+            np.interp(moving, self._moments, self._distance)
             - np.interp(start, self._moments, self._distance)
         )
         length = self._lengths[leg]
-        along = travelled % (2.0 * length)
+        along = (length / 2.0 + travelled) % (2.0 * length)
         along = along if along <= length else 2.0 * length - along
         fraction = along / length
         line = self._legs[leg]
@@ -277,6 +299,13 @@ class TrainingGround:
         if elapsed < 0:
             self._message = GET_READY
             return
+        self._progress = min(elapsed / FOLLOW_S, 1.0)
+        if self._path.pausing(elapsed):
+            # Time to move the wand across: nothing is measured.
+            self._message = (
+                "Well followed. Now get ready to follow the orb up and down."
+            )
+            return
         self._message = (
             "Follow the orb from side to side along the line."
             if self._path.leg(elapsed) == 0
@@ -285,7 +314,6 @@ class TrainingGround:
         self._collected.append(detection)
         self._frames += 1
         self._on_target_frames += int(self._on_target)
-        self._progress = min(elapsed / FOLLOW_S, 1.0)
         if elapsed >= FOLLOW_S:
             self._finish_follow()
 

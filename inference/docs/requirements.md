@@ -122,7 +122,9 @@ threshold, calibration, idle, motion, model id and others) are defined in
   steady time has been measured.
 - R4.2 The orb then moves along a line shown on the view, first from side to
   side and then up and down, at the speeds of the earlier design (from slow to
-  brisk), and the wizard follows it with the wand. A message tells the wizard
+  brisk), and the wizard follows it with the wand. Between the two lines the
+  orb rests for a few seconds so that the wizard can move across, and the
+  tip need only be near the orb, not exactly on it. A message tells the wizard
   to track the orb along the line. The application measures the tip's speed.
   The step ends when the wand has followed the orb for long enough.
 - R4.2a A last step, the Bond, asks the wizard to hold the wand in view: it

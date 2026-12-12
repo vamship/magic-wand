@@ -10,6 +10,7 @@ from wand_infer.induction.training import (
     BOND_HOLD_S,
     FOLLOW_S,
     LEG_S,
+    PAUSE_S,
     READY_S,
     STILL_HOLD_S,
     OrbPath,
@@ -87,7 +88,8 @@ def test_the_orb_speed_rises_and_the_orb_stays_inside_the_view():
     # The first half goes side to side along the middle, the second half up
     # and down along the middle.
     first = np.array([path.at(t) for t in np.arange(0, 6.9, 0.05)])
-    second = np.array([path.at(t) for t in np.arange(7.1, FOLLOW_S, 0.05)])
+    start = LEG_S + PAUSE_S + 0.1
+    second = np.array([path.at(t) for t in np.arange(start, FOLLOW_S, 0.05)])
     assert np.allclose(first[:, 1], 0.5) and np.ptp(first[:, 0]) > 0.6
     assert np.allclose(second[:, 0], 0.5) and np.ptp(second[:, 1]) > 0.6
     assert path.line(1.0) == {"x0": 0.14, "y0": 0.5, "x1": 0.86, "y1": 0.5}
@@ -296,3 +298,35 @@ def test_training_again_after_it_is_done_starts_from_the_still_step():
     assert rig.view.progress == 0.0 and rig.view.failed is None
     rig.run(STILL_HOLD_S + 0.5)
     assert rig.view.step is TrainingStep.FOLLOW
+
+
+def test_the_orb_waits_in_the_middle_between_the_lines():
+    path = OrbPath(ASPECT)
+    assert path.pausing(LEG_S + 0.1) and not path.pausing(LEG_S - 0.1)
+    assert not path.pausing(LEG_S + PAUSE_S + 0.1)
+    rest = [path.at(t) for t in np.arange(LEG_S + 1.6, LEG_S + PAUSE_S, 0.1)]
+    assert np.allclose(rest, (0.5, 0.5))  # at the middle, on both lines
+    glide = np.array([path.at(t) for t in np.arange(LEG_S, LEG_S + 1.5, 0.05)])
+    assert np.all(np.diff(glide[:, 0]) * np.sign(0.5 - glide[0, 0]) >= -1e-9)
+    assert path.line(LEG_S + 0.1)["x0"] == 0.5  # the next line is shown
+
+
+def test_nothing_is_measured_while_the_orb_waits_between_the_lines():
+    rig = Rig()
+    finish_still(rig)
+    rig.follow(READY_S + LEG_S + 1.0)  # into the pause
+    assert "get ready" in rig.view.message.lower()
+    before = len(rig.ground._collected)
+    rig.follow(1.0)
+    assert len(rig.ground._collected) == before
+
+
+def test_the_tip_may_be_a_good_way_from_the_orb():
+    rig = Rig()
+    finish_still(rig)
+    rig.follow(READY_S + 1.0)
+    orb = rig.orb
+    rig.frame(tip_view=(orb[0] + 0.15 / ASPECT, orb[1] + 0.15))
+    assert rig.view.on_target  # about 0.21 frame-heights away
+    rig.frame(tip_view=(orb[0] + 0.5 / ASPECT, orb[1] + 0.3))
+    assert not rig.view.on_target
