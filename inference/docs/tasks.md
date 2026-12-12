@@ -124,7 +124,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A11 | Induction service | Completed |
 | INF-A12 | Run service | Completed |
 | INF-A13 | Application server | Completed |
-| INF-A14 | Models and replay commands | Not started |
+| INF-A14 | Models and replay commands | In progress |
 | INF-U1 | Theme and shell | Not started |
 | INF-U2 | Gate and Wand Shop pages | Not started |
 | INF-U3 | Attunement page | Not started |
@@ -806,7 +806,7 @@ tasks are done the static folder holds a minimal placeholder page.
 ### INF-A14 Models and replay commands
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A3, INF-A4, INF-A5, INF-A7
 - **Requirements**: R8.2, R8.3, N5
 - **Design**: ID 5.3
