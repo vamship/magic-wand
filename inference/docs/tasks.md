@@ -1,6 +1,6 @@
 # Inference Application - Tasks
 
-> **Version** 3 | **Updated** 2026-12-12 | **Draft**
+> **Version** 4 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -136,6 +136,10 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
 | INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Completed |
+| INF-A16 | Attunement of five picks and five clicks | Not started |
+| INF-A17 | Training with a guide line and the Bond | Not started |
+| INF-U9 | Attunement page: found and alone | Not started |
+| INF-U10 | Training page: guide line and Bond | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -155,6 +159,10 @@ Dependencies, in the order work can start:
  INF-U6 --> INF-U7
  INF-A9, INF-A11, INF-L1 --> INF-A15
  INF-U3, INF-U7, INF-A15 --> INF-U8
+ INF-A15 --> INF-A16
+ INF-A10 --> INF-A17
+ INF-U8, INF-A16 --> INF-U9
+ INF-U4, INF-A17 --> INF-U10
  INF-A13, INF-A14 --> INF-V1
  INF-U2 to INF-U7, INF-V1 --> INF-V2
  INF-V2, TR-V2 (a trained model) --> INF-V3
@@ -167,8 +175,8 @@ Dependencies, in the order work can start:
 | 2 Components | INF-A2 to INF-A13, INF-U1 to INF-U7 |
 | 3.1 The journey | INF-A11, INF-A12, INF-U1 |
 | 3.2 Recognizing a gesture | INF-A4, INF-A5, INF-A7, INF-A8, INF-A12 |
-| 3.3 The Attunement | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8 |
-| 3.4 The Training Ground | INF-A10, INF-U4 |
+| 3.3 The Attunement | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
+| 3.4 The Training Ground | INF-A10, INF-U4, INF-A17, INF-U10 |
 | 4.1 Web UI | INF-U1 to INF-U7 |
 | 4.2 Application server | INF-A13 |
 | 4.3 Application state | INF-A6 |
@@ -188,8 +196,8 @@ Dependencies, in the order work can start:
 |---|---|
 | R1 | INF-A3, INF-A12, INF-U2 |
 | R2 | INF-A1, INF-A11, INF-U2 |
-| R3 | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8 |
-| R4 | INF-A10, INF-A11, INF-U4 |
+| R3 | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
+| R4 | INF-A10, INF-A11, INF-U4, INF-A17, INF-U10 |
 | R5 | INF-A2, INF-A11, INF-U5 |
 | R6 | INF-A7, INF-A8, INF-A12, INF-U6, INF-U7 |
 | R7 | INF-U1 to INF-U7 |
@@ -1144,6 +1152,99 @@ guidance text, Pose again and Continue.
 - [x] A click on a red region is sent as excluding, and the regions update.
 - [x] The page is checked once with a camera and the wand, and the result noted
       in the task.
+
+### INF-A16 Attunement of five picks and five clicks
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A15
+- **Requirements**: R3.3 to R3.8
+- **Design**: ID 3.3
+
+**Description.** Change the Attunement of INF-A15 as `ID` 3.3 now says: remove
+the Verify phase and the Steady part; Found is the counted tiles over five and
+the Attunement goes to Tune by itself at five; Alone is the clicks over five
+(at most 0.8 while another region is marked) and the Attunement is Done when
+it is 1; the meter has the two parts Found and Alone at 50% each; going back
+to Find from Tune keeps the picks. Tiles with no usable color do not count.
+
+**Acceptance criteria.**
+
+- [ ] One or four counted tiles leave the phase at Find, and Found at 20% and
+      80%; the fifth goes to Tune on its own.
+- [ ] A background tile does not count and says why.
+- [ ] With another region marked, any number of clicks leaves Alone at most
+      0.8; excluding the region and reaching five clicks makes it Done.
+- [ ] With no region marked, five clicks on the ball make it Done.
+- [ ] The state has no Verify phase and no Steady part, and the journey test
+      is updated.
+
+### INF-A17 Training with a guide line and the Bond
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A10
+- **Requirements**: R4.2, R4.2a
+- **Design**: ID 3.4
+
+**Description.** Change the Training Ground of INF-A10 as `ID` 3.4 now says:
+the orb moves side to side along a horizontal line and then up and down along
+a vertical one (7 seconds each, speed rising from 0.2 to 0.8 frame-heights
+per second across the 14 seconds), the guide line's end points are in the
+training reading, and a Bond step after the follow measures the tip found in
+90% of frames for two seconds in a row, with a lapse restarting it.
+
+**Acceptance criteria.**
+
+- [ ] The orb's positions stay on the horizontal line in the first half and on
+      the vertical line in the second, and its speed rises as stated.
+- [ ] The reading carries the line's end points for each leg.
+- [ ] A follow that succeeds goes to the Bond; the Bond is full after two
+      seconds of detection and restarts after a lapse; it changes no settings.
+- [ ] The motion settings from the two measurements are still derived, and the
+      result stays correct for a fake wand moving along the lines.
+
+### INF-U9 Attunement page: found and alone
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U8, INF-A16
+- **Requirements**: R3.2 to R3.7
+- **Design**: ID 3.3, 4.1
+
+**Description.** Change the Attunement page as `ID` 3.3 now says: Find shows no
+count and a Found percentage, and the page goes to the mask on its own; the
+mask shows an Alone percentage and the clicks; a "Pick more tiles" link; the
+meter of two parts; no live Verify view.
+
+**Acceptance criteria.**
+
+- [ ] Picking fewer than five tiles stays on the frosted view and moves the
+      Found percentage.
+- [ ] The fifth tile shows the mask without any button press.
+- [ ] Clicks on the mask move the Alone percentage and the page shows
+      Continue when it is full.
+- [ ] The page is checked once with a camera and the wand.
+
+### INF-U10 Training page: guide line and Bond
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U4, INF-A17
+- **Requirements**: R4.2, R4.2a, R4.3
+- **Design**: ID 3.4, 4.1
+
+**Description.** Change the Training Ground page: the guide line drawn under
+the orb, a message to follow the orb along the line, and the Bond step with
+its percentage.
+
+**Acceptance criteria.**
+
+- [ ] The line is drawn from the reading's end points and changes between the
+      side-to-side leg and the up-and-down leg.
+- [ ] The message is shown during the follow.
+- [ ] The Bond step shows its percentage and the Continue button follows it.
+- [ ] The page is checked once with a camera and the wand.
 
 ## 9. Verification tasks
 

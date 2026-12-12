@@ -1,6 +1,6 @@
 # Inference Application - Requirements
 
-> **Version** 3 | **Updated** 2026-12-12 | **Draft**
+> **Version** 4 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -92,30 +92,42 @@ threshold, calibration, idle, motion, model id and others) are defined in
   or drags across, the tiles that show their wand, and the colors of those
   tiles are the first samples of the calibration. Tiles near the chosen
   wand's color are hinted gently.
-- R3.3 The wizard then tunes the result for as long as they like, with no
-  limit on the number of clicks or tiles. The part of the picture the
+- R3.3 One tile is not enough to find the wand: the application goes on to the
+  next step on its own once five tiles with a usable color have been picked,
+  and not before. A percentage (Found) shows how far the finding is, without
+  a count.
+- R3.4 The wizard then tunes the result. The part of the picture the
   application takes for the wand is highlighted, and every other region it
   takes for the wand is marked apart. Clicking the ball adds to the
   calibration; clicking a marked region tells the application that it is not
   the wand, and the calibration is narrowed to drop it. Each click gives
-  immediate feedback.
-- R3.4 If a marked region cannot be dropped without losing the ball (its
+  immediate feedback. The application goes on on its own once five clicks
+  have been made and no other region is marked; a percentage (Alone) shows
+  how far the tuning is. Tuning may begin with no region marked, in which
+  case the clicks confirm the ball.
+- R3.5 If a marked region cannot be dropped without losing the ball (its
   color is the same in this light), the application says so in the story's
   words and suggests posing again against another background.
-- R3.5 A meter fills as the calibration becomes good: the ball found, the
-  ball alone in the view, and a steady detection on live video. The
-  attunement is complete when the meter is full, and the wizard cannot go on
-  before.
-- R3.6 The wizard can pose again at any time, which discards the clicks.
-- R3.7 The result is vision settings, derived by the shared color calibrator.
+- R3.6 A meter of two parts, the wand found and the wand alone, fills as the
+  calibration becomes good. The attunement is complete when the meter is full,
+  and the wizard cannot go on before. The attunement does not test live
+  detection; that is part of the Training Ground (R4.2).
+- R3.7 The wizard can pose again at any time, which discards the picks and
+  clicks.
+- R3.8 The result is vision settings, derived by the shared color calibrator.
 
 ### R4. The Training Ground (motion calibration)
 - R4.1 The wizard is asked to hold the wand's tip on an orb that stays still.
   The application measures how still the tip is. The step ends when enough
   steady time has been measured.
-- R4.2 The orb then moves around the view, and the wizard follows it with the
-  wand. The application measures the tip's speed. The step ends when the wand
-  has followed the orb for long enough.
+- R4.2 The orb then moves along a line shown on the view, first from side to
+  side and then up and down, at the speeds of the earlier design (from slow to
+  brisk), and the wizard follows it with the wand. A message tells the wizard
+  to track the orb along the line. The application measures the tip's speed.
+  The step ends when the wand has followed the orb for long enough.
+- R4.2a A last step, the Bond, asks the wizard to hold the wand in view: it
+  is complete when the tip is found in 90% of frames for two seconds in a
+  row. A lapse restarts it, and a percentage shows how far it is.
 - R4.3 The wizard sees how well they follow the orb (for example the orb
   glowing brighter while the tip is on it) and the progress of each step.
 - R4.4 A step that cannot finish (no wand found, or too little following) says

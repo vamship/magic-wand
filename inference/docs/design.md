@@ -1,6 +1,6 @@
 # Inference Application - Design
 
-> **Version** 3 | **Updated** 2026-12-12 | **Draft**
+> **Version** 4 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -198,11 +198,12 @@ the Recognizer (Practice Hall and Spell Chamber).
 ### 3.3 The Attunement
 
 ```text
- POSE        FIND                 TUNE                  VERIFY    DONE
- live view,  frosted still        mask over the still:  live view meter
- countdown   picture; tap or      ball green, others    hold the  full
- "pose"  --> drag over the    --> red; click to add --> wand in -> continue
-             tiles of the wand    or to drop            view
+ POSE        FIND                 TUNE                  DONE
+ live view,  frosted still        mask over the still:  meter full
+ countdown   picture; tap or      ball green, others    continue to the
+ "pose"  --> drag over the    --> red; click to add --> Training Ground
+             tiles of the wand    or to drop
+             (5 tiles)            (5 clicks)
 ```
 
 1. **Pose.** The live view and a countdown of three seconds ask the wizard to
@@ -222,12 +223,15 @@ the Recognizer (Practice Hall and Spell Chamber).
    - The colors of the picked tiles, taken from all their usable pixels in
      the picture (not from the averaged tile), go to the library's color
      calibrator as samples. A tile with no usable color (gray, white, black)
-     says so and adds nothing. When the picks give a result the phase
-     becomes Tune; the wizard can still pick more tiles.
+     says so, adds nothing and does not count.
+   - **Found** is the number of counted tiles over five, at most 1. The page
+     shows it as a percentage and no count. When it reaches 1 the Attunement
+     goes to Tune on its own. A drag that covers five tiles at once does so
+     in one step.
 3. **Tune.** The calibrator returns vision settings, the mask and the marked
    regions. The page draws the region that holds the picks in green and every
-   other region in red, over the still picture, without the frost. The wizard
-   may click as often as they like:
+   other region in red, over the still picture, without the frost. The
+   wizard clicks:
    - a click on the ball (green) adds a sample, which widens the ranges;
    - a click on a red region excludes its color: the calibrator narrows the
      ranges until that region is no longer marked, keeping every sample of
@@ -237,34 +241,35 @@ the Recognizer (Practice Hall and Spell Chamber).
    The page sends such a click as `auto`: the server drops the region under
    it if it is marked as another thing, and otherwise adds to the wand.
    Every pick and click is kept, and the result is derived from all of them
-   again, so it does not depend on their order.
-4. **Meter.** The meter has three parts:
+   again, so it does not depend on their order. A "Pick more tiles" link goes
+   back to Find, which keeps the picks.
+   - **Alone** is the number of clicks over five, at most 1, but at most 0.8
+     while another region is marked. When it reaches 1 (five clicks and no
+     region marked) the Attunement is done. With no region marked from the
+     start, the clicks confirm the ball.
+4. **Meter.** The meter has two parts:
 
 | Part | Share | Full when |
 |---|---|---|
-| Found | 30% | Tiles with a usable color have been picked |
-| Alone | 40% | The ball is found and no other region is marked |
-| Steady live | 30% | The tip is found in 90% of frames for 2 s in a row |
+| Found | 50% | Five tiles with a usable color have been picked |
+| Alone | 50% | Five clicks have been made and no other region is marked |
 
-   Found and Alone are measured while finding and tuning. When Alone is full
-   the Attunement goes to the **Verify** phase on its own, with the live view
-   and the request to hold the wand in view, and Steady fills while the tip
-   is held. A lapse of detection resets Steady. To tune again the wizard
-   poses again.
 5. A new pose discards the picks and the clicks and returns to Pose.
 6. When the meter is full, the settings are final for the induction and the
-   wizard continues.
+   wizard continues. Live detection is not tested here: the Bond step of the
+   Training Ground does it (`ID` 3.4).
 
 ### 3.4 The Training Ground
 
 ```text
- STILL                              FOLLOW
- orb rests in the middle  -->       orb travels around the view,
- tip held on it for 3 s             slow at first, then quick; tip follows
- -> idle speeds                     -> moving speeds
-                 \                 /
-                  v               v
-             library's motion calibrator --> motion settings
+ STILL                  FOLLOW                          BOND
+ orb rests in the  -->  orb moves along a line: side-   hold the wand in
+ middle; tip held       to-side, then up and down;  --> view 2 s, found in
+ on it for 3 s          tip follows                     90% of frames
+ -> idle speeds         -> moving speeds                -> steady detection
+                 \            /
+                  v          v
+        library's motion calibrator --> motion settings
 ```
 
 1. **Still.** An orb rests at the center of the view. While the tip is within
@@ -272,10 +277,13 @@ the Recognizer (Practice Hall and Spell Chamber).
    for more than half a second discards what was collected; the step ends
    after three seconds of steady collection. The speeds of these positions give
    the idle measurement.
-2. **Follow.** The orb travels along a smooth closed curve over most of the
-   view, for 14 seconds after a short wait. Its speed rises from about 0.2 to
-   about 0.8 frame-heights per second, so the wizard's speeds cover idle to a
-   brisk gesture. The tip positions are collected throughout. The step
+2. **Follow.** A guide line is drawn on the view and a message tells the
+   wizard to follow the orb along it. The orb first moves from side to side
+   along a horizontal line through the middle of the view, then up and down
+   along a vertical one, each for 7 seconds after a short wait (14 seconds in
+   all). Its speed rises from about 0.2 to about 0.8 frame-heights per second
+   over the whole follow, as it did before, so the wizard's speeds cover idle
+   to a brisk gesture. The tip positions are collected throughout. The step
    succeeds if the tip was within 0.22 frame-heights of the orb for at least
    50% of the time; otherwise it reports that the orb escaped and can be
    repeated.
@@ -283,11 +291,16 @@ the Recognizer (Practice Hall and Spell Chamber).
    the motion settings. They become the induction's motion settings, and the
    page shows them as two readings in the story's words: steadiness (from the
    idle speed) and swiftness (from the start speed).
-4. The orb's position is computed by the Induction Service, once per frame,
+4. **Bond.** The wizard is asked to hold the wand in view. The step is full
+   when the tip is found in 90% of frames for two seconds in a row; a lapse
+   (a drop below 90% over at least ten frames) restarts it. It does not
+   change any settings. A percentage shows its progress.
+5. The orb's position is computed by the Induction Service, once per frame,
    and sent with the motion reading, so that the page draws exactly the orb
    the service compares with. Orb positions are in view coordinates (what the
    wizard sees); the tip is flipped to view coordinates when the view is
-   mirrored.
+   mirrored. The guide line is part of the training reading, as two end
+   points per leg, in the same coordinates.
 
 ## 4. Component Details
 
@@ -525,13 +538,13 @@ and the Practice Hall, and owns the settings they produce.
   to the library's color calibrator, writes the derived vision settings to the
   state and returns the mask with the green and red regions. Clicks arrive in
   view coordinates and are flipped to camera coordinates when the view is
-  mirrored. During the Verify phase it watches the engine's tip detections to
-  keep the Steady part.
+  mirrored. It counts the picked tiles and the clicks for Found and Alone.
 - **Training Ground.** As section 3.4. It computes the orb's position for each
   frame from the time since the step began, watches the engine's tip
   detections, collects the positions, and passes the speeds of the two
-  measurements to the library's motion calibrator. It adds the orb to each
-  motion reading.
+  measurements to the library's motion calibrator. It adds the orb and the
+  guide line to each motion reading. In the Bond step it watches the tip
+  detections to keep the Bond part.
 - **Profiles.** It saves the vision and motion settings in force as a profile
   through the library, in the format data collection reads (R4.6), and loads
   a profile into the settings. It refuses a name that holds a path.
