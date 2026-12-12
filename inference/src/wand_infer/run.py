@@ -135,12 +135,14 @@ class RunService:
             raise BeginError(str(error)) from error
         self.engine = engine
         self._camera_index = index
+        logger.info("camera %d opened (%s)", index, device)
 
     def _stop_engine(self) -> None:
         engine, self.engine = self.engine, None
         self._camera_index = None
         if engine is not None:
             engine.stop()
+            logger.info("camera closed")
 
     # --- Begin and end -------------------------------------------------------
 
@@ -165,11 +167,18 @@ class RunService:
             camera = self._settings.camera.index if camera is None else camera
             model = model or self._settings.model
             profile = profile or self._settings.profile
+            logger.info(
+                "journey begins: camera %s, model %s, profile %s",
+                camera,
+                model,
+                profile or "none",
+            )
             try:
                 self._begin(camera, model, profile)
             except Exception as error:
                 self._drop_journey()
                 reason = str(error) or type(error).__name__
+                logger.warning("the journey could not begin: %s", reason)
                 self._state.update(
                     Owner.RUN_SERVICE,
                     journey=JourneyState(failure=reason),
@@ -245,6 +254,7 @@ class RunService:
     def end(self) -> None:
         """End the journey. The camera stays open for the Gate."""
         with self._lock:
+            logger.info("journey ends")
             self._drop_journey()
             self._state.update(
                 Owner.RUN_SERVICE,
@@ -269,6 +279,7 @@ class RunService:
         self.recognizer = self.induction = self.trigger = None
 
     def _camera_failed(self, reason: str) -> None:
+        logger.error("the camera failed: %s", reason)
         self._state.modify(
             Owner.RUN_SERVICE,
             lambda s: {
@@ -291,6 +302,7 @@ class RunService:
     def _set_stage(
         self, stage: Stage, reached: tuple[Stage, ...], paused: bool = False
     ) -> None:
+        logger.info("stage: %s", stage.value)
         if self.induction is not None:
             self.induction.enter(stage.value)
         self._state.update(
@@ -391,6 +403,13 @@ class RunService:
             if outcome.failure:
                 logger.warning("recognition failed: %s", outcome.failure)
             return
+        prediction = outcome.prediction
+        logger.info(
+            "recognized %s (%.0f%%) in %.0f ms",
+            prediction.label,
+            prediction.confidence * 100,
+            outcome.time_ms,
+        )
         journey = self._state.snapshot.journey
         if journey.stage is Stage.PRACTICE_HALL and self.induction:
             self.induction.on_prediction(outcome.prediction, self._labels)

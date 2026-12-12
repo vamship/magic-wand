@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -33,6 +34,19 @@ def is_loopback(host: str) -> bool:
         return False
 
 
+logger = logging.getLogger(__name__)
+
+
+def _log_action(event) -> None:
+    logger.info(
+        "%s: %s (%.0f%%) -> %s",
+        event.kind,
+        event.name,
+        event.confidence * 100,
+        event.effect,
+    )
+
+
 def create_application(
     config_dir: Path,
     settings: InferenceSettings | None = None,
@@ -53,7 +67,7 @@ def create_application(
         config_dir,
         settings,
         catalog,
-        on_action=hub.on_action,
+        on_action=lambda event: (_log_action(event), hub.on_action(event)),
         source_factory=source_factory,
     )
     run.on_motion = hub.on_motion

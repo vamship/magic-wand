@@ -10,6 +10,7 @@ good the calibration is (``inference/docs/design.md`` section 3.3).
 
 from __future__ import annotations
 
+import logging
 import math
 import time
 from collections.abc import Callable
@@ -32,6 +33,8 @@ from wand_infer.state import (
     AttunementState,
     Owner,
 )
+
+logger = logging.getLogger(__name__)
 
 COUNTDOWN_S = 3.0
 PICKS_NEEDED = 5  # tiles with a usable color, to find the wand
@@ -82,6 +85,7 @@ class Attunement:
         self._inseparable = False
         self._guidance = ""
         self._revision = 0
+        self._logged: AttunementPhase | None = None
 
     @property
     def phase(self) -> AttunementPhase:
@@ -349,6 +353,9 @@ class Attunement:
     # --- The state -----------------------------------------------------------
 
     def _write(self) -> None:
+        if self._phase is not self._logged:
+            self._logged = self._phase
+            logger.info("attunement: %s", self._phase.value)
         found = self._found
         alone = 1.0 if self._phase is AttunementPhase.DONE else self._alone
         meter = round(FOUND_SHARE * found + ALONE_SHARE * alone, 4)

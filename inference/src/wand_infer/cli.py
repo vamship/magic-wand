@@ -54,6 +54,12 @@ def build_parser() -> argparse.ArgumentParser:
             command.add_argument(
                 "--port", type=int, default=None, help="port to listen on"
             )
+            command.add_argument(
+                "--log-level",
+                default="info",
+                choices=["debug", "info", "warning", "error"],
+                help="how much to show on the console (default: info)",
+            )
         if name == "patterns":
             actions = command.add_subparsers(dest="action", metavar="action")
             build = actions.add_parser(
@@ -105,6 +111,8 @@ SHUTDOWN_GRACE_S = 2
 
 
 def serve(args: argparse.Namespace) -> int:
+    import logging
+
     import uvicorn
 
     from wand_core.settings import SettingsError
@@ -115,6 +123,11 @@ def serve(args: argparse.Namespace) -> int:
     )
     from wand_infer.settings import load_inference_settings
 
+    logging.basicConfig(
+        level=args.log_level.upper(),
+        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
     config = args.config or default_config_dir()
     try:
         settings = load_inference_settings(config)
@@ -147,7 +160,7 @@ def serve(args: argparse.Namespace) -> int:
         host=server.host,
         port=server.port,
         timeout_graceful_shutdown=SHUTDOWN_GRACE_S,
-        log_level="warning",
+        log_level=args.log_level,
     )
     return 0
 

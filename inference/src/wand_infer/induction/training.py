@@ -12,6 +12,7 @@ sees; the tip is flipped to them when the view is mirrored.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections import deque
 from collections.abc import Callable
@@ -31,6 +32,8 @@ from wand_infer.state import (
     TrainingState,
     TrainingStep,
 )
+
+logger = logging.getLogger(__name__)
 
 STILL_ON_TARGET_FH = 0.12  # frame-heights
 FOLLOW_ON_TARGET_FH = 0.35  # generous: the tip need not be exact
@@ -199,6 +202,7 @@ class TrainingGround:
         self._begin(step)
 
     def _begin(self, step: TrainingStep) -> None:
+        logger.info("training: %s", step.value)
         self._step = step
         self._failed = None
         self._t0 = None
@@ -360,6 +364,7 @@ class TrainingGround:
         span = now - self._window[0][0]
         self._progress = min(span / BOND_HOLD_S, 1.0)
         if self._progress >= 1.0 and ratio >= BOND_RATIO:
+            logger.info("training: done")
             self._step = TrainingStep.DONE
             self._message = "Your training is complete."
             self._write(force=True)
@@ -368,6 +373,7 @@ class TrainingGround:
             self._write()
 
     def _fail(self, kind: str, message: str) -> None:
+        logger.warning("training: %s", message)
         self._failed = kind
         self._message = message
         self._on_target = False
