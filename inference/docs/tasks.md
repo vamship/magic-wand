@@ -131,7 +131,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U4 | Training Ground page | Completed |
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
-| INF-U7 | Effects and sounds | Not started |
+| INF-U7 | Effects and sounds | In progress |
 | INF-V1 | End-to-end test | Not started |
 | INF-V2 | Walkthrough with the mock model | Not started |
 | INF-V3 | Real model | Not started |
@@ -1011,7 +1011,7 @@ page except the count.
 ### INF-U7 Effects and sounds
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U6
 - **Requirements**: R6.3, R3.2
 - **Design**: ID 4.1
