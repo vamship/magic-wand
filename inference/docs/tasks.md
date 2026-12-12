@@ -144,7 +144,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U11 | Bonding page | Completed |
 | INF-A19 | Wand registry and name suggestions | Completed |
 | INF-A20 | Wand calibration and the route | Completed |
-| INF-U12 | Wand Shop: routing, keeping and registering | In progress |
+| INF-U12 | Wand Shop: routing, keeping and registering | Completed |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -1355,7 +1355,7 @@ motion settings in force as the wand's profile.
 ### INF-U12 Wand Shop: routing, keeping and registering
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A19, INF-A20, INF-U11
 - **Requirements**: R2.1 to R2.6
 - **Design**: ID 3.1a, 4.1
@@ -1367,12 +1367,12 @@ Bonding and Practice pages get the button to keep the settings for the wand.
 
 **Acceptance criteria.**
 
-- [ ] The four ways on are shown after choosing a wand (only tuning both for a
+- [x] The four ways on are shown after choosing a wand (only tuning both for a
       wand with no calibration), and each leads where the design says.
-- [ ] Registering shows the new wand on the shelf at once; a refused name shows
+- [x] Registering shows the new wand on the shelf at once; a refused name shows
       the reason.
-- [ ] The keep button saves and says so.
-- [ ] The page is checked once with a camera and the wand.
+- [x] The keep button saves and says so.
+- [x] The page is checked once with a camera and the wand.
 
 ## 9. Verification tasks
 
