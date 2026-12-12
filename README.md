@@ -56,5 +56,6 @@ To check the code: `uv run ruff format --check`, `uv run ruff check` and
 | `inference/docs/requirements.md` | Inference requirements |
 | `inference/docs/design.md` | Inference design |
 | `inference/docs/tasks.md` | Inference work breakdown |
+| `inference/docs/manual-tests.md` | Checklist for real-camera testing |
 
 Start with `docs/architecture.md`.
