@@ -137,7 +137,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Completed |
 | INF-A16 | Attunement of five picks and five clicks | Completed |
-| INF-A17 | Training with a guide line and the Bond | Not started |
+| INF-A17 | Training with a guide line and the Bond | In progress |
 | INF-U9 | Attunement page: found and alone | Not started |
 | INF-U10 | Training page: guide line and Bond | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1182,7 +1182,7 @@ to Find from Tune keeps the picks. Tiles with no usable color do not count.
 ### INF-A17 Training with a guide line and the Bond
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A10
 - **Requirements**: R4.2, R4.2a
 - **Design**: ID 3.4
