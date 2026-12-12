@@ -30,7 +30,7 @@ export function CameraPicture({ index }) {
   if (failed) return html`<span class="muted camera-none">No picture</span>`;
   return html`<div>
     ${!loaded && html`<span class="muted camera-none">Looking...</span>`}
-    <img class="camera-preview" alt=${`Camera ${index}`}
+    <img class="camera-preview" alt=${`The view in the Seeing Glass ${index}`}
       src=${`/api/cameras/${index}/preview?at=${stamp}`}
       hidden=${!loaded} onLoad=${() => setLoaded(true)}
       onError=${() => setFailed(true)} />
@@ -100,9 +100,9 @@ export function Gate({ state, notify }) {
     )}
     <div class="columns">
       <fieldset>
-        <legend>Your eyes (camera)</legend>
+        <legend>The Seeing Glass (camera)</legend>
         ${cameras.length === 0 &&
-        html`<p class="muted">No camera found.</p>`}
+        html`<p class="muted">No seeing glass found.</p>`}
         ${cameras.map(
           (camera) => html`<label class="choice">
             <input type="radio" name="camera" checked=${choice.camera ===
