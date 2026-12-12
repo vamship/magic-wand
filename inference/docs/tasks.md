@@ -133,7 +133,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
-| INF-L1 | Patches and excluding clicks in the color calibrator | Not started |
+| INF-L1 | Patches and excluding clicks in the color calibrator | In progress |
 | INF-A15 | Attunement game | Not started |
 | INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1057,7 +1057,7 @@ region of the same color).
 ### INF-L1 Patches and excluding clicks in the color calibrator
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: none
 - **Requirements**: R3.3, R3.4, R3.7
 - **Design**: Lib 7
