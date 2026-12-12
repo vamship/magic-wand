@@ -1,6 +1,6 @@
 # Inference Application - Tasks
 
-> **Version** 2 | **Updated** 2026-12-12 | **Draft**
+> **Version** 3 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -16,9 +16,10 @@ to be done, the order in which the pieces depend on each other, and where each
 piece is specified. Section 4 shows that every part of the design is covered
 by at least one task.
 
-The application needs no change to the shared library: the tracker, segmenter,
-normalizer, classifier loading, color and motion calibrators, path renderer,
-frame sources and profile loading already exist in `wand-core`. The first
+The application needs one change to the shared library (task INF-L1, excluding
+clicks in the color calibrator); the tracker, segmenter, normalizer,
+classifier loading, motion calibrator, path renderer, frame sources and
+profile loading already exist in `wand-core`. The first
 release runs on the mock model (task INF-A2), so no trained model is needed
 until the last task (INF-V3). The tasks that produce a trained model are in
 `training/docs/tasks.md` (TR-V2).
@@ -132,6 +133,9 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
+| INF-L1 | Excluding clicks in the color calibrator | Not started |
+| INF-A15 | Attunement game | Not started |
+| INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -149,6 +153,8 @@ Dependencies, in the order work can start:
  INF-A3, INF-A4, INF-A5, INF-A7 --> INF-A14
  INF-A13 --> INF-U1 --> INF-U2, INF-U3, INF-U4, INF-U5, INF-U6
  INF-U6 --> INF-U7
+ INF-A9, INF-A11, INF-L1 --> INF-A15
+ INF-U3, INF-U7, INF-A15 --> INF-U8
  INF-A13, INF-A14 --> INF-V1
  INF-U2 to INF-U7, INF-V1 --> INF-V2
  INF-V2, TR-V2 (a trained model) --> INF-V3
@@ -161,7 +167,7 @@ Dependencies, in the order work can start:
 | 2 Components | INF-A2 to INF-A13, INF-U1 to INF-U7 |
 | 3.1 The journey | INF-A11, INF-A12, INF-U1 |
 | 3.2 Recognizing a gesture | INF-A4, INF-A5, INF-A7, INF-A8, INF-A12 |
-| 3.3 The Attunement | INF-A9, INF-U3 |
+| 3.3 The Attunement | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8 |
 | 3.4 The Training Ground | INF-A10, INF-U4 |
 | 4.1 Web UI | INF-U1 to INF-U7 |
 | 4.2 Application server | INF-A13 |
@@ -182,7 +188,7 @@ Dependencies, in the order work can start:
 |---|---|
 | R1 | INF-A3, INF-A12, INF-U2 |
 | R2 | INF-A1, INF-A11, INF-U2 |
-| R3 | INF-A9, INF-U3 |
+| R3 | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8 |
 | R4 | INF-A10, INF-A11, INF-U4 |
 | R5 | INF-A2, INF-A11, INF-U5 |
 | R6 | INF-A7, INF-A8, INF-A12, INF-U6, INF-U7 |
@@ -1038,6 +1044,94 @@ gesture.
 - [x] The effect layer does not block clicks on the page.
 - [x] Every spell's preview is tried once by eye and ear, and the impression
       noted in the task for the later choice of final effects and sounds.
+
+## 8.1 Revision: the Attunement game
+
+These tasks replace the first Attunement (INF-A9, INF-U3) with the game of
+`ID` 3.3: a mosaic to find the ball in, and clicks that include or exclude.
+They come from the first run with a person (the five clicks were found
+redundant with the clean-ball check, and the wizard could not remove another
+region of the same color).
+
+### INF-L1 Excluding clicks in the color calibrator
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: none
+- **Requirements**: R3.3, R3.4, R3.7
+- **Design**: Lib 7
+
+**Description.** In `wand-core`, extend the color calibrator with excluding
+clicks as `Lib` 7 describes, in the library only (no web code). Clicks of both
+kinds are kept and the settings are derived from all of them every time. The
+result reports the marked regions with their positions, and the excluding
+clicks that could not be separated.
+
+**Acceptance criteria.**
+
+- [ ] On a synthetic frame with two discs of clearly different hue, a click on
+      each and an excluding click on the second leaves the first marked alone.
+- [ ] Two discs of the same color: the excluding click is reported as not
+      separable and the settings do not change.
+- [ ] The settings equal those from the same clicks in another order.
+- [ ] Clicking the ball again after an exclusion never marks the excluded
+      region again, or reports it as not separable.
+- [ ] The existing calibrator tests pass unchanged, and the library's design
+      version is approved with the change.
+
+### INF-A15 Attunement game
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A9, INF-A11, INF-L1
+- **Requirements**: R3.2 to R3.7
+- **Design**: ID 3.3, 4.5, 5.2
+
+**Description.** Rework the Attunement of INF-A9 as `ID` 3.3 says, with no web
+code: the phases Pose, Find, Tune, Verify and Done; no limit on clicks; clicks
+that include or exclude (the click request carries which); the meter of Found,
+Alone and Steady with their shares; the mask returned with the ball's region
+and the other regions apart (green and red); guidance texts for a color with
+nothing to follow, regions marked, a region that cannot be separated, and a
+lost wand.
+
+**Acceptance criteria.**
+
+- [ ] The first click on a usable color enters Tune and fills Found; a click on
+      the background does not, and says why.
+- [ ] More than five clicks are accepted, and the meter never depends on how
+      many there were.
+- [ ] With a second disc of the same hue as the ball, an excluding click on it
+      narrows the settings and fills Alone, then Verify and Done follow as
+      before.
+- [ ] A region that cannot be separated leaves the settings unchanged and sets
+      the guidance for it.
+- [ ] The mask picture has the ball in green and the others in red.
+
+### INF-U8 Attunement game page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U3, INF-U7, INF-A15
+- **Requirements**: R3.1 to R3.6, R7.2
+- **Design**: ID 3.3, 4.1
+
+**Description.** Rework the Attunement page of INF-U3: the frozen frame under
+a mosaic that is uncovered by moving over or clicking its tiles, the first
+click on the ball uncovering everything, the green and red regions, clicks on
+the ball or on a red region (a gold spark and the `spark` sound, or a red
+spark), the meter of Found, Alone and Bond, the guidance text, Pose again and
+Continue.
+
+**Acceptance criteria.**
+
+- [ ] The mosaic hides the picture and uncovers it where the wizard points; a
+      click on the background leaves it.
+- [ ] After the first click the whole picture shows, the ball is green and the
+      other regions red.
+- [ ] A click on a red region is sent as excluding, and the regions update.
+- [ ] The page is checked once with a camera and the wand, and the result noted
+      in the task.
 
 ## 9. Verification tasks
 

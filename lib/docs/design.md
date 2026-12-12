@@ -1,6 +1,6 @@
 # Shared Library - Design
 
-> **Version** 3 | **Updated** 2026-11-26 | **Approved**
+> **Version** 4 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -141,8 +141,19 @@ Input is a frame and one or more points the user clicked on the wand tip.
    mask.
 
 Further clicks add samples and widen the ranges. If the mask also marks other
-regions of the frame, the calibrator reports how many, so the user can tighten
-the tolerance or sample a more distinctive part of the ball.
+regions of the frame, the calibrator reports them (their number and where
+they are), so the user can tighten the tolerance, sample a more distinctive
+part of the ball, or exclude them.
+
+An **excluding click** names a marked region that is not the wand. The
+calibrator takes the typical color of the pixels around the click as an
+excluded color and, keeping every sample of the ball inside the ranges,
+narrows the margins (never below the samples themselves) until each excluded
+color is outside at least one range. If no narrowing separates an excluded
+color from the samples, the click is reported as not separable and the
+settings do not change. Clicks, of both kinds, are kept and the settings are
+derived from all of them each time, so the result does not depend on the
+order of the clicks.
 
 ## 8. Segmenter and motion settings
 

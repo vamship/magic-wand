@@ -1,6 +1,6 @@
 # Inference Application - Requirements
 
-> **Version** 2 | **Updated** 2026-12-12 | **Draft**
+> **Version** 3 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -86,19 +86,24 @@ threshold, calibration, idle, motion, model id and others) are defined in
 ### R3. The Attunement (color calibration)
 - R3.1 The wizard is asked to pose in front of the camera with the chosen wand.
   After a countdown the view freezes.
-- R3.2 The wizard clicks on the wand's ball, as often as they like. Each click
-  gives immediate feedback (an effect at the click and the part of the view
-  the application now takes for the wand, highlighted) and adds to a visible
-  meter.
-- R3.3 The meter fills as the calibration becomes good: enough clicks, a clean
-  detection of the ball alone, and a steady detection on live video. The
+- R3.2 The frozen view is hidden under a mosaic, and the wizard finds the
+  wand's ball in it by uncovering the picture. The first click on the ball
+  is the first sample of the calibration, and uncovers the whole picture.
+- R3.3 The wizard then tunes the result for as long as they like, with no
+  limit on the number of clicks. The part of the view the application takes
+  for the wand is highlighted, and every other region it takes for the wand
+  is marked apart. Clicking the ball adds to the calibration; clicking a
+  marked region tells the application that it is not the wand, and the
+  calibration is narrowed to drop it. Each click gives immediate feedback.
+- R3.4 If a marked region cannot be dropped without losing the ball (its
+  color is the same in this light), the application says so in the story's
+  words and suggests posing again against another background.
+- R3.5 A meter fills as the calibration becomes good: the ball found, the
+  ball alone in the view, and a steady detection on live video. The
   attunement is complete when the meter is full, and the wizard cannot go on
   before.
-- R3.4 If the application also takes other parts of the view for the wand, it
-  says so in the story's words and suggests clicking a more distinctive part
-  of the ball, or posing again against another background.
-- R3.5 The wizard can pose again at any time, which discards the clicks.
-- R3.6 The result is vision settings, derived by the shared color calibrator.
+- R3.6 The wizard can pose again at any time, which discards the clicks.
+- R3.7 The result is vision settings, derived by the shared color calibrator.
 
 ### R4. The Training Ground (motion calibration)
 - R4.1 The wizard is asked to hold the wand's tip on an orb that stays still.

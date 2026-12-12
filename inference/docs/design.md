@@ -1,6 +1,6 @@
 # Inference Application - Design
 
-> **Version** 2 | **Updated** 2026-12-12 | **Draft**
+> **Version** 3 | **Updated** 2026-12-12 | **Draft**
 
 ## 1. Overview
 
@@ -198,37 +198,49 @@ the Recognizer (Practice Hall and Spell Chamber).
 ### 3.3 The Attunement
 
 ```text
- POSE            CLICKING                VERIFY              DONE
- live view,      frozen frame,           live view, "wave    meter full
- countdown  -->  click on the ball  -->  your wand gently" -->  continue
- "pose"          meter fills, mask       detection held 2 s
-                 shows what is taken
-                 for the wand
+ POSE         FIND                  TUNE                   VERIFY     DONE
+ live view,   frozen frame under    ball and the other     live view  meter
+ countdown -> a mosaic; uncover -> regions marked; click -> hold the -> full
+ "pose"       it, click the ball    to add or to drop      wand in    continue
+                                                           view
 ```
 
 1. **Pose.** The live view and a countdown of three seconds ask the wizard to
    hold the wand up where it can be seen. At zero the engine's latest frame
    freezes.
-2. **Clicking.** The wizard clicks on the ball. Each click goes to the
-   library's color calibrator with the frozen frame; the calibrator returns
-   vision settings, the mask and the number of other regions that also match.
-   The page shows the mask over the frozen frame and a spark at the click.
-3. **Meter.** The meter has three parts:
+2. **Find.** The page covers the frozen frame with a mosaic of tiles. Moving
+   over a tile, or clicking it, uncovers the picture around it, so the wizard
+   hunts for the wand. A click on a spot with a usable color is the first
+   sample: it goes to the library's color calibrator, the whole picture is
+   uncovered and the phase becomes Tune. A click on a spot with no usable
+   color (gray, white, black) says so and leaves the mosaic as it is.
+3. **Tune.** The calibrator returns vision settings, the mask and the regions
+   it marks. The page draws the region that holds the clicks in green and
+   every other region in red, over the frozen frame. The wizard may click as
+   often as they like:
+   - a click on the ball (green) adds a sample, which widens the ranges;
+   - a click on a red region excludes its color: the calibrator narrows the
+     ranges until that region is no longer marked, keeping every sample of
+     the ball marked. If the two colors cannot be told apart, nothing
+     changes and the guidance says the region shines just like the wand in
+     this light, and suggests a new pose.
+   Every click, of either kind, is kept, and the result is derived from all
+   of them again, so the result does not depend on the order of the clicks.
+4. **Meter.** The meter has three parts:
 
 | Part | Share | Full when |
 |---|---|---|
-| Clicks | 40% | Five or more clicks have been made |
-| Clean ball | 30% | One ball found on the frozen frame, no other match |
+| Found | 30% | The first click has been made, on a usable color |
+| Alone | 40% | The ball is found and no other region is marked |
 | Steady live | 30% | The tip is found in 90% of frames for 2 s in a row |
 
-   Clicks and Clean are measured while clicking. When both are full, the
-   Attunement goes to the **Verify** phase on its own, with the live view,
-   and Steady fills while the tip is held in view. A lapse of detection
-   resets Steady.
-4. If other regions match, the page says so ("something else here shines
-   like your wand") and suggests a more distinctive part of the ball or a new
-   pose. A new pose discards the clicks and returns to Pose.
-5. When the meter is full, the settings are final for the induction and the
+   Found and Alone are measured while tuning. When Alone is full the
+   Attunement goes to the **Verify** phase on its own, with the live view and
+   the request to hold the wand in view, and Steady fills while the tip is
+   held. A lapse of detection resets Steady. A click in Verify is not
+   possible; to tune again the wizard poses again.
+5. A new pose discards the clicks and returns to Pose.
+6. When the meter is full, the settings are final for the induction and the
    wizard continues.
 
 ### 3.4 The Training Ground
@@ -317,8 +329,10 @@ and plays the sounds.
     ball in its color, its name and description. Choosing one lights it and
     enables Continue.
   - **Attunement**: the live view or the frozen frame, the countdown, the
-    mask over the frozen frame, sparks at clicks, the meter with its three
-    parts named in the story's words, the guidance text and the Pose again
+    mosaic that the wizard uncovers to find the wand, the green and red
+    regions over the frozen frame, sparks at clicks (gold for the ball, red
+    for a region dropped), the meter with its three parts named in the
+    story's words (Found, Alone, Bond), the guidance text and the Pose again
     button.
   - **Training Ground**: the live view with the orb (glowing brighter while
     the tip is on it), a progress ring for the step, the step's instruction,
@@ -495,11 +509,12 @@ and the Practice Hall, and owns the settings they produce.
   replaces the choice and the starting settings, and invalidates the later
   stages.
 - **Attunement.** As section 3.3. It asks the engine for the latest raw frame
-  to freeze, keeps it in memory, passes the clicks to the library's color
-  calibrator, writes the derived vision settings to the state and returns the
-  mask. Clicks arrive in view coordinates and are flipped to camera coordinates
-  when the view is mirrored. During the Verify phase it watches the engine's
-  tip detections to keep the Steady part.
+  to freeze, keeps it in memory, passes the clicks (to include or to exclude)
+  to the library's color calibrator, writes the derived vision settings to the
+  state and returns the mask with the green and red regions. Clicks arrive in
+  view coordinates and are flipped to camera coordinates when the view is
+  mirrored. During the Verify phase it watches the engine's tip detections to
+  keep the Steady part.
 - **Training Ground.** As section 3.4. It computes the orb's position for each
   frame from the time since the step began, watches the engine's tip
   detections, collects the positions, and passes the speeds of the two
@@ -670,7 +685,7 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/journey/end` | End the journey and close the camera |
 | `PUT /api/wand` | Choose a wand |
 | `POST /api/attunement/pose` | Start (or restart) the pose countdown |
-| `POST /api/attunement/clicks` | Add a click, in view coordinates |
+| `POST /api/attunement/clicks` | A click in view coordinates, to include or exclude |
 | `GET /api/attunement/frame` | The frozen frame |
 | `GET /api/attunement/mask` | The mask over the frozen frame |
 | `POST /api/training/start` | Start or repeat the current step |
