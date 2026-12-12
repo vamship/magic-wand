@@ -115,7 +115,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A2 | Spell book and mock model | Completed |
 | INF-A3 | Catalogs | Completed |
 | INF-A4 | Detector | Completed |
-| INF-A5 | Recognizer | In progress |
+| INF-A5 | Recognizer | Completed |
 | INF-A6 | Application state | Not started |
 | INF-A7 | Action trigger | Not started |
 | INF-A8 | Capture engine | Not started |
@@ -465,7 +465,7 @@ thread and draws nothing.
 ### INF-A5 Recognizer
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-F1
 - **Requirements**: R6.1, N1, N2, N5
 - **Design**: ID 4.7, 3.2
@@ -480,17 +480,17 @@ dropped as `busy`. Stopping the worker waits for the thread to end.
 
 **Acceptance criteria.**
 
-- [ ] With a fake classifier returning known probabilities, a submitted
+- [x] With a fake classifier returning known probabilities, a submitted
       gesture produces the expected prediction, once, and the time is
       positive.
-- [ ] The classifier is given the library's normalized gesture of the
+- [x] The classifier is given the library's normalized gesture of the
       submitted positions (compared with a direct call of the normalizer).
-- [ ] Gestures are answered in the order they were submitted.
-- [ ] With a classifier that blocks until released, filling the queue makes the
+- [x] Gestures are answered in the order they were submitted.
+- [x] With a classifier that blocks until released, filling the queue makes the
       next submission return at once and be reported as `busy`; releasing the
       classifier answers the queued gestures.
-- [ ] After stopping, the thread has ended and submitting reports an error.
-- [ ] An exception inside the classifier is reported through the callback as a
+- [x] After stopping, the thread has ended and submitting reports an error.
+- [x] An exception inside the classifier is reported through the callback as a
       failure and does not end the worker.
 
 ### INF-A6 Application state
