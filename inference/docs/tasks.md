@@ -114,7 +114,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A1 | Configuration | Completed |
 | INF-A2 | Spell book and mock model | Completed |
 | INF-A3 | Catalogs | Completed |
-| INF-A4 | Detector | In progress |
+| INF-A4 | Detector | Completed |
 | INF-A5 | Recognizer | Not started |
 | INF-A6 | Application state | Not started |
 | INF-A7 | Action trigger | Not started |
@@ -428,7 +428,7 @@ an unusable model carries the reason. Profiles are the files of
 ### INF-A4 Detector
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-F1
 - **Requirements**: R6.1, R6.7, N1, N5
 - **Design**: ID 4.7, 3.2
@@ -444,18 +444,18 @@ thread and draws nothing.
 
 **Acceptance criteria.**
 
-- [ ] Synthetic frames of a colored disc that rests, moves along a path and
+- [x] Synthetic frames of a colored disc that rests, moves along a path and
       rests give one gesture whose positions follow the path; the motion
       readings change from idle to moving and back.
-- [ ] Each discard reason (`too_short`, `too_long`, `too_small`,
+- [x] Each discard reason (`too_short`, `too_long`, `too_small`,
       `tracking_lost`) is produced by a synthetic input made for it.
-- [ ] While the segmenter is off, no gesture is reported and the tip is still
+- [x] While the segmenter is off, no gesture is reported and the tip is still
       detected; after switching on, motion is reported again.
-- [ ] Replacing the vision settings between two frames changes what is
+- [x] Replacing the vision settings between two frames changes what is
       detected from the next frame on.
-- [ ] The Detector contains no tracking or segmentation logic of its own: it
+- [x] The Detector contains no tracking or segmentation logic of its own: it
       calls `wand_core` (checked by review).
-- [ ] The mask of the last frame is available and has the frame's size.
+- [x] The mask of the last frame is available and has the frame's size.
 
 **Implementation notes.**
 

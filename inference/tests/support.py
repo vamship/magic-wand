@@ -44,3 +44,24 @@ def write_mlp(
     description.update(description_changes)
     (folder / "classifier.json").write_text(json.dumps(description))
     return folder
+
+
+# --- Synthetic scenes -----------------------------------------------------
+
+FPS = 30.0
+
+
+def scene_frames(centers, style=None, fps: float = FPS, start_s: float = 0.0):
+    """Frames of a disc at each center (``None`` hides it): (image, time)."""
+    from wand_core.testing.synthetic import SceneStyle, render_frame
+
+    style = style or SceneStyle()
+    rng = np.random.default_rng(style.seed)
+    return [
+        (render_frame(style, center, rng), start_s + index / fps)
+        for index, center in enumerate(centers)
+    ]
+
+
+def rest(point, frames):
+    return [tuple(point)] * frames
