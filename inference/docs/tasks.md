@@ -126,7 +126,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A13 | Application server | Completed |
 | INF-A14 | Models and replay commands | Completed |
 | INF-U1 | Theme and shell | Completed |
-| INF-U2 | Gate and Wand Shop pages | Not started |
+| INF-U2 | Gate and Wand Shop pages | In progress |
 | INF-U3 | Attunement page | Not started |
 | INF-U4 | Training Ground page | Not started |
 | INF-U5 | Practice Hall page | Not started |
@@ -872,7 +872,7 @@ hand.
 ### INF-U2 Gate and Wand Shop pages
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U1
 - **Requirements**: R1.1 to R1.4, R2.1, R7.2
 - **Design**: ID 4.1
