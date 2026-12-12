@@ -86,15 +86,19 @@ threshold, calibration, idle, motion, model id and others) are defined in
 ### R3. The Attunement (color calibration)
 - R3.1 The wizard is asked to pose in front of the camera with the chosen wand.
   After a countdown the view freezes.
-- R3.2 The frozen view is hidden under a mosaic, and the wizard finds the
-  wand's ball in it by uncovering the picture. The first click on the ball
-  is the first sample of the calibration, and uncovers the whole picture.
+- R3.2 The frozen view is shown through frosted glass: the camera's still
+  picture split into tiles of one averaged color each, in the same places as
+  in the picture. A slider changes the size of the tiles. The wizard taps,
+  or drags across, the tiles that show their wand, and the colors of those
+  tiles are the first samples of the calibration. Tiles near the chosen
+  wand's color are hinted gently.
 - R3.3 The wizard then tunes the result for as long as they like, with no
-  limit on the number of clicks. The part of the view the application takes
-  for the wand is highlighted, and every other region it takes for the wand
-  is marked apart. Clicking the ball adds to the calibration; clicking a
-  marked region tells the application that it is not the wand, and the
-  calibration is narrowed to drop it. Each click gives immediate feedback.
+  limit on the number of clicks or tiles. The part of the picture the
+  application takes for the wand is highlighted, and every other region it
+  takes for the wand is marked apart. Clicking the ball adds to the
+  calibration; clicking a marked region tells the application that it is not
+  the wand, and the calibration is narrowed to drop it. Each click gives
+  immediate feedback.
 - R3.4 If a marked region cannot be dropped without losing the ball (its
   color is the same in this light), the application says so in the story's
   words and suggests posing again against another background.

@@ -16,8 +16,8 @@ to be done, the order in which the pieces depend on each other, and where each
 piece is specified. Section 4 shows that every part of the design is covered
 by at least one task.
 
-The application needs one change to the shared library (task INF-L1, excluding
-clicks in the color calibrator); the tracker, segmenter, normalizer,
+The application needs one change to the shared library (task INF-L1, patches and
+excluding clicks in the color calibrator); the tracker, segmenter, normalizer,
 classifier loading, motion calibrator, path renderer, frame sources and
 profile loading already exist in `wand-core`. The first
 release runs on the mock model (task INF-A2), so no trained model is needed
@@ -133,7 +133,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
-| INF-L1 | Excluding clicks in the color calibrator | Not started |
+| INF-L1 | Patches and excluding clicks in the color calibrator | Not started |
 | INF-A15 | Attunement game | Not started |
 | INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
@@ -1048,12 +1048,13 @@ gesture.
 ## 8.1 Revision: the Attunement game
 
 These tasks replace the first Attunement (INF-A9, INF-U3) with the game of
-`ID` 3.3: a mosaic to find the ball in, and clicks that include or exclude.
+`ID` 3.3: a frosted view to pick the ball's tiles in, and clicks that
+include or exclude.
 They come from the first run with a person (the five clicks were found
 redundant with the clean-ball check, and the wizard could not remove another
 region of the same color).
 
-### INF-L1 Excluding clicks in the color calibrator
+### INF-L1 Patches and excluding clicks in the color calibrator
 
 - **Type**: feat
 - **Status**: Not started
@@ -1061,14 +1062,18 @@ region of the same color).
 - **Requirements**: R3.3, R3.4, R3.7
 - **Design**: Lib 7
 
-**Description.** In `wand-core`, extend the color calibrator with excluding
-clicks as `Lib` 7 describes, in the library only (no web code). Clicks of both
+**Description.** In `wand-core`, extend the color calibrator with patches
+(rectangles sampled from all their usable pixels) and excluding clicks as
+`Lib` 7 describes, in the library only (no web code). Clicks of both
 kinds are kept and the settings are derived from all of them every time. The
 result reports the marked regions with their positions, and the excluding
 clicks that could not be separated.
 
 **Acceptance criteria.**
 
+- [ ] A patch over a shaded synthetic ball (highlight, body and shadow in one
+      patch, or in three) gives ranges that mark the whole ball; a patch of the
+      background adds nothing and is reported.
 - [ ] On a synthetic frame with two discs of clearly different hue, a click on
       each and an excluding click on the second leaves the first marked alone.
 - [ ] Two discs of the same color: the excluding click is reported as not
@@ -1088,19 +1093,23 @@ clicks that could not be separated.
 - **Design**: ID 3.3, 4.5, 5.2
 
 **Description.** Rework the Attunement of INF-A9 as `ID` 3.3 says, with no web
-code: the phases Pose, Find, Tune, Verify and Done; no limit on clicks; clicks
-that include or exclude (the click request carries which); the meter of Found,
-Alone and Steady with their shares; the mask returned with the ball's region
-and the other regions apart (green and red); guidance texts for a color with
-nothing to follow, regions marked, a region that cannot be separated, and a
-lost wand.
+code: the phases Pose, Find, Tune, Verify and Done; picks of tiles (patches in
+view coordinates, flipped to camera coordinates when the view is mirrored,
+kept as places in the picture so that the tile size can change); the hints (the
+tiles of a given size whose average color is near the wand's); no limit on
+picks or clicks; clicks that include or exclude; the meter of Found, Alone and
+Steady with their shares; the mask returned with the ball's region and the
+other regions apart (green and red); guidance texts for tiles with nothing to
+follow, regions marked, a region that cannot be separated, and a lost wand.
 
 **Acceptance criteria.**
 
-- [ ] The first click on a usable color enters Tune and fills Found; a click on
-      the background does not, and says why.
-- [ ] More than five clicks are accepted, and the meter never depends on how
-      many there were.
+- [ ] Picking tiles over a shaded synthetic ball enters Tune, fills Found and
+      marks the whole ball; picking background tiles does not, and says why.
+- [ ] More than five picks and clicks are accepted, and the meter never
+      depends on how many there were.
+- [ ] The hints for a tile size are the tiles near the wand's color, and
+      change with the size.
 - [ ] With a second disc of the same hue as the ball, an excluding click on it
       narrows the settings and fills Alone, then Verify and Done follow as
       before.
@@ -1116,19 +1125,22 @@ lost wand.
 - **Requirements**: R3.1 to R3.6, R7.2
 - **Design**: ID 3.3, 4.1
 
-**Description.** Rework the Attunement page of INF-U3: the frozen frame under
-a mosaic that is uncovered by moving over or clicking its tiles, the first
-click on the ball uncovering everything, the green and red regions, clicks on
-the ball or on a red region (a gold spark and the `spark` sound, or a red
-spark), the meter of Found, Alone and Bond, the guidance text, Pose again and
-Continue.
+**Description.** Rework the Attunement page of INF-U3: the still picture shown
+through frosted glass (tiles of averaged color drawn in the browser from the
+picture the server holds), the Frost slider, tapping and dragging over the
+tiles to pick them (a gold spark and the `spark` sound), the gentle hint, then
+the still picture with the green and red regions, clicks on the ball or on a
+red region (a gold or a red spark), the meter of Found, Alone and Bond, the
+guidance text, Pose again and Continue.
 
 **Acceptance criteria.**
 
-- [ ] The mosaic hides the picture and uncovers it where the wizard points; a
-      click on the background leaves it.
-- [ ] After the first click the whole picture shows, the ball is green and the
-      other regions red.
+- [ ] The tiles show the still picture's colors in their places, and the
+      slider changes their size while keeping the picks.
+- [ ] A tap and a drag both pick tiles; the picks show on the tiles.
+- [ ] The hint lights tiles near the wand's color and never hides a tile.
+- [ ] After picks, the unfrosted still picture shows the ball in green and the
+      other regions in red.
 - [ ] A click on a red region is sent as excluding, and the regions update.
 - [ ] The page is checked once with a camera and the wand, and the result noted
       in the task.

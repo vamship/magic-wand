@@ -128,7 +128,8 @@ by the user. Internally such a range is applied as two bands.
 
 ## 7. Color calibrator
 
-Input is a frame and one or more points the user clicked on the wand tip.
+Input is a frame and one or more points the user clicked on the wand tip, or
+patches (rectangles) the user picked.
 
 1. Take the pixels in a small disc around each click.
 2. Compute the typical hue (a circular average, since hue wraps around) and
@@ -139,6 +140,12 @@ Input is a frame and one or more points the user clicked on the wand tip.
    change.
 4. Run the tracker on the frame and return the settings with the resulting
    mask.
+
+A patch is sampled like a click, but from every pixel in its rectangle that
+has a usable color (enough saturation and brightness); a patch with fewer than
+a quarter of its pixels usable adds nothing and is reported. Patches suit a
+frosted view of the frame, where one tile holds a ball's highlight, body or
+shadow.
 
 Further clicks add samples and widen the ranges. If the mask also marks other
 regions of the frame, the calibrator reports them (their number and where

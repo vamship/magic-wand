@@ -198,48 +198,58 @@ the Recognizer (Practice Hall and Spell Chamber).
 ### 3.3 The Attunement
 
 ```text
- POSE         FIND                  TUNE                   VERIFY     DONE
- live view,   frozen frame under    ball and the other     live view  meter
- countdown -> a mosaic; uncover -> regions marked; click -> hold the -> full
- "pose"       it, click the ball    to add or to drop      wand in    continue
-                                                           view
+ POSE        FIND                 TUNE                  VERIFY    DONE
+ live view,  frosted still        mask over the still:  live view meter
+ countdown   picture; tap or      ball green, others    hold the  full
+ "pose"  --> drag over the    --> red; click to add --> wand in -> continue
+             tiles of the wand    or to drop            view
 ```
 
 1. **Pose.** The live view and a countdown of three seconds ask the wizard to
    hold the wand up where it can be seen. At zero the engine's latest frame
-   freezes.
-2. **Find.** The page covers the frozen frame with a mosaic of tiles. Moving
-   over a tile, or clicking it, uncovers the picture around it, so the wizard
-   hunts for the wand. A click on a spot with a usable color is the first
-   sample: it goes to the library's color calibrator, the whole picture is
-   uncovered and the phase becomes Tune. A click on a spot with no usable
-   color (gray, white, black) says so and leaves the mosaic as it is.
-3. **Tune.** The calibrator returns vision settings, the mask and the regions
-   it marks. The page draws the region that holds the clicks in green and
-   every other region in red, over the frozen frame. The wizard may click as
-   often as they like:
+   freezes and stays the still picture for the rest of the Attunement.
+2. **Find.** The page shows the still picture through frosted glass: tiles,
+   each the average color of its pixels in the picture, in the places they
+   have in the picture. A ball splits into tiles of its highlight, body and
+   shadow. The wizard taps tiles, or drags across several, to say they show
+   the wand.
+   - A **Frost** slider sets the tile size, from fine to coarse (2% to 10% of
+     the picture's height; 4% to begin with). Changing it keeps the picks
+     (they are kept as places in the picture, not as tiles).
+   - A gentle **hint** lights tiles whose color is near the chosen wand's
+     (the vision settings of the Wand Shop) so the wand is easier to see.
+     Tiles are never hidden and the hint decides nothing.
+   - The colors of the picked tiles, taken from all their usable pixels in
+     the picture (not from the averaged tile), go to the library's color
+     calibrator as samples. A tile with no usable color (gray, white, black)
+     says so and adds nothing. When the picks give a result the phase
+     becomes Tune; the wizard can still pick more tiles.
+3. **Tune.** The calibrator returns vision settings, the mask and the marked
+   regions. The page draws the region that holds the picks in green and every
+   other region in red, over the still picture, without the frost. The wizard
+   may click as often as they like:
    - a click on the ball (green) adds a sample, which widens the ranges;
    - a click on a red region excludes its color: the calibrator narrows the
      ranges until that region is no longer marked, keeping every sample of
      the ball marked. If the two colors cannot be told apart, nothing
      changes and the guidance says the region shines just like the wand in
      this light, and suggests a new pose.
-   Every click, of either kind, is kept, and the result is derived from all
-   of them again, so the result does not depend on the order of the clicks.
+   Every pick and click is kept, and the result is derived from all of them
+   again, so it does not depend on their order.
 4. **Meter.** The meter has three parts:
 
 | Part | Share | Full when |
 |---|---|---|
-| Found | 30% | The first click has been made, on a usable color |
+| Found | 30% | Tiles with a usable color have been picked |
 | Alone | 40% | The ball is found and no other region is marked |
 | Steady live | 30% | The tip is found in 90% of frames for 2 s in a row |
 
-   Found and Alone are measured while tuning. When Alone is full the
-   Attunement goes to the **Verify** phase on its own, with the live view and
-   the request to hold the wand in view, and Steady fills while the tip is
-   held. A lapse of detection resets Steady. A click in Verify is not
-   possible; to tune again the wizard poses again.
-5. A new pose discards the clicks and returns to Pose.
+   Found and Alone are measured while finding and tuning. When Alone is full
+   the Attunement goes to the **Verify** phase on its own, with the live view
+   and the request to hold the wand in view, and Steady fills while the tip
+   is held. A lapse of detection resets Steady. To tune again the wizard
+   poses again.
+5. A new pose discards the picks and the clicks and returns to Pose.
 6. When the meter is full, the settings are final for the induction and the
    wizard continues.
 
@@ -329,11 +339,11 @@ and plays the sounds.
     ball in its color, its name and description. Choosing one lights it and
     enables Continue.
   - **Attunement**: the live view or the frozen frame, the countdown, the
-    mosaic that the wizard uncovers to find the wand, the green and red
-    regions over the frozen frame, sparks at clicks (gold for the ball, red
-    for a region dropped), the meter with its three parts named in the
-    story's words (Found, Alone, Bond), the guidance text and the Pose again
-    button.
+    frosted still picture with its Frost slider and hint, tapping and
+    dragging over its tiles, the green and red regions over the still
+    picture, sparks at clicks (gold for the ball, red for a region dropped),
+    the meter with its three parts named in the story's words (Found, Alone,
+    Bond), the guidance text and the Pose again button.
   - **Training Ground**: the live view with the orb (glowing brighter while
     the tip is on it), a progress ring for the step, the step's instruction,
     and, at the end, the two readings and the box to save a profile.
@@ -685,8 +695,10 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/journey/end` | End the journey and close the camera |
 | `PUT /api/wand` | Choose a wand |
 | `POST /api/attunement/pose` | Start (or restart) the pose countdown |
-| `POST /api/attunement/clicks` | A click in view coordinates, to include or exclude |
-| `GET /api/attunement/frame` | The frozen frame |
+| `POST /api/attunement/clicks` | A click, to include or exclude |
+| `GET /api/attunement/frame` | The still picture |
+| `GET /api/attunement/hints` | Tiles near the wand's color, for `?tile=` |
+| `POST /api/attunement/picks` | Tiles tapped or dragged over, as patches |
 | `GET /api/attunement/mask` | The mask over the frozen frame |
 | `POST /api/training/start` | Start or repeat the current step |
 | `PUT /api/profiles/{name}` | Save the settings in force as a profile |
