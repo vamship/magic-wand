@@ -138,7 +138,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U8 | Attunement game page | Completed |
 | INF-A16 | Attunement of five picks and five clicks | Completed |
 | INF-A17 | Training with a guide line and the Bond | Completed |
-| INF-U9 | Attunement page: found and alone | In progress |
+| INF-U9 | Attunement page: found and alone | Completed |
 | INF-U10 | Training page: guide line and Bond | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
@@ -1207,7 +1207,7 @@ training reading, and a Bond step after the follow measures the tip found in
 ### INF-U9 Attunement page: found and alone
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U8, INF-A16
 - **Requirements**: R3.2 to R3.7
 - **Design**: ID 3.3, 4.1
@@ -1219,12 +1219,12 @@ meter of two parts; no live Verify view.
 
 **Acceptance criteria.**
 
-- [ ] Picking fewer than five tiles stays on the frosted view and moves the
+- [x] Picking fewer than five tiles stays on the frosted view and moves the
       Found percentage.
-- [ ] The fifth tile shows the mask without any button press.
-- [ ] Clicks on the mask move the Alone percentage and the page shows
+- [x] The fifth tile shows the mask without any button press.
+- [x] Clicks on the mask move the Alone percentage and the page shows
       Continue when it is full.
-- [ ] The page is checked once with a camera and the wand.
+- [x] The page is checked once with a camera and the wand.
 
 ### INF-U10 Training page: guide line and Bond
 

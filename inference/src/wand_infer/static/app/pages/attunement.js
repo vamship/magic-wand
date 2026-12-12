@@ -1,7 +1,7 @@
 // The Attunement: color calibration told as finding the wand's color. Pose
 // during the countdown, tap or drag over the frosted tiles that show the
-// wand, tune with clicks (the wand is green, other regions red), then hold
-// the wand in view until the meter is full.
+// wand (five tiles, then the page goes on by itself), then click on the
+// picture (the wand is green, other regions red) until the meter is full.
 
 import { useEffect, useRef, useState } from "preact/hooks";
 
@@ -19,9 +19,8 @@ import { LiveView } from "../live.js";
 import { playSound } from "../sound.js";
 
 export const PARTS = [
-  { key: "foundPart", name: "Found", hint: "your wand's color" },
+  { key: "foundPart", name: "Found", hint: "the color of your wand" },
   { key: "alonePart", name: "Alone", hint: "nothing else shines like it" },
-  { key: "steadyPart", name: "Bond", hint: "held in view for two seconds" },
 ];
 
 const DEFAULT_TILE = 0.04;
@@ -217,10 +216,12 @@ function Frost({ attunement, notify, onSpark }) {
 
 function Tuned({ attunement, notify, onSpark }) {
   const image = useRef(null);
+  const finished = attunement.phase === "done";
 
   // The server decides whether a click adds to the wand (anywhere, or on a
   // green region) or drops a region (on a red one).
   async function click(event) {
+    if (finished) return;
     const box = image.current.getBoundingClientRect();
     const point = clickPoint(box, event.clientX, event.clientY);
     onSpark(event, "include");
@@ -283,7 +284,7 @@ export function Attunement({ state, notify }) {
     }
   }
 
-  const working = ["find", "tune"].includes(attunement.phase);
+  const working = ["find", "tune", "done"].includes(attunement.phase);
   const showFrost = attunement.phase === "find" || (working && frosted);
   return html`<section class="scroll">
     <h1 class="stage-title"><${Star} size=${48} /> The Attunement</h1>

@@ -64,26 +64,26 @@ The results table is empty until the checklist has been run by hand.
   Expect: Tiles near the wand's color glow faintly; the slider makes the tiles
   larger or smaller and keeps what has been picked.
 
-- **3.3** Tap one tile of the wand, then drag across the highlight, body and
-  shadow of the ball.
-  Expect: Picked tiles are outlined in gold with a spark and a tick; the
-  meter moves; when only the ball is marked the page goes to the live view.
+- **3.3** Tap one tile of the wand.
+  Expect: The tile is outlined in gold with a spark; Found moves to 20% and
+  the page stays on the frosted picture.
 
-- **3.4** Pose again with another object of the wand's color in view, and
+- **3.4** Tap or drag across more tiles of the ball until Found is 100%.
+  Expect: At the fifth tile the page goes on by itself to the picture with the
+  wand in green. There is no count on the page.
+
+- **3.5** Click on the ball five times.
+  Expect: Alone moves 20% at a time; at 100% the meter is full and Continue
+  is enabled.
+
+- **3.6** Pose again with another object of the wand's color in view, and
   pick the wand's tiles.
   Expect: The picture shows the wand green and the other object red, and says
-  something else shines like the wand; Alone stays empty.
+  something else shines like the wand; Alone stops at 80% however many clicks.
 
-- **3.5** Click the red object.
-  Expect: The ranges narrow, the red region goes, Alone fills and the page
-  goes to the live view. For an object that is exactly the same color, it
-  says to pose again.
-
-- **3.6** Hold the wand in view for two seconds.
-  Expect: Bond fills; the meter is full; Continue is enabled.
-
-- **3.7** In the live view, cover the ball for a second.
-  Expect: "I lost your wand"; Bond falls back to empty.
+- **3.7** Click the red object, then the ball until Alone is full.
+  Expect: The ranges narrow and the red region goes. For an object that is
+  exactly the same color, it says to pose again.
 
 ### The Training Ground
 
@@ -92,8 +92,14 @@ The results table is empty until the checklist has been run by hand.
   three seconds; moving away for more than half a second empties it.
 
 - **4.2** Follow the orb as it travels.
-  Expect: The orb moves around the view, faster over time; the ring fills over
-  about fifteen seconds.
+  Expect: A line is drawn on the view and a message says to follow the orb
+  along it. The orb moves side to side for about seven seconds and then up and
+  down along a second line, faster over time; the ring fills over about
+  fifteen seconds.
+
+- **4.2a** Hold the wand in view after the follow.
+  Expect: The ring fills over two seconds (Bond); covering the ball for a
+  second says "I lost your wand" and empties it.
 
 - **4.3** Repeat the step ignoring the orb.
   Expect: "The orb escaped!" and a Try again button.
@@ -195,7 +201,7 @@ The results table is empty until the checklist has been run by hand.
 | 1.1 to 1.3 | | |
 | 2.1 to 2.2 | | |
 | 3.1 to 3.7 | | |
-| 4.1 to 4.5 | | |
+| 4.1 to 4.5 (with 4.2a) | | |
 | 5.1 to 5.4 | | |
 | 6.1 to 6.7 | | |
 | 7.1 to 7.2 | | |
