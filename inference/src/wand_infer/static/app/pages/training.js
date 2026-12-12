@@ -1,6 +1,7 @@
 // The Training Ground: motion calibration told as following an orb. The
-// orb rests (hold the tip on it), then travels (follow it). At the end the
-// two readings are shown and a profile can be saved.
+// orb rests (hold the tip on it), then travels along a line (follow it), then
+// the wand is held in view (the bond). At the end the two readings are shown
+// and a profile can be saved.
 
 import { useState } from "preact/hooks";
 

@@ -213,3 +213,13 @@ def test_a_pick_still_shows_when_the_tile_size_changes():
         }""",
     )
     assert covered == [True, False]
+
+
+def test_the_guide_line_is_drawn_in_pixels():
+    line = run(
+        "drawings.js",
+        "m => m.lineInPixels({x0: 0.14, y0: 0.5, x1: 0.86, y1: 0.5}, 640, 480)",
+    )
+    assert line == pytest.approx(
+        {"x0": 89.6, "y0": 240, "x1": 550.4, "y1": 240}
+    )

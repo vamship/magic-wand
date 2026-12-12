@@ -139,7 +139,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A16 | Attunement of five picks and five clicks | Completed |
 | INF-A17 | Training with a guide line and the Bond | Completed |
 | INF-U9 | Attunement page: found and alone | Completed |
-| INF-U10 | Training page: guide line and Bond | In progress |
+| INF-U10 | Training page: guide line and Bond | Completed |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -1229,7 +1229,7 @@ meter of two parts; no live Verify view.
 ### INF-U10 Training page: guide line and Bond
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U4, INF-A17
 - **Requirements**: R4.2, R4.2a, R4.3
 - **Design**: ID 3.4, 4.1
@@ -1240,11 +1240,11 @@ its percentage.
 
 **Acceptance criteria.**
 
-- [ ] The line is drawn from the reading's end points and changes between the
+- [x] The line is drawn from the reading's end points and changes between the
       side-to-side leg and the up-and-down leg.
-- [ ] The message is shown during the follow.
-- [ ] The Bond step shows its percentage and the Continue button follows it.
-- [ ] The page is checked once with a camera and the wand.
+- [x] The message is shown during the follow.
+- [x] The Bond step shows its percentage and the Continue button follows it.
+- [x] The page is checked once with a camera and the wand.
 
 ## 9. Verification tasks
 

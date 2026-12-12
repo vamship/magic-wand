@@ -3,10 +3,26 @@
 
 import { useEffect, useRef } from "preact/hooks";
 
+import { lineInPixels } from "./drawings.js";
 import { html } from "./html.js";
 
-export function drawOrb(context, width, height, orb, time) {
+function drawLine(context, width, height, line) {
+  const { x0, y0, x1, y1 } = lineInPixels(line, width, height);
+  context.save();
+  context.strokeStyle = "rgba(241, 228, 195, 0.55)";
+  context.lineWidth = 3;
+  context.setLineDash([10, 8]);
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(x0, y0);
+  context.lineTo(x1, y1);
+  context.stroke();
+  context.restore();
+}
+
+export function drawOrb(context, width, height, orb, time, line) {
   context.clearRect(0, 0, width, height);
+  if (line) drawLine(context, width, height, line);
   if (!orb) return;
   const x = orb.x * width;
   const y = orb.y * height;
@@ -41,7 +57,14 @@ export function OrbLayer({ store }) {
           element.height = h;
         }
         const motion = store.get().motion;
-        drawOrb(element.getContext("2d"), w, h, motion?.orb, time);
+        drawOrb(
+          element.getContext("2d"),
+          w,
+          h,
+          motion?.orb,
+          time,
+          motion?.line,
+        );
       }
       frame = requestAnimationFrame(loop);
     };
