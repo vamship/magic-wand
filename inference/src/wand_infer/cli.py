@@ -23,6 +23,22 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", metavar="command")
     for name, summary in COMMANDS.items():
         command = subparsers.add_parser(name, help=summary, description=summary)
+        if name in ("models", "replay"):
+            command.add_argument(
+                "--config", type=Path, default=None, help="configuration folder"
+            )
+        if name == "replay":
+            command.add_argument("video", type=Path, help="the video file")
+            command.add_argument("--model", required=True, help="model id")
+            command.add_argument(
+                "--profile", required=True, help="profile name"
+            )
+            command.add_argument(
+                "--strictness", type=float, default=None, help="0 to 1"
+            )
+            command.add_argument(
+                "--json", action="store_true", help="one JSON object per line"
+            )
         if name == "serve":
             command.add_argument(
                 "--config",
@@ -145,6 +161,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     name = args.command
     if name == "serve":
         return serve(args)
+    if name in ("models", "replay"):
+        from wand_infer import commands
+        from wand_infer.app import default_config_dir
+
+        config = args.config or default_config_dir()
+        if name == "models":
+            return commands.models(config)
+        return commands.replay(
+            args.video,
+            config,
+            args.model,
+            args.profile,
+            args.strictness,
+            args.json,
+        )
     if name == "patterns" and getattr(args, "action", None) == "build":
         return patterns_build(args.training_data, args.config)
     if name == "patterns":

@@ -124,7 +124,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A11 | Induction service | Completed |
 | INF-A12 | Run service | Completed |
 | INF-A13 | Application server | Completed |
-| INF-A14 | Models and replay commands | In progress |
+| INF-A14 | Models and replay commands | Completed |
 | INF-U1 | Theme and shell | Not started |
 | INF-U2 | Gate and Wand Shop pages | Not started |
 | INF-U3 | Attunement page | Not started |
@@ -806,7 +806,7 @@ tasks are done the static folder holds a minimal placeholder page.
 ### INF-A14 Models and replay commands
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A3, INF-A4, INF-A5, INF-A7
 - **Requirements**: R8.2, R8.3, N5
 - **Design**: ID 5.3
@@ -824,14 +824,14 @@ and a message when the video, model or profile cannot be used.
 
 **Acceptance criteria.**
 
-- [ ] `models` on a folder of synthetic classifiers prints each model and the
+- [x] `models` on a folder of synthetic classifiers prints each model and the
       reasons for the unusable ones, and works with no camera.
-- [ ] `replay` on a synthetic video with known gestures and a fake classifier
+- [x] `replay` on a synthetic video with known gestures and a fake classifier
       prints the expected results in time order; `--strictness` changes the
       kinds; `--json` lines parse as JSON with camel case keys.
-- [ ] A video that does not exist, an unusable model and a missing profile each
+- [x] A video that does not exist, an unusable model and a missing profile each
       give status 1 and a message that says which.
-- [ ] Replay uses the same Detector and Recognizer step as the live path (one
+- [x] Replay uses the same Detector and Recognizer step as the live path (one
       shared implementation, checked by review).
 
 ## 8. Web UI tasks
