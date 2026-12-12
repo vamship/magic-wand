@@ -234,6 +234,8 @@ the Recognizer (Practice Hall and Spell Chamber).
      the ball marked. If the two colors cannot be told apart, nothing
      changes and the guidance says the region shines just like the wand in
      this light, and suggests a new pose.
+   The page sends such a click as `auto`: the server drops the region under
+   it if it is marked as another thing, and otherwise adds to the wand.
    Every pick and click is kept, and the result is derived from all of them
    again, so it does not depend on their order.
 4. **Meter.** The meter has three parts:
@@ -695,7 +697,7 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/journey/end` | End the journey and close the camera |
 | `PUT /api/wand` | Choose a wand |
 | `POST /api/attunement/pose` | Start (or restart) the pose countdown |
-| `POST /api/attunement/clicks` | A click, to include or exclude |
+| `POST /api/attunement/clicks` | A click: include, exclude or auto |
 | `GET /api/attunement/frame` | The still picture |
 | `GET /api/attunement/hints` | Tiles near the wand's color, for `?tile=` |
 | `POST /api/attunement/picks` | Tiles tapped or dragged over, as patches |

@@ -166,6 +166,28 @@ class Attunement:
         self._picks += 1
         self._take(result)
 
+    def click_auto(self, horizontal: float, vertical: float) -> str:
+        """A click on the tuned picture: on a region marked as another
+        thing it excludes that region, anywhere else it adds to the wand.
+        Returns which it was, ``exclude`` or ``include``."""
+        self._require_frozen()
+        result = self._result
+        if result is not None and result.labels is not None:
+            x, y = self._camera_point(horizontal, vertical)
+            height, width = result.labels.shape
+            label = int(
+                result.labels[
+                    min(height - 1, int(y * height)),
+                    min(width - 1, int(x * width)),
+                ]
+            )
+            region = next((r for r in result.regions if r.label == label), None)
+            if label and region is not None and not region.wand:
+                self.exclude(horizontal, vertical)
+                return "exclude"
+        self.click(horizontal, vertical)
+        return "include"
+
     def exclude(self, horizontal: float, vertical: float) -> None:
         """A click on a region that is not the wand: narrows the ranges."""
         self._require_frozen()

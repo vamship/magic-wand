@@ -262,3 +262,15 @@ def test_hints_need_a_frozen_picture():
     setup = Setup(shaded_ball_frame())
     with pytest.raises(AttunementError):
         setup.attunement.hints(0.04)
+
+
+def test_an_automatic_click_excludes_a_red_region_and_includes_otherwise():
+    setup = Setup(shaded_ball_frame(extras=[NEAR]))
+    setup.freeze()
+    setup.attunement.pick(tiles_over())
+    assert setup.view.other_regions == 1
+    assert setup.attunement.click_auto(0.5, 0.5) == "include"  # the ball
+    assert setup.attunement.click_auto(0.9, 0.9) == "include"  # nothing there
+    assert setup.attunement.click_auto(*OTHER_AT) == "exclude"
+    assert setup.view.other_regions == 0
+    assert setup.view.phase is AttunementPhase.VERIFY

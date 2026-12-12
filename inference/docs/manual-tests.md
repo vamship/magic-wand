@@ -57,26 +57,32 @@ The results table is empty until the checklist has been run by hand.
 ### The Attunement
 
 - **3.1** Press Continue and hold the wand up where the camera sees it.
-  Expect: A countdown of three seconds over the live view, then the frame
-  freezes.
+  Expect: A countdown of three seconds over the live view, then the picture
+  freezes and shows through frosted tiles, with the wand where it was.
 
-- **3.2** Click on the ball once.
-  Expect: A spark and a tick at the click; the mask appears over the frozen
-  frame; the meter moves.
+- **3.2** Look at the frosted picture and the Frost slider.
+  Expect: Tiles near the wand's color glow faintly; the slider makes the tiles
+  larger or smaller and keeps what has been picked.
 
-- **3.3** Click four more times on different parts of the ball.
-  Expect: The meter fills in Pointing and Clarity, and the page goes to the
-  live view with "wave your wand gently".
+- **3.3** Tap one tile of the wand, then drag across the highlight, body and
+  shadow of the ball.
+  Expect: Picked tiles are outlined in gold with a spark and a tick; the
+  meter moves; when only the ball is marked the page goes to the live view.
 
-- **3.4** Wave the wand gently for two seconds.
+- **3.4** Pose again with another object of the wand's color in view, and
+  pick the wand's tiles.
+  Expect: The picture shows the wand green and the other object red, and says
+  something else shines like the wand; Alone stays empty.
+
+- **3.5** Click the red object.
+  Expect: The ranges narrow, the red region goes, Alone fills and the page
+  goes to the live view. For an object that is exactly the same color, it
+  says to pose again.
+
+- **3.6** Hold the wand in view for two seconds.
   Expect: Bond fills; the meter is full; Continue is enabled.
 
-- **3.5** Press Pose again, and this time place another object of the wand's
-  color in view before the countdown ends.
-  Expect: The clicks are discarded; the page says something else shines like
-  the wand; Clarity stays empty.
-
-- **3.6** In verify, cover the ball for a second.
+- **3.7** In the live view, cover the ball for a second.
   Expect: "I lost your wand"; Bond falls back to empty.
 
 ### The Training Ground
@@ -188,7 +194,7 @@ The results table is empty until the checklist has been run by hand.
 |---|---|---|
 | 1.1 to 1.3 | | |
 | 2.1 to 2.2 | | |
-| 3.1 to 3.6 | | |
+| 3.1 to 3.7 | | |
 | 4.1 to 4.5 | | |
 | 5.1 to 5.4 | | |
 | 6.1 to 6.7 | | |

@@ -472,3 +472,14 @@ legend {
   background: #000;
 }
 .camera-none { display: block; margin: 6px 0 10px; }
+
+/* --- Frosted attunement --------------------------------------------------- */
+
+.frost { display: block; width: 100%; max-width: 640px; cursor: pointer; }
+.frost-slider { display: block; margin: 8px 0; }
+.frost-slider input { accent-color: var(--gold); vertical-align: middle; }
+.spark-host { position: relative; }
+.spark.exclude {
+  background: #ff6b6b;
+  box-shadow: 0 0 14px 6px #c0392b;
+}

@@ -237,14 +237,16 @@ def create_router(
 
     @router.post("/attunement/clicks")
     def click(body: ClickRequest) -> dict:
-        if body.kind not in ("include", "exclude"):
-            raise InvalidRequestError("kind must be include or exclude")
+        if body.kind not in ("include", "exclude", "auto"):
+            raise InvalidRequestError("kind must be include, exclude or auto")
         attunement = induction().attunement
         try:
             if body.kind == "include":
                 attunement.click(body.x, body.y)
-            else:
+            elif body.kind == "exclude":
                 attunement.exclude(body.x, body.y)
+            else:
+                attunement.click_auto(body.x, body.y)
         except AttunementError as error:
             raise ConflictError(str(error), "phase") from error
         except ValueError as error:

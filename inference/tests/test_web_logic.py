@@ -162,3 +162,54 @@ def test_each_effect_draws_and_none_draws_nothing():
         "none": False,
         "duration": 2000,
     }
+
+
+def test_the_frost_grid_matches_the_servers():
+    grid = run("frost.js", "m => m.gridFor(0.04, 640, 480)")
+    assert grid == {"rows": 25, "columns": 34}
+    assert run("frost.js", "m => m.gridFor(0.1, 640, 480)") == {
+        "rows": 10,
+        "columns": 14,
+    }
+
+
+def test_a_tile_is_the_average_of_its_pixels():
+    colors = run(
+        "frost.js",
+        """m => {
+          // A 4 x 2 image: left half red, right half blue.
+          const data = new Uint8ClampedArray(4 * 2 * 4);
+          for (let i = 0; i < 8; i++) {
+            const red = i % 4 < 2;
+            data.set(red ? [200, 0, 0, 255] : [0, 0, 100, 255], i * 4);
+          }
+          return m.tileColors(data, 4, 2, 2, 1);
+        }""",
+    )
+    assert colors == [[200, 0, 0], [0, 0, 100]]
+
+
+def test_tiles_are_found_and_turned_into_rectangles():
+    result = run(
+        "frost.js",
+        """m => [m.tileAt(10, 5, 0.55, 0.9), m.tileAt(10, 5, 1, 1),
+          m.tileAt(10, 5, 1.2, 0.5), m.tileRect(10, 5, {column: 2, row: 1})]""",
+    )
+    assert result[0] == {"column": 5, "row": 4}
+    assert result[1] == {"column": 9, "row": 4}  # the far edge is inside
+    assert result[2] is None
+    assert result[3] == pytest.approx(
+        {"x0": 0.2, "y0": 0.2, "x1": 0.3, "y1": 0.4}
+    )
+
+
+def test_a_pick_still_shows_when_the_tile_size_changes():
+    covered = run(
+        "frost.js",
+        """m => {
+          const rect = m.tileRect(10, 5, {column: 2, row: 1});
+          return [m.coversTile(rect, 20, 10, {column: 5, row: 3}),
+                  m.coversTile(rect, 20, 10, {column: 9, row: 3})];
+        }""",
+    )
+    assert covered == [True, False]
