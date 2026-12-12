@@ -20,15 +20,21 @@ export function beginBody(choice) {
   return body;
 }
 
-// One picture from a camera, as the wizard would see it. It is fetched when
-// the page opens and again each time the cameras are looked for again.
-export function CameraPicture({ index, round }) {
+// One picture from the chosen camera, as the wizard would see it. The
+// parent gives it a new key when the choice changes or the cameras are
+// looked for again, which fetches a fresh picture.
+export function CameraPicture({ index }) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [round]);
+  const [loaded, setLoaded] = useState(false);
+  const [stamp] = useState(() => Date.now()); // fixed for this picture
   if (failed) return html`<span class="muted camera-none">No picture</span>`;
-  return html`<img class="camera-preview" alt=${`Camera ${index}`}
-    src=${`/api/cameras/${index}/preview?round=${round}`}
-    loading="lazy" onError=${() => setFailed(true)} />`;
+  return html`<div>
+    ${!loaded && html`<span class="muted camera-none">Looking...</span>`}
+    <img class="camera-preview" alt=${`Camera ${index}`}
+      src=${`/api/cameras/${index}/preview?at=${stamp}`}
+      hidden=${!loaded} onLoad=${() => setLoaded(true)}
+      onError=${() => setFailed(true)} />
+  </div>`;
 }
 
 export function Gate({ state, notify }) {
@@ -103,9 +109,10 @@ export function Gate({ state, notify }) {
             camera.index} onChange=${() =>
               setChoice({ ...choice, camera: camera.index })} />
             ${camera.name || "Camera " + camera.index}
-            <${CameraPicture} index=${camera.index} round=${round} />
           </label>`,
         )}
+        ${choice.camera != null && cameras.length > 0 && html`<${CameraPicture}
+          key=${`${choice.camera}-${round}`} index=${choice.camera} />`}
         <button class="button quiet" onClick=${look}>Look again</button>
       </fieldset>
       <fieldset>
