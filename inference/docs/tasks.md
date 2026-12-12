@@ -122,7 +122,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A9 | Attunement | Completed |
 | INF-A10 | Training Ground | Completed |
 | INF-A11 | Induction service | Completed |
-| INF-A12 | Run service | In progress |
+| INF-A12 | Run service | Completed |
 | INF-A13 | Application server | Not started |
 | INF-A14 | Models and replay commands | Not started |
 | INF-U1 | Theme and shell | Not started |
@@ -721,7 +721,7 @@ re-entering a stage starts it afresh and keeps the settings of the others.
 ### INF-A12 Run service
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A3, INF-A7, INF-A8, INF-A11
 - **Requirements**: R1.1 to R1.6, R6.7, R6.10, R8.6
 - **Design**: ID 4.4, 3.1, 3.2
@@ -744,23 +744,23 @@ journey's state is refused with a reason.
 
 **Acceptance criteria.**
 
-- [ ] A begin with the mock model and a fake camera reaches the Wand Shop; the
+- [x] A begin with the mock model and a fake camera reaches the Wand Shop; the
       state holds the model (marked as the mock), the selection and the
       warnings.
-- [ ] A begin with a profile reaches the Practice Hall with the three
+- [x] A begin with a profile reaches the Practice Hall with the three
       calibration stages reached.
-- [ ] Each failure (an invalid actions file, a missing profile, an unusable
+- [x] Each failure (an invalid actions file, a missing profile, an unusable
       model, a camera that cannot open) leaves the Gate with its own reason, no
       thread running and no camera open.
-- [ ] A label of the model with no action entry gives a warning and does not
+- [x] A label of the model with no action entry gives a warning and does not
       stop the begin; a delivered camera mode that differs from the request
       gives a warning.
-- [ ] Advancing through all stages works; entering a stage not yet reached, a
+- [x] Advancing through all stages works; entering a stage not yet reached, a
       begin during a journey and a change of camera or model after beginning
       are refused.
-- [ ] Predictions reach the Induction Service in the Practice Hall and the
+- [x] Predictions reach the Induction Service in the Practice Hall and the
       Action Trigger in the Spell Chamber, and neither elsewhere.
-- [ ] Pause makes the same input produce no gesture; resume restores gestures;
+- [x] Pause makes the same input produce no gesture; resume restores gestures;
       ending the journey returns to the Gate and closes the camera.
 
 ### INF-A13 Application server
