@@ -191,3 +191,34 @@ def test_a_client_starts_with_the_state_and_keeps_every_action():
 
     assert asyncio.run(drain())[0] == "state"
     assert asyncio.run(EventClient().next(0.01)) is None
+
+
+def test_a_camera_preview_is_a_mirrored_picture_before_the_journey(served):
+    import cv2
+    import numpy as np
+
+    client, run, state, source = served
+    source.feed(scene_frames([(0.8, 0.5)] * 10))
+    response = client.get("/api/cameras/0/preview")
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    picture = cv2.imdecode(
+        np.frombuffer(response.content, np.uint8), cv2.IMREAD_COLOR
+    )
+    hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
+    columns = np.nonzero(cv2.inRange(hsv, (5, 120, 120), (25, 255, 255)))[1]
+    assert columns.mean() / picture.shape[1] == pytest.approx(0.2, abs=0.03)
+    assert source.closed  # released again, so the journey can use it
+
+
+def test_a_preview_is_refused_during_the_journey_and_when_it_fails(served):
+    client, run, state, source = served
+    client.post("/api/journey/begin", json={})
+    response = client.get("/api/cameras/0/preview")
+    assert response.status_code == 409
+    assert error_code(response) == "journey"
+    client.post("/api/journey/end")
+    source.fail_open = True
+    response = client.get("/api/cameras/0/preview")
+    assert response.status_code == 409
+    assert error_code(response) == "camera"

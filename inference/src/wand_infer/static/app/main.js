@@ -85,4 +85,8 @@ function Shell() {
   </div>`;
 }
 
-render(html`<${Shell} />`, document.getElementById("app"));
+// Preact adds to what is already in the element, so the loading text is
+// removed first.
+const root = document.getElementById("app");
+root.textContent = "";
+render(html`<${Shell} />`, root);

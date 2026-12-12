@@ -110,6 +110,16 @@ def create_router(
     def cameras(refresh: bool = False) -> list:
         return [_plain(c) for c in catalog.cameras(refresh)]
 
+    @router.get("/cameras/{index}/preview")
+    def camera_preview(index: int) -> Response:
+        try:
+            image = run.preview(index)
+        except JourneyError as error:
+            raise ConflictError(str(error), "journey") from error
+        except BeginError as error:
+            raise ConflictError(str(error), "camera") from error
+        return _jpeg(image, "picture")
+
     @router.get("/models")
     def models() -> list:
         return [_plain(m) for m in catalog.models()]

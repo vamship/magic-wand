@@ -20,10 +20,22 @@ export function beginBody(choice) {
   return body;
 }
 
+// One picture from a camera, as the wizard would see it. It is fetched when
+// the page opens and again each time the cameras are looked for again.
+export function CameraPicture({ index, round }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [round]);
+  if (failed) return html`<span class="muted camera-none">No picture</span>`;
+  return html`<img class="camera-preview" alt=${`Camera ${index}`}
+    src=${`/api/cameras/${index}/preview?round=${round}`}
+    loading="lazy" onError=${() => setFailed(true)} />`;
+}
+
 export function Gate({ state, notify }) {
   const [lists, setLists] = useState(null);
   const [choice, setChoice] = useState({});
   const [busy, setBusy] = useState(false);
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     Promise.all([
@@ -47,6 +59,7 @@ export function Gate({ state, notify }) {
     try {
       const cameras = await api.get("/api/cameras?refresh=true");
       setLists({ ...lists, cameras });
+      setRound(round + 1);
     } catch (error) {
       notify(error.message);
     }
@@ -90,6 +103,7 @@ export function Gate({ state, notify }) {
             camera.index} onChange=${() =>
               setChoice({ ...choice, camera: camera.index })} />
             ${camera.name || "Camera " + camera.index}
+            <${CameraPicture} index=${camera.index} round=${round} />
           </label>`,
         )}
         <button class="button quiet" onClick=${look}>Look again</button>

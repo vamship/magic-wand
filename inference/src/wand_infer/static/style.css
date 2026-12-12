@@ -461,3 +461,14 @@ legend {
   100% { opacity: 0; transform: translateY(-10px); }
 }
 .preview-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.camera-preview {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin: 6px 0 10px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: #000;
+}
+.camera-none { display: block; margin: 6px 0 10px; }
