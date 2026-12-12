@@ -334,7 +334,7 @@ and plays the sounds.
   stages are lit and can be clicked; stages not yet reached are dim and
   locked.
 - Pages:
-  - **Gate**: the cameras with previews, the models (the mock marked as such;
+  - **Gate**: the cameras, with a live view of the chosen one, the models (the mock marked as such;
     unusable ones greyed with the reason), the saved profiles ("returning
     wizards"), the warnings, and the button to begin.
   - **Wand Shop**: a shelf of the available wands, each a wand icon with a
@@ -709,6 +709,7 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/run/pause` | Pause casting |
 | `POST /api/run/resume` | Resume casting |
 | `POST /api/actions/{label}/preview` | Send the action of a spell |
+| `GET /api/cameras/{index}/stream` | A live view of one camera at the Gate |
 
 Responses to commands report only success or an error with its reason; the
 result appears in the next `state` event.

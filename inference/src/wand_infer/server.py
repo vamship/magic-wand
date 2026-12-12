@@ -12,6 +12,7 @@ import asyncio
 import dataclasses
 import json
 import logging
+import uuid
 from collections import deque
 from collections.abc import Callable
 from contextlib import asynccontextmanager
@@ -135,6 +136,9 @@ class EventHub:
         self._state = state
         self._clients: set[EventClient] = set()
         self._loop: asyncio.AbstractEventLoop | None = None
+        # A new id each time the server starts, so a page left open from an
+        # earlier run knows to load itself again.
+        self.server_id = uuid.uuid4().hex
 
     @property
     def client_count(self) -> int:
@@ -145,6 +149,7 @@ class EventHub:
 
     def connect(self) -> EventClient:
         client = EventClient()
+        client.push("hello", json.dumps({"serverId": self.server_id}))
         client.push("state", self._state.snapshot.to_json())
         self._clients.add(client)
         return client

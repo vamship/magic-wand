@@ -176,9 +176,9 @@ def test_a_client_starts_with_the_state_and_keeps_every_action():
     state = ApplicationState()
     hub = EventHub(state)
     client = hub.connect()
-    assert len(client) == 1
+    assert [e[0] for e in client._events] == ["hello", "state"]
     client.push("state", "{}")
-    assert len(client) == 1  # replaced
+    assert len(client) == 2  # the state is replaced
     for index in range(60):
         client.push("action", str(index))
         client.push("motion", str(index))
@@ -189,37 +189,78 @@ def test_a_client_starts_with_the_state_and_keeps_every_action():
         first = await client.next(0.1)
         return first
 
-    assert asyncio.run(drain())[0] == "state"
+    assert asyncio.run(drain())[0] == "hello"
     assert asyncio.run(EventClient().next(0.01)) is None
 
 
-def test_a_camera_preview_is_a_mirrored_picture_before_the_journey(served):
+class FakeRequest:
+    """A browser that stays for ``frames`` pictures and then leaves."""
+
+    def __init__(self, frames):
+        self.left = frames
+
+    async def is_disconnected(self):
+        self.left -= 1
+        return self.left < 0
+
+
+def test_a_camera_preview_streams_mirrored_pictures_and_lets_go(served):
+    import asyncio
+
     import cv2
     import numpy as np
 
     client, run, state, source = served
-    source.feed(scene_frames([(0.8, 0.5)] * 10))
-    response = client.get("/api/cameras/0/preview")
-    assert response.status_code == 200
-    assert response.headers["content-type"] == "image/jpeg"
-    picture = cv2.imdecode(
-        np.frombuffer(response.content, np.uint8), cv2.IMREAD_COLOR
-    )
+    preview = client.app.state.preview
+    source.feed(scene_frames([(0.8, 0.5)] * 6))
+    opened = preview.open(0)
+    assert source.opened
+
+    async def collect():
+        return [part async for part in preview.parts(FakeRequest(3), opened)]
+
+    parts = asyncio.run(collect())
+    assert len(parts) == 3 and parts[0].startswith(b"--frame")
+    jpeg = parts[0].split(b"\r\n\r\n", 1)[1].rsplit(b"\r\n", 1)[0]
+    picture = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
     columns = np.nonzero(cv2.inRange(hsv, (5, 120, 120), (25, 255, 255)))[1]
     assert columns.mean() / picture.shape[1] == pytest.approx(0.2, abs=0.03)
-    assert source.closed  # released again, so the journey can use it
+    assert source.closed  # released when the browser left
+
+
+def test_choosing_another_camera_or_beginning_lets_go_of_the_first(served):
+    import asyncio
+
+    client, run, state, source = served
+    preview = client.app.state.preview
+    source.feed(scene_frames([(0.5, 0.5)] * 400))
+    opened = preview.open(0)
+
+    async def watch():
+        request = FakeRequest(10_000)
+        shown = 0
+        async for _ in preview.parts(request, opened):
+            shown += 1
+            if shown == 2:
+                # Beginning the journey ends the preview before it opens
+                # the camera itself.
+                await asyncio.to_thread(run.before_begin)
+        return shown
+
+    assert asyncio.run(watch()) == 2
+    assert source.closed
 
 
 def test_a_preview_is_refused_during_the_journey_and_when_it_fails(served):
     client, run, state, source = served
     client.post("/api/journey/begin", json={})
-    response = client.get("/api/cameras/0/preview")
+    response = client.get("/api/cameras/0/stream")
     assert response.status_code == 409
     assert error_code(response) == "journey"
     client.post("/api/journey/end")
     source.fail_open = True
-    response = client.get("/api/cameras/0/preview")
+    response = client.get("/api/cameras/0/stream")
     assert response.status_code == 409
     assert error_code(response) == "camera"
 

@@ -7,8 +7,10 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from wand_core.sources import CameraMode
 from wand_infer import api
 from wand_infer.catalog import Catalog
+from wand_infer.preview import CameraPreview
 from wand_infer.run import RunService, SourceFactory, camera_source
 from wand_infer.server import STATIC_DIR, EventHub, build_app
 from wand_infer.settings import InferenceSettings, load_inference_settings
@@ -58,11 +60,23 @@ def create_application(
     )
     run.on_motion = hub.on_motion
     stream = StreamService(lambda: run.engine)
+    preview = CameraPreview(
+        source_factory,
+        CameraMode(
+            settings.camera.width,
+            settings.camera.height,
+            float(settings.camera.fps),
+        ),
+        settings.mirror_preview,
+        lambda: state.snapshot.journey.active,
+    )
+    run.before_begin = preview.stop
     router = api.create_router(
         run,
         state,
         catalog,
         config_dir,
+        preview,
         {
             "camera": settings.camera.index,
             "model": settings.model,
@@ -72,6 +86,11 @@ def create_application(
     )
     router.include_router(stream.router)
     app = build_app(
-        state, hub, [router], static_dir=static_dir, on_shutdown=run.end
+        state,
+        hub,
+        [router],
+        static_dir=static_dir,
+        on_shutdown=lambda: (preview.stop(), run.end()),
     )
+    app.state.preview = preview
     return app, run, state

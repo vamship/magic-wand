@@ -8,18 +8,14 @@ from __future__ import annotations
 
 import logging
 import threading
-import time
 from collections.abc import Callable
 from pathlib import Path
-
-import numpy as np
 
 from wand_core.settings import resolve_settings
 from wand_core.sources import (
     CameraMode,
     CameraSource,
     FrameSource,
-    FrameSourceError,
 )
 from wand_infer.catalog import Catalog, ModelNotUsableError
 from wand_infer.engine import CaptureEngine, EngineError
@@ -45,9 +41,6 @@ from wand_infer.state import (
 from wand_infer.trigger import ActionEvent, ActionTrigger
 
 logger = logging.getLogger(__name__)
-
-PREVIEW_WARMUP_FRAMES = 8
-PREVIEW_TIMEOUT_S = 6.0
 
 SourceFactory = Callable[[int, CameraMode], FrameSource]
 
@@ -83,6 +76,7 @@ class RunService:
         )
         self._source_factory = source_factory
         self._lock = threading.RLock()
+        self.before_begin: Callable[[], None] = lambda: None
         self.engine: CaptureEngine | None = None
         self.recognizer: Recognizer | None = None
         self.induction: InductionService | None = None
@@ -90,48 +84,6 @@ class RunService:
         self.on_motion: Callable[[dict], None] = lambda reading: None
         self._labels: list[str] = []
         self._strictness: float | None = None
-
-    # --- Camera previews --------------------------------------------------
-
-    def preview(self, index: int) -> np.ndarray:
-        """One picture from a camera, as the wizard would see it.
-
-        Only possible before the journey begins, because a camera can be
-        opened by one user at a time. The first frames of a camera are often
-        dark, so a few are skipped.
-        """
-        with self._lock:
-            if self.active:
-                raise JourneyError(
-                    "the camera is in use; end the journey first"
-                )
-            camera = self._settings.camera
-            mode = CameraMode(camera.width, camera.height, float(camera.fps))
-            source = self._source_factory(index, mode)
-            try:
-                source.open()
-            except FrameSourceError as error:
-                raise BeginError(str(error)) from error
-            try:
-                image = None
-                deadline = time.monotonic() + PREVIEW_TIMEOUT_S
-                taken = 0
-                while time.monotonic() < deadline:
-                    frame = source.read()
-                    if frame is None:
-                        time.sleep(0.01)
-                        continue
-                    image = frame.image
-                    taken += 1
-                    if taken >= PREVIEW_WARMUP_FRAMES:
-                        break
-            finally:
-                source.close()
-            if image is None:
-                raise BeginError("the camera gave no picture")
-            if self._settings.mirror_preview:
-                image = image[:, ::-1].copy()
-            return image
 
     # --- Begin and end -------------------------------------------------------
 
@@ -152,6 +104,7 @@ class RunService:
         with self._lock:
             if self.active:
                 raise JourneyError("the journey has begun; end it first")
+            self.before_begin()  # lets go of a camera shown at the Gate
             camera = self._settings.camera.index if camera is None else camera
             model = model or self._settings.model
             profile = profile or self._settings.profile

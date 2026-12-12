@@ -52,7 +52,11 @@ const CLOSED = 2; // EventSource.CLOSED
 // sends a whole snapshot first on every connection, so after a reconnect
 // the store holds the current state. Returns a function that stops it.
 export function connectEvents(store, url = "/api/events", options = {}) {
-  const { EventSourceClass = EventSource, retryMs = 2000 } = options;
+  const {
+    EventSourceClass = EventSource,
+    retryMs = 2000,
+    onNewServer = () => window.location.reload(),
+  } = options;
   let source = null;
   let timer = null;
   let stopped = false;
@@ -60,6 +64,14 @@ export function connectEvents(store, url = "/api/events", options = {}) {
   function open() {
     source = new EventSourceClass(url);
     source.onopen = () => store.set({ connected: true });
+    source.addEventListener("hello", (event) => {
+      const { serverId } = JSON.parse(event.data);
+      const known = store.get().serverId;
+      // A page left open while the application was restarted runs old
+      // scripts; load it again.
+      if (known && known !== serverId) onNewServer();
+      store.set({ serverId });
+    });
     source.addEventListener("state", (event) => {
       store.set({ state: JSON.parse(event.data) });
     });

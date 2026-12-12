@@ -20,18 +20,18 @@ export function beginBody(choice) {
   return body;
 }
 
-// One picture from the chosen camera, as the wizard would see it. The
-// parent gives it a new key when the choice changes or the cameras are
-// looked for again, which fetches a fresh picture.
+// A live view of the chosen camera, as the wizard would see it. The parent
+// gives it a new key when the choice changes or the cameras are looked for
+// again, which opens the camera afresh; taking it off the page lets go of
+// the camera.
 export function CameraPicture({ index }) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [stamp] = useState(() => Date.now()); // fixed for this picture
   if (failed) return html`<span class="muted camera-none">No picture</span>`;
   return html`<div>
     ${!loaded && html`<span class="muted camera-none">Looking...</span>`}
-    <img class="camera-preview" alt=${`The view in the Seeing Glass ${index}`}
-      src=${`/api/cameras/${index}/preview?at=${stamp}`}
+    <img class="camera-preview" alt=${`Live view of camera ${index}`}
+      src=${`/api/cameras/${index}/stream`}
       hidden=${!loaded} onLoad=${() => setLoaded(true)}
       onError=${() => setFailed(true)} />
   </div>`;
