@@ -140,8 +140,8 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A17 | Training with a guide line and the Bond | Completed |
 | INF-U9 | Attunement page: found and alone | Completed |
 | INF-U10 | Training page: guide line and Bond | Completed |
-| INF-A18 | Bonding | Not started |
-| INF-U11 | Bonding page | Not started |
+| INF-A18 | Bonding | Completed |
+| INF-U11 | Bonding page | Completed |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -1253,7 +1253,7 @@ its percentage.
 ### INF-A18 Bonding
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: INF-A17
 - **Requirements**: R4.1 to R4.6
 - **Design**: ID 3.4
@@ -1280,7 +1280,7 @@ starts from the Still.
 ### INF-U11 Bonding page
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: Completed
 - **Depends on**: INF-U10, INF-A18
 - **Requirements**: R4.3, R4.5, R4.6
 - **Design**: ID 3.4, 4.1
