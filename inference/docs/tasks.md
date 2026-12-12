@@ -134,7 +134,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
-| INF-A15 | Attunement game | Not started |
+| INF-A15 | Attunement game | In progress |
 | INF-U8 | Attunement game page | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
@@ -1087,7 +1087,7 @@ clicks that could not be separated.
 ### INF-A15 Attunement game
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A9, INF-A11, INF-L1
 - **Requirements**: R3.2 to R3.7
 - **Design**: ID 3.3, 4.5, 5.2
