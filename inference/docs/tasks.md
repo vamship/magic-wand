@@ -113,7 +113,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-F1 | Inference package and tooling | Completed |
 | INF-A1 | Configuration | Completed |
 | INF-A2 | Spell book and mock model | Completed |
-| INF-A3 | Catalogs | Not started |
+| INF-A3 | Catalogs | In progress |
 | INF-A4 | Detector | Not started |
 | INF-A5 | Recognizer | Not started |
 | INF-A6 | Application state | Not started |
@@ -394,7 +394,7 @@ Run the command once on the repository's training data and commit the file.
 ### INF-A3 Catalogs
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A1, INF-A2
 - **Requirements**: R1.1, R1.2, R2.1
 - **Design**: ID 4.4
