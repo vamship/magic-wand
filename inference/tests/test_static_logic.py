@@ -18,7 +18,7 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
 def run(module: str, script: str):
     source = (
         f'import * as m from "{(STATIC_DIR / "app" / module).as_uri()}";\n'
-        f"console.log(JSON.stringify(({script})(m)));\n"
+        f"console.log(JSON.stringify(await ({script})(m)));\n"
     )
     done = subprocess.run(
         [NODE, "--input-type=module", "-e", source],
@@ -86,3 +86,79 @@ def test_the_sigil_path_fits_its_medallion():
     path = run("look.js", "m => m.sigilPath([[0, 0], [1, 1], [0.5, 0.5]])")
     assert path == "M14.0 14.0 L86.0 86.0 L50.0 50.0"
     assert run("look.js", "m => m.sigilPath(null)") == ""
+
+
+def test_every_sound_preset_ends_within_three_seconds():
+    lengths = run(
+        "audio.js",
+        "m => Object.fromEntries(m.PRESETS.map(n => [n, m.recipeLength(n)]))",
+    )
+    assert set(lengths) == {"chime", "shimmer", "whoosh", "bell", "spark"}
+    assert all(0 < length < 3 for length in lengths.values())
+    assert lengths["spark"] < 0.2
+
+
+def test_a_muted_or_soundless_event_plays_nothing():
+    played = run(
+        "audio.js",
+        """async m => {
+          let made = 0;
+          class Fake { constructor() { made++; this.state = "running"; } }
+          const player = m.createPlayer(Fake);
+          player.setMuted(true);
+          const a = await player.play("chime");
+          player.setMuted(false);
+          const b = await player.play(null);
+          const c = await player.play("nonsense");
+          return [a, b, c, made];
+        }""",
+    )
+    assert played == [False, False, False, 0]
+
+
+def test_a_locked_browser_reports_the_refusal():
+    result = run(
+        "audio.js",
+        """async m => {
+          class Locked {
+            constructor() { this.state = "suspended"; }
+            async resume() {}
+          }
+          const player = m.createPlayer(Locked);
+          let refused = 0;
+          player.onRefused(() => refused++);
+          const played = await player.play("bell");
+          return [played, refused];
+        }""",
+    )
+    assert result == [False, 1]
+
+
+def test_each_effect_draws_and_none_draws_nothing():
+    result = run(
+        "drawings.js",
+        """m => {
+          const calls = {};
+          const context = new Proxy({}, {
+            get: (t, name) => name === "globalAlpha" ? 1 :
+              (...args) => { calls[name] = (calls[name] || 0) + 1; },
+            set: () => true,
+          });
+          const out = {};
+          for (const name of ["sparkle", "flash", "ripple"]) {
+            for (const key in calls) delete calls[key];
+            m.DRAWINGS[name](context, 640, 480, 0.3, "#fff", m.makeSeeds(5));
+            out[name] = Object.keys(calls).length > 0;
+          }
+          out.none = "none" in m.DRAWINGS;
+          out.duration = m.DURATION_MS;
+          return out;
+        }""",
+    )
+    assert result == {
+        "sparkle": True,
+        "flash": True,
+        "ripple": True,
+        "none": False,
+        "duration": 2000,
+    }

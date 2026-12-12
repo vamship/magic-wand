@@ -131,7 +131,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U4 | Training Ground page | Completed |
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
-| INF-U7 | Effects and sounds | In progress |
+| INF-U7 | Effects and sounds | Completed |
 | INF-V1 | End-to-end test | Not started |
 | INF-V2 | Walkthrough with the mock model | Not started |
 | INF-V3 | Real model | Not started |
@@ -1011,7 +1011,7 @@ page except the count.
 ### INF-U7 Effects and sounds
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U6
 - **Requirements**: R6.3, R3.2
 - **Design**: ID 4.1
@@ -1029,14 +1029,14 @@ gesture.
 
 **Acceptance criteria.**
 
-- [ ] Each of the three effects draws and ends by itself after about two
+- [x] Each of the three effects draws and ends by itself after about two
       seconds; `none` draws nothing; the text is shown with every effect except
       `none`.
-- [ ] Each sound preset plays and ends by itself within three seconds; an event
+- [x] Each sound preset plays and ends by itself within three seconds; an event
       with no sound plays none; mute silences all.
-- [ ] A refused playback shows the notice, and the button then allows sound.
-- [ ] The effect layer does not block clicks on the page.
-- [ ] Every spell's preview is tried once by eye and ear, and the impression
+- [x] A refused playback shows the notice, and the button then allows sound.
+- [x] The effect layer does not block clicks on the page.
+- [x] Every spell's preview is tried once by eye and ear, and the impression
       noted in the task for the later choice of final effects and sounds.
 
 ## 9. Verification tasks

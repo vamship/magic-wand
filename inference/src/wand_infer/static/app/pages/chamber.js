@@ -8,6 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { api } from "../api.js";
 import { html } from "../html.js";
 import { Candle } from "../icons.js";
+import { EffectLayer } from "../effects.js";
 import { LiveView } from "../live.js";
 import { Strictness } from "./practice.js";
 import { resultLook } from "../look.js";
@@ -49,7 +50,7 @@ export function History({ history, spells }) {
   </ul>`;
 }
 
-export function Chamber({ state, store, notify, stage, children }) {
+export function Chamber({ state, store, notify }) {
   const [spells, setSpells] = useState([]);
   const [mask, setMask] = useState(false);
   const paused = state.journey.paused;
@@ -61,6 +62,14 @@ export function Chamber({ state, store, notify, stage, children }) {
   async function toggle() {
     try {
       await api.post(paused ? "/api/run/resume" : "/api/run/pause");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  async function preview(label) {
+    try {
+      await api.post(`/api/actions/${encodeURIComponent(label)}/preview`);
     } catch (error) {
       notify(error.message);
     }
@@ -85,7 +94,7 @@ export function Chamber({ state, store, notify, stage, children }) {
     <div class="attune">
       <div class="view-column">
         <${LiveView} view=${mask ? "mask" : "camera"}>
-          ${children}
+          <${EffectLayer} store=${store} />
           <div class="latest-layer"><${LatestSpell} result=${latest}
             spell=${spell} /></div>
         <//>
@@ -100,6 +109,13 @@ export function Chamber({ state, store, notify, stage, children }) {
           <button class="button quiet" aria-pressed=${mask}
             onClick=${() => setMask(!mask)}>${mask ? "Camera" : "Mask"}</button>
         </p>
+        <h2>Try a spell's magic</h2>
+        <div class="preview-row">
+          ${spells.map(
+            (s) => html`<button class="button quiet" key=${s.id}
+              onClick=${() => preview(s.id)}>${s.name}</button>`,
+          )}
+        </div>
         <h2>Recent spells</h2>
         ${state.history.length === 0 &&
         html`<p class="muted">Nothing cast yet.</p>`}

@@ -5,6 +5,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 
 import { api } from "./api.js";
+import { player } from "./audio.js";
 import { html } from "./html.js";
 import { MuteSwitch, Navigation } from "./nav.js";
 import { PAGES } from "./pages.js";
@@ -22,7 +23,24 @@ function Shell() {
   const [notice, setNotice] = useState(null);
 
   useEffect(() => connectEvents(store), []);
-  useEffect(() => localStorage.setItem("muted", String(muted)), [muted]);
+  const [soundRefused, setSoundRefused] = useState(false);
+  useEffect(() => {
+    localStorage.setItem("muted", String(muted));
+    player.setMuted(muted);
+  }, [muted]);
+  useEffect(() => {
+    player.onRefused(() => setSoundRefused(true));
+    const onSound = (event) => player.play(event.detail.name);
+    window.addEventListener("wand-sound", onSound);
+    const stop = store.onAction((action) => player.play(action.sound));
+    return () => {
+      window.removeEventListener("wand-sound", onSound);
+      stop();
+    };
+  }, []);
+  async function enableSound() {
+    if (await player.unlock()) setSoundRefused(false);
+  }
   useEffect(() => {
     const onKey = (event) => {
       if (event.key !== "Escape" || !state) return;
@@ -57,6 +75,10 @@ function Shell() {
     </div>
     ${!connected && html`<p class="offline">The owl has lost the way
       home. Reconnecting...</p>`}
+    ${soundRefused && !muted && html`<p class="notice" role="alert">
+      Your browser is keeping the sound locked.
+      <button class="button quiet" onClick=${enableSound}>Enable sound
+      </button></p>`}
     ${notice && html`<p class="notice" role="alert">${notice}</p>`}
     <main><${Page} state=${state} store=${store} muted=${muted}
       stage=${stage} notify=${setNotice} /></main>
