@@ -117,7 +117,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A4 | Detector | Completed |
 | INF-A5 | Recognizer | Completed |
 | INF-A6 | Application state | Completed |
-| INF-A7 | Action trigger | Not started |
+| INF-A7 | Action trigger | In progress |
 | INF-A8 | Capture engine | Not started |
 | INF-A9 | Attunement | Not started |
 | INF-A10 | Training Ground | Not started |
@@ -521,7 +521,7 @@ to a JSON-ready dictionary with camel case keys.
 ### INF-A7 Action trigger
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A1, INF-A5, INF-A6
 - **Requirements**: R6.2 to R6.6
 - **Design**: ID 4.9
