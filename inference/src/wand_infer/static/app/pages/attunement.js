@@ -52,7 +52,7 @@ function Meter({ attunement }) {
       ${PARTS.map(
         (part) => html`<li class=${attunement[part.key] >= 1 ? "full" : ""}>
           <${Star} size=${22} />
-          <span><strong>${part.name}</strong>
+          <span><strong>${part.name}</strong>${" "}
             <span class="muted">${part.hint}</span></span>
           <span class="share">${Math.round(attunement[part.key] * 100)}%</span>
         </li>`,

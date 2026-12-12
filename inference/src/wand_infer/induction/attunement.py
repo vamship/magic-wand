@@ -177,7 +177,13 @@ class Attunement:
     def _tick_verify(self, detection: TipDetection) -> None:
         now = detection.timestamp_s
         self._window.append((now, detection.found))
-        while self._window and now - self._window[0][0] > STEADY_WINDOW_S:
+        # Keep the newest sample that is at least the window old, so the
+        # span can reach the full window even when frames do not fall
+        # exactly two seconds apart.
+        while (
+            len(self._window) > 1
+            and now - self._window[1][0] >= STEADY_WINDOW_S
+        ):
             self._window.popleft()
         found = sum(1 for _, ok in self._window if ok)
         ratio = found / len(self._window)

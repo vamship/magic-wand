@@ -214,3 +214,16 @@ def test_requests_out_of_phase_are_refused(setup):
     setup.freeze()
     with pytest.raises(ValueError):
         setup.attunement.click(1.5, 0.5)
+
+
+def test_the_steady_part_reaches_full_with_uneven_frame_times(setup):
+    setup.freeze()
+    for point in CLICKS:
+        setup.attunement.click(*point)
+    t = 0.0
+    rng = np.random.default_rng(1)
+    while setup.view.phase is AttunementPhase.VERIFY and t < 6.0:
+        setup.attunement.on_frame(TipDetection(t, True, 0.5, 0.5, 0.04))
+        t += 0.031 + rng.uniform(0, 0.006)  # never exactly on the window
+    assert setup.view.phase is AttunementPhase.DONE
+    assert setup.view.steady_part == 1.0
