@@ -143,7 +143,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A18 | Bonding | Completed |
 | INF-U11 | Bonding page | Completed |
 | INF-A19 | Wand registry and name suggestions | Completed |
-| INF-A20 | Wand calibration and the route | Not started |
+| INF-A20 | Wand calibration and the route | In progress |
 | INF-U12 | Wand Shop: routing, keeping and registering | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
@@ -1331,7 +1331,7 @@ that file after `wands.yaml`, and `POST /api/wands` and `GET
 ### INF-A20 Wand calibration and the route
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A19, INF-A12
 - **Requirements**: R2.3 to R2.5
 - **Design**: ID 3.1a, 5.2
