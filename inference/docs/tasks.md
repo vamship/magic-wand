@@ -120,7 +120,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A7 | Action trigger | Completed |
 | INF-A8 | Capture engine | Completed |
 | INF-A9 | Attunement | Completed |
-| INF-A10 | Training Ground | Not started |
+| INF-A10 | Training Ground | In progress |
 | INF-A11 | Induction service | Not started |
 | INF-A12 | Run service | Not started |
 | INF-A13 | Application server | Not started |
@@ -639,7 +639,7 @@ the state, in the voice of `Req` R7.2.
 ### INF-A10 Training Ground
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A6, INF-A8
 - **Requirements**: R4.1 to R4.5, N5
 - **Design**: ID 3.4, 4.5
