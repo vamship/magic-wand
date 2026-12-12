@@ -110,7 +110,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D2 | Design | In progress |
 | INF-D3 | Task list | In progress |
 | INF-D4 | Architecture and glossary update | In progress |
-| INF-F1 | Inference package and tooling | Not started |
+| INF-F1 | Inference package and tooling | In progress |
 | INF-A1 | Configuration | Not started |
 | INF-A2 | Spell book and mock model | Not started |
 | INF-A3 | Catalogs | Not started |
@@ -267,7 +267,7 @@ strictness, spell pattern and mock model. Versions are increased.
 ### INF-F1 Inference package and tooling
 
 - **Type**: chore
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: none
 - **Requirements**: N6
 - **Design**: ID 5.3; Arch 6; `docs/standards.md` 2
