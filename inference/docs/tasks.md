@@ -119,7 +119,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A6 | Application state | Completed |
 | INF-A7 | Action trigger | Completed |
 | INF-A8 | Capture engine | Completed |
-| INF-A9 | Attunement | In progress |
+| INF-A9 | Attunement | Completed |
 | INF-A10 | Training Ground | Not started |
 | INF-A11 | Induction service | Not started |
 | INF-A12 | Run service | Not started |
@@ -599,7 +599,7 @@ It is given a frame source, so tests use a fake one.
 ### INF-A9 Attunement
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A6, INF-A8
 - **Requirements**: R3.1 to R3.6, N5
 - **Design**: ID 3.3, 4.5
@@ -620,20 +620,20 @@ the state, in the voice of `Req` R7.2.
 
 **Acceptance criteria.**
 
-- [ ] Clicks on a synthetic disc of a color near the starting settings fill the
+- [x] Clicks on a synthetic disc of a color near the starting settings fill the
       Clicks part at five clicks, fill Clean, and enter Verify; the meter is
       the sum of the three parts with their shares.
-- [ ] A scene with a second disc of the same color keeps Clean empty, reports
+- [x] A scene with a second disc of the same color keeps Clean empty, reports
       the number of other regions, and sets the guidance for it.
-- [ ] Clicks off the disc, on the background, leave the meter low and do not
+- [x] Clicks off the disc, on the background, leave the meter low and do not
       raise Clean.
-- [ ] In Verify, a tip detected in 90% of the frames for two seconds of frame
+- [x] In Verify, a tip detected in 90% of the frames for two seconds of frame
       time fills Steady and ends in Done; a lapse resets it (tested with
       synthetic timestamps, not real time).
-- [ ] A new pose discards the clicks and the mask and returns to Pose.
-- [ ] A click is flipped horizontally when the view is mirrored, and the
+- [x] A new pose discards the clicks and the mask and returns to Pose.
+- [x] A click is flipped horizontally when the view is mirrored, and the
       calibrator is given the camera's coordinates.
-- [ ] The vision settings in the state after Done equal those the library's
+- [x] The vision settings in the state after Done equal those the library's
       calibrator returns for the same frame and clicks.
 
 ### INF-A10 Training Ground
