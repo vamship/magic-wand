@@ -144,7 +144,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U11 | Bonding page | Completed |
 | INF-A19 | Wand registry and name suggestions | Completed |
 | INF-A20 | Wand calibration and the route | Completed |
-| INF-U12 | Wand Shop: routing, keeping and registering | Not started |
+| INF-U12 | Wand Shop: routing, keeping and registering | In progress |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -1355,7 +1355,7 @@ motion settings in force as the wand's profile.
 ### INF-U12 Wand Shop: routing, keeping and registering
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A19, INF-A20, INF-U11
 - **Requirements**: R2.1 to R2.6
 - **Design**: ID 3.1a, 4.1
