@@ -34,8 +34,8 @@ The results table is empty until the checklist has been run by hand.
 ### The Gate
 
 - **1.1** Start the application with the camera unplugged.
-  Expect: It starts; the Gate says no seeing glass (camera) is found; Begin fails with a
-  reason shown at the Gate and nothing else breaks.
+  Expect: It starts; the Gate says no seeing glass (camera) is found; Begin
+  fails with a reason shown at the Gate and nothing else breaks.
 
 - **1.2** Plug the camera in and press Look again.
   Expect: The camera is listed. The mock model is labelled as a mock and is
