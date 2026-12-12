@@ -130,7 +130,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U3 | Attunement page | Completed |
 | INF-U4 | Training Ground page | Completed |
 | INF-U5 | Practice Hall page | Completed |
-| INF-U6 | Spell Chamber page | In progress |
+| INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Not started |
 | INF-V1 | End-to-end test | Not started |
 | INF-V2 | Walkthrough with the mock model | Not started |
@@ -979,7 +979,7 @@ inside a round medallion; the same sigil component is used by the Spell Chamber.
 ### INF-U6 Spell Chamber page
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U1, INF-A7
 - **Requirements**: R6.2 to R6.8, R6.10
 - **Design**: ID 4.1
@@ -997,15 +997,15 @@ page except the count.
 
 **Acceptance criteria.**
 
-- [ ] A recognized result shows the sigil, name and percentage; two results of
+- [x] A recognized result shows the sigil, name and percentage; two results of
       different confidence differ visibly in size and brightness, and the
       sizes and glows equal the formulas (checked on the computed styles).
-- [ ] An ignored gesture and a discard show no spell, no effect and no sound,
+- [x] An ignored gesture and a discard show no spell, no effect and no sound,
       and only the count increases.
-- [ ] The history shows the recognized spells, newest first, up to the
+- [x] The history shows the recognized spells, newest first, up to the
       configured size.
-- [ ] The slider changes the strictness, applying to the next gesture.
-- [ ] Pause and Resume, and the key P, change the run and the button's label
+- [x] The slider changes the strictness, applying to the next gesture.
+- [x] Pause and Resume, and the key P, change the run and the button's label
       follows the state; M switches the view to the mask and back.
 
 ### INF-U7 Effects and sounds

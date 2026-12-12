@@ -3,21 +3,7 @@
 // fit the unit square.
 
 import { html } from "./html.js";
-
-const PAD = 14;
-const SIZE = 100;
-
-export function sigilPath(points) {
-  if (!points || points.length < 2) return "";
-  const span = SIZE - 2 * PAD;
-  return points
-    .map(([x, y], index) => {
-      const px = (PAD + x * span).toFixed(1);
-      const py = (PAD + y * span).toFixed(1);
-      return `${index === 0 ? "M" : "L"}${px} ${py}`;
-    })
-    .join(" ");
-}
+import { sigilPath } from "./look.js";
 
 // `glow` is the opacity of the glow, 0 to 1.
 export function Sigil({ points, color = "#d4a94f", size = 64, glow = 0.6 }) {

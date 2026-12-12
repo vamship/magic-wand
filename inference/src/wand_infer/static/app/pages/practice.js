@@ -8,7 +8,8 @@ import { api } from "../api.js";
 import { html } from "../html.js";
 import { Scroll } from "../icons.js";
 import { LiveView } from "../live.js";
-import { Sigil, sigilPath } from "../sigil.js";
+import { sigilPath } from "../look.js";
+import { Sigil } from "../sigil.js";
 import { drawTrail, emptyTrail, pruneTrail, updateTrail } from "../trail.js";
 
 export function TrailLayer({ store }) {

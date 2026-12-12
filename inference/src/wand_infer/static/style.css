@@ -398,3 +398,39 @@ legend {
 .spell.chosen { border-color: var(--gold-bright); }
 .strictness { display: block; margin: 12px 0; }
 .strictness input { accent-color: var(--gold); vertical-align: middle; }
+
+/* --- Spell Chamber -------------------------------------------------------- */
+
+.latest-layer {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  line-height: 1.2;
+}
+.latest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: appear 0.4s ease-out;
+  text-shadow: 0 0 6px #000, 0 0 2px #000;
+}
+.latest-name { font-family: var(--display); font-size: 1.5rem; }
+.latest-confidence { color: var(--parchment); font-size: 1.2rem; }
+.latest-empty { text-shadow: 0 0 4px #000; }
+@keyframes appear {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.stats { margin: 8px 0 0; font-size: 0.9rem; }
+.history { list-style: none; padding: 0; margin: 0; }
+.history li {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
