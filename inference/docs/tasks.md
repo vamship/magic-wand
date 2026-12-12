@@ -112,7 +112,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D4 | Architecture and glossary update | In progress |
 | INF-F1 | Inference package and tooling | Completed |
 | INF-A1 | Configuration | Completed |
-| INF-A2 | Spell book and mock model | In progress |
+| INF-A2 | Spell book and mock model | Completed |
 | INF-A3 | Catalogs | Not started |
 | INF-A4 | Detector | Not started |
 | INF-A5 | Recognizer | Not started |
@@ -347,7 +347,7 @@ vision settings are those of `config/profiles/mac-camera-yellow.yaml`.
 ### INF-A2 Spell book and mock model
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A1
 - **Requirements**: R5.2, R8.4
 - **Design**: ID 4.8, 5.3, 5.4
@@ -365,29 +365,30 @@ with a temperature chosen so that a gesture equal to a pattern gets a
 confidence of at least 0.9 for it. (4) The command
 `wand-infer patterns build [--training-data <folder>]`, which reads
 `training-data/gestures.parquet` and, for each label, picks the sample whose
-normalized gesture is closest (Euclidean) to the label's mean, and writes the
+steps (the shape, not the duration) are closest (Euclidean) to the label's
+mean, and writes the
 file with the training data's fingerprint. The reader of the parquet file
 (`pyarrow`) is an optional dependency group, and only this command imports it.
 Run the command once on the repository's training data and commit the file.
 
 **Acceptance criteria.**
 
-- [ ] The committed `config/spell-patterns.json` has an entry for every label
+- [x] The committed `config/spell-patterns.json` has an entry for every label
       of `config/labels.yaml`, and its fingerprint equals that of the committed
       `training-data/gestures.json`.
-- [ ] `patterns build` on a small synthetic training data file (written by the
+- [x] `patterns build` on a small synthetic training data file (written by the
       test) picks, for each label, the sample nearest the mean, and writes a
       file that the reader accepts.
-- [ ] A patterns file with another normalization version, with a missing
+- [x] A patterns file with another normalization version, with a missing
       label, or with a wrong number of steps is refused with a message that
       names the problem.
-- [ ] For every pattern, the mock gives the pattern's own label the highest
+- [x] For every pattern, the mock gives the pattern's own label the highest
       probability, at least 0.9; the probabilities sum to 1; a batch gives the
       same predictions as single gestures; random steps give a confidence
       below 0.9.
-- [ ] The points to draw of a pattern fit the unit square and start where the
+- [x] The points to draw of a pattern fit the unit square and start where the
       path starts.
-- [ ] Importing the application's modules, other than the command, does not
+- [x] Importing the application's modules, other than the command, does not
       import `pyarrow` (a test checks this).
 
 ### INF-A3 Catalogs
