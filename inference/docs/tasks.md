@@ -132,7 +132,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U5 | Practice Hall page | Completed |
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
-| INF-V1 | End-to-end test | Not started |
+| INF-V1 | End-to-end test | In progress |
 | INF-V2 | Walkthrough with the mock model | Not started |
 | INF-V3 | Real model | Not started |
 
@@ -1044,7 +1044,7 @@ gesture.
 ### INF-V1 End-to-end test
 
 - **Type**: test
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A13, INF-A14
 - **Requirements**: N5, N6, N7
 - **Design**: ID 7
