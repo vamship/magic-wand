@@ -125,7 +125,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A12 | Run service | Completed |
 | INF-A13 | Application server | Completed |
 | INF-A14 | Models and replay commands | Completed |
-| INF-U1 | Theme and shell | Not started |
+| INF-U1 | Theme and shell | In progress |
 | INF-U2 | Gate and Wand Shop pages | Not started |
 | INF-U3 | Attunement page | Not started |
 | INF-U4 | Training Ground page | Not started |
@@ -839,7 +839,7 @@ and a message when the video, model or profile cannot be used.
 ### INF-U1 Theme and shell
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A13
 - **Requirements**: R7.1 to R7.5
 - **Design**: ID 4.1
