@@ -54,7 +54,7 @@ class SpellPatterns:
         return list(self.patterns)
 
 
-# --- Reading and writing ---------------------------------------------------
+# --- Reading and writing -----------------------------------------------------
 
 
 def load_patterns(
@@ -124,7 +124,7 @@ def write_patterns(path: Path, patterns: SpellPatterns) -> None:
     Path(path).write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
 
 
-# --- Drawing ----------------------------------------------------------------
+# --- Drawing -----------------------------------------------------------------
 
 
 def pattern_points(pattern: Pattern) -> list[tuple[float, float]]:
@@ -141,7 +141,7 @@ def pattern_points(pattern: Pattern) -> list[tuple[float, float]]:
     return [(float(x), float(y)) for x, y in path]
 
 
-# --- Building ---------------------------------------------------------------
+# --- Building ----------------------------------------------------------------
 
 
 def build_patterns(training_data: Path, labels: Sequence[str]) -> SpellPatterns:
@@ -186,7 +186,7 @@ def build_patterns(training_data: Path, labels: Sequence[str]) -> SpellPatterns:
     return SpellPatterns(str(info.get("fingerprint", "")), patterns)
 
 
-# --- The mock model -----------------------------------------------------------
+# --- The mock model ----------------------------------------------------------
 
 
 class MockClassifier(Classifier):

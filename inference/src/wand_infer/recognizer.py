@@ -58,7 +58,7 @@ class Recognizer:
         self._thread: threading.Thread | None = None
         self._stopping = threading.Event()
 
-    # --- The step ----------------------------------------------------------
+    # --- The step ------------------------------------------------------------
 
     def recognize(self, gesture: Gesture) -> Outcome:
         """Normalize and classify one gesture, and time it."""
@@ -78,7 +78,7 @@ class Recognizer:
         elapsed_ms = (time.perf_counter() - started) * 1000.0
         return Outcome(gesture, prediction=prediction, time_ms=elapsed_ms)
 
-    # --- The thread --------------------------------------------------------
+    # --- The thread ----------------------------------------------------------
 
     @property
     def running(self) -> bool:

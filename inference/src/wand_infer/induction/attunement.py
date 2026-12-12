@@ -79,7 +79,7 @@ class Attunement:
     def done(self) -> bool:
         return self._phase is AttunementPhase.DONE
 
-    # --- Control ------------------------------------------------------------
+    # --- Control -------------------------------------------------------------
 
     def set_base(self, base: VisionSettings) -> None:
         """Start from other vision settings (after another wand is chosen)."""
@@ -150,7 +150,7 @@ class Attunement:
         self._revision += 1
         self._write()
 
-    # --- Frames -------------------------------------------------------------
+    # --- Frames --------------------------------------------------------------
 
     def on_frame(self, detection: TipDetection) -> None:
         """Take the next live detection (called for every frame)."""
@@ -199,7 +199,7 @@ class Attunement:
         self._window.clear()
         self._steady = 0.0
 
-    # --- Pictures -----------------------------------------------------------
+    # --- Pictures ------------------------------------------------------------
 
     def frozen_image(self) -> np.ndarray | None:
         """The frozen frame as the wizard sees it (mirrored if the view is)."""
@@ -221,7 +221,7 @@ class Attunement:
     def _shown(self, picture: np.ndarray) -> np.ndarray:
         return picture[:, ::-1].copy() if self._mirror else picture.copy()
 
-    # --- The state ----------------------------------------------------------
+    # --- The state -----------------------------------------------------------
 
     def _guidance_for_clicks(self, found: bool) -> str:
         if self._other_regions:

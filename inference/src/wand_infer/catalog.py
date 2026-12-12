@@ -48,7 +48,7 @@ class Catalog:
         self._camera_lister = camera_lister
         self._cameras: list[CameraInfo] | None = None
 
-    # --- Cameras ---------------------------------------------------------
+    # --- Cameras -------------------------------------------------------------
 
     def cameras(self, refresh: bool = False) -> list[CameraInfo]:
         """The cameras found; read again only when ``refresh`` is true."""
@@ -56,7 +56,7 @@ class Catalog:
             self._cameras = list(self._camera_lister())
         return self._cameras
 
-    # --- Models ----------------------------------------------------------
+    # --- Models --------------------------------------------------------------
 
     @property
     def patterns_path(self) -> Path:
@@ -135,7 +135,7 @@ class Catalog:
                 )
         raise ModelNotUsableError(f"there is no model {model_id!r}")
 
-    # --- Profiles --------------------------------------------------------
+    # --- Profiles ------------------------------------------------------------
 
     def profiles(self) -> list[str]:
         folder = self._config_dir / PROFILES_FOLDER

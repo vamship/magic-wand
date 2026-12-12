@@ -82,7 +82,7 @@ class ActionTrigger:
             ignored_count=0,
         )
 
-    # --- Strictness --------------------------------------------------------
+    # --- Strictness ----------------------------------------------------------
 
     @property
     def strictness(self) -> float:
@@ -101,7 +101,7 @@ class ActionTrigger:
             Owner.ACTION_TRIGGER, strictness=strictness, threshold=threshold
         )
 
-    # --- Predictions -------------------------------------------------------
+    # --- Predictions ---------------------------------------------------------
 
     def handle(self, prediction: Prediction, time_ms: float = 0.0) -> bool:
         """Recognize or ignore a prediction. Returns true if recognized."""
@@ -150,7 +150,7 @@ class ActionTrigger:
         self._on_action(event)
         return event
 
-    # --- Helpers -----------------------------------------------------------
+    # --- Helpers -------------------------------------------------------------
 
     def _name(self, label: str) -> str:
         return self._names.get(label, label)

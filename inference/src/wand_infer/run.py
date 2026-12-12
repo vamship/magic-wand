@@ -67,7 +67,9 @@ class RunService:
         self._config_dir = Path(config_dir)
         self._settings = settings
         self._catalog = catalog
-        self._on_action = on_action or (lambda event: None)
+        self.on_action: Callable[[ActionEvent], None] = on_action or (
+            lambda event: None
+        )
         self._source_factory = source_factory
         self._lock = threading.RLock()
         self.engine: CaptureEngine | None = None
@@ -78,7 +80,7 @@ class RunService:
         self._labels: list[str] = []
         self._strictness: float | None = None
 
-    # --- Begin and end ------------------------------------------------------
+    # --- Begin and end -------------------------------------------------------
 
     @property
     def active(self) -> bool:
@@ -155,7 +157,7 @@ class RunService:
             actions,
             {label: names.get(label, label) for label in labels},
             self._settings.history_size,
-            self._on_action,
+            lambda event: self.on_action(event),
             strictness=self._strictness,
         )
         self._state.update(
@@ -227,7 +229,7 @@ class RunService:
             },
         )
 
-    # --- Moving through the stages ------------------------------------------
+    # --- Moving through the stages -------------------------------------------
 
     @property
     def stage(self) -> Stage:
@@ -313,7 +315,7 @@ class RunService:
             )
             self._apply_mode()
 
-    # --- Strictness and previews --------------------------------------------
+    # --- Strictness and previews ---------------------------------------------
 
     def set_strictness(self, strictness: float) -> None:
         with self._lock:
@@ -322,7 +324,7 @@ class RunService:
             self.trigger.set_strictness(strictness)
             self._strictness = strictness
 
-    # --- Routing ------------------------------------------------------------
+    # --- Routing -------------------------------------------------------------
 
     def _gesture(self, gesture) -> None:
         if self.recognizer is not None and self.recognizer.running:

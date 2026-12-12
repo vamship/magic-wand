@@ -118,7 +118,7 @@ class TrainingGround:
         self._still: list[TipDetection] = []
         self._reset()
 
-    # --- Control ------------------------------------------------------------
+    # --- Control -------------------------------------------------------------
 
     def _reset(self) -> None:
         self._step = TrainingStep.IDLE
@@ -175,7 +175,7 @@ class TrainingGround:
     def step(self) -> TrainingStep:
         return self._step
 
-    # --- Frames -------------------------------------------------------------
+    # --- Frames --------------------------------------------------------------
 
     def on_frame(self, detection: TipDetection) -> dict[str, Any] | None:
         """Take the next detection; returns the orb for the motion reading."""
@@ -289,7 +289,7 @@ class TrainingGround:
             "orb": {"x": round(orb[0], 4), "y": round(orb[1], 4), "glow": glow}
         }
 
-    # --- The state ----------------------------------------------------------
+    # --- The state -----------------------------------------------------------
 
     def _write(self, force: bool = False) -> None:
         key = (

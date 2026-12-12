@@ -208,7 +208,7 @@ class ActionsSettings(SettingsModel):
         return low + strictness * (high - low)
 
 
-# --- Loading ------------------------------------------------------------------
+# --- Loading -----------------------------------------------------------------
 
 
 def load_inference_settings(config_dir: Path) -> InferenceSettings:

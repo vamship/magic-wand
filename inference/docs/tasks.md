@@ -123,7 +123,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A10 | Training Ground | Completed |
 | INF-A11 | Induction service | Completed |
 | INF-A12 | Run service | Completed |
-| INF-A13 | Application server | In progress |
+| INF-A13 | Application server | Completed |
 | INF-A14 | Models and replay commands | Not started |
 | INF-U1 | Theme and shell | Not started |
 | INF-U2 | Gate and Wand Shop pages | Not started |
@@ -766,7 +766,7 @@ journey's state is refused with a reason.
 ### INF-A13 Application server
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A12
 - **Requirements**: R8.1, R8.7, R8.8, R6.3
 - **Design**: ID 4.2, 5.1, 5.2
@@ -782,20 +782,20 @@ tasks are done the static folder holds a minimal placeholder page.
 
 **Acceptance criteria.**
 
-- [ ] With the test client, every endpoint of `ID` 5.2 responds as described,
+- [x] With the test client, every endpoint of `ID` 5.2 responds as described,
       including the errors for requests that do not fit the journey's state.
-- [ ] The event stream sends the snapshot first, then a snapshot after each
+- [x] The event stream sends the snapshot first, then a snapshot after each
       state change; a slow client gets the newest snapshot, and `action`
       events are not dropped.
-- [ ] The `motion` events carry the tip position, and the orb in the Training
+- [x] The `motion` events carry the tip position, and the orb in the Training
       Ground.
-- [ ] The video endpoint returns a multipart stream of JPEG frames while the
+- [x] The video endpoint returns a multipart stream of JPEG frames while the
       camera is open, and `view=mask` returns the mask.
-- [ ] The frozen frame and the mask of the Attunement are served as pictures;
+- [x] The frozen frame and the mask of the Attunement are served as pictures;
       `GET /api/spells` returns the name, color and pattern points of every
       spell of the model.
-- [ ] `uv run wand-infer serve --port 8123` listens on `127.0.0.1:8123` only.
-- [ ] An invalid `actions.yaml` makes `serve` exit with status 1 and a message
+- [x] `uv run wand-infer serve --port 8123` listens on `127.0.0.1:8123` only.
+- [x] An invalid `actions.yaml` makes `serve` exit with status 1 and a message
       with the file and key.
 
 **Implementation notes.**

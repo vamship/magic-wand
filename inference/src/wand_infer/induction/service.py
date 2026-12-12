@@ -77,7 +77,7 @@ class InductionService:
         self._attempt_id = 0
         state.update(Owner.INDUCTION_SERVICE, wand=None)
 
-    # --- Settings -----------------------------------------------------------
+    # --- Settings ------------------------------------------------------------
 
     def _write_settings(
         self,
@@ -113,7 +113,7 @@ class InductionService:
         vision = self._state.snapshot.settings.vision
         self._write_settings(vision, motion, "training", "motion")
 
-    # --- Wand shop ----------------------------------------------------------
+    # --- Wand shop -----------------------------------------------------------
 
     def wands(self) -> list[Wand]:
         return list(self._wands.wands)
@@ -133,7 +133,7 @@ class InductionService:
         self._state.update(Owner.INDUCTION_SERVICE, wand=wand.id)
         return wand
 
-    # --- Stages -------------------------------------------------------------
+    # --- Stages --------------------------------------------------------------
 
     def enter(self, stage: str) -> None:
         """Entering a stage starts it afresh."""
@@ -149,7 +149,7 @@ class InductionService:
         self.attunement.on_frame(output.detection)
         return self.training.on_frame(output.detection)
 
-    # --- Profiles -----------------------------------------------------------
+    # --- Profiles ------------------------------------------------------------
 
     def save_profile(self, name: str) -> Path:
         settings = self._state.snapshot.settings
@@ -171,7 +171,7 @@ class InductionService:
         )
         self.attunement.set_base(loaded.vision)
 
-    # --- Practice Hall ------------------------------------------------------
+    # --- Practice Hall -------------------------------------------------------
 
     def choose_practice(self, label: str | None) -> None:
         if label is not None and label not in self._spells:

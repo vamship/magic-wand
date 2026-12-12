@@ -200,7 +200,7 @@ def test_duplicate_wand_ids_are_refused(tmp_path):
         settings.load_wands(tmp_path)
 
 
-# --- labels and the shipped files ---------------------------------------------
+# --- labels and the shipped files --------------------------------------------
 
 
 def test_load_labels(tmp_path):

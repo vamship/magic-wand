@@ -184,7 +184,7 @@ def test_points_fit_the_unit_square_and_start_at_the_path_start():
     assert array[0][1] == pytest.approx(array[:, 1].max())
 
 
-# --- The mock model on the real patterns --------------------------------------
+# --- The mock model on the real patterns -------------------------------------
 
 
 @pytest.fixture(scope="module")

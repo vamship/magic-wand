@@ -23,6 +23,21 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", metavar="command")
     for name, summary in COMMANDS.items():
         command = subparsers.add_parser(name, help=summary, description=summary)
+        if name == "serve":
+            command.add_argument(
+                "--config",
+                type=Path,
+                default=None,
+                help="the configuration folder",
+            )
+            command.add_argument("--model", default=None, help="model id")
+            command.add_argument("--profile", default=None, help="profile name")
+            command.add_argument(
+                "--camera", type=int, default=None, help="camera index"
+            )
+            command.add_argument(
+                "--port", type=int, default=None, help="port to listen on"
+            )
         if name == "patterns":
             actions = command.add_subparsers(dest="action", metavar="action")
             build = actions.add_parser(
@@ -70,6 +85,57 @@ def patterns_build(training_data: Path, config: Path) -> int:
     return 0
 
 
+SHUTDOWN_GRACE_S = 2
+
+
+def serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from wand_core.settings import SettingsError
+    from wand_infer.app import (
+        create_application,
+        default_config_dir,
+        is_loopback,
+    )
+    from wand_infer.settings import load_inference_settings
+
+    config = args.config or default_config_dir()
+    try:
+        settings = load_inference_settings(config)
+        overrides = {}
+        if args.model:
+            overrides["model"] = args.model
+        if args.profile:
+            overrides["profile"] = args.profile
+        if overrides:
+            settings = settings.model_copy(update=overrides)
+        if args.camera is not None:
+            settings.camera.index = args.camera
+        if args.port is not None:
+            settings.server.port = args.port
+        app, _, _ = create_application(config, settings)
+    except (SettingsError, ValueError) as error:
+        print(f"Cannot start: {error}", file=sys.stderr)
+        return 1
+    server = settings.server
+    if not is_loopback(server.host):
+        print(
+            f"WARNING: the server listens on {server.host}, not only on "
+            "this computer. Anyone who can reach it can use the application "
+            "and see the camera.",
+            file=sys.stderr,
+        )
+    print(f"Open http://{server.host}:{server.port}/ in a browser.")
+    uvicorn.run(
+        app,
+        host=server.host,
+        port=server.port,
+        timeout_graceful_shutdown=SHUTDOWN_GRACE_S,
+        log_level="warning",
+    )
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -77,6 +143,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.print_help()
         return 0
     name = args.command
+    if name == "serve":
+        return serve(args)
     if name == "patterns" and getattr(args, "action", None) == "build":
         return patterns_build(args.training_data, args.config)
     if name == "patterns":

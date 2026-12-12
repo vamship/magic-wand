@@ -85,7 +85,7 @@ class CaptureEngine:
         self._mask: tuple[int, np.ndarray | None] | None = None
         self._raw: tuple[np.ndarray, float] | None = None
 
-    # --- Control -----------------------------------------------------------
+    # --- Control -------------------------------------------------------------
 
     @property
     def running(self) -> bool:
@@ -155,7 +155,7 @@ class CaptureEngine:
             thread.join()
         self._source.close()
 
-    # --- The live view -----------------------------------------------------
+    # --- The live view -------------------------------------------------------
 
     def wait_for_frame(
         self, view: str, after: int, timeout_s: float
@@ -190,7 +190,7 @@ class CaptureEngine:
             return None
         return raw[0].copy(), raw[1]
 
-    # --- The loop ----------------------------------------------------------
+    # --- The loop ------------------------------------------------------------
 
     def _loop(self) -> None:
         last_frame_at = self._clock()
