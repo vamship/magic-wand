@@ -113,7 +113,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-F1 | Inference package and tooling | Completed |
 | INF-A1 | Configuration | Completed |
 | INF-A2 | Spell book and mock model | Completed |
-| INF-A3 | Catalogs | In progress |
+| INF-A3 | Catalogs | Completed |
 | INF-A4 | Detector | Not started |
 | INF-A5 | Recognizer | Not started |
 | INF-A6 | Application state | Not started |
@@ -394,7 +394,7 @@ Run the command once on the repository's training data and commit the file.
 ### INF-A3 Catalogs
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A1, INF-A2
 - **Requirements**: R1.1, R1.2, R2.1
 - **Design**: ID 4.4
@@ -412,17 +412,17 @@ an unusable model carries the reason. Profiles are the files of
 
 **Acceptance criteria.**
 
-- [ ] A folder of synthetic classifiers (written by the test, in the format of
+- [x] A folder of synthetic classifiers (written by the test, in the format of
       `Lib` 13) lists each with the right family, id, labels and accuracy.
-- [ ] A classifier with an unknown format version, one with normalization
+- [x] A classifier with an unknown format version, one with normalization
       settings that differ from the library's, and one with a missing model
       file are each listed as unusable, with different, readable reasons; they
       do not stop the listing.
-- [ ] The mock is listed first, usable and marked as a mock, with a models
+- [x] The mock is listed first, usable and marked as a mock, with a models
       folder that does not exist and with one that does.
-- [ ] Profiles list by name from a temporary config folder; a folder with no
+- [x] Profiles list by name from a temporary config folder; a folder with no
       profiles gives an empty list.
-- [ ] A camera listing is read once, and again only after a refresh (tested
+- [x] A camera listing is read once, and again only after a refresh (tested
       with a fake lister that counts calls).
 
 ### INF-A4 Detector
