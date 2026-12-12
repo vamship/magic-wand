@@ -120,7 +120,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A7 | Action trigger | Completed |
 | INF-A8 | Capture engine | Completed |
 | INF-A9 | Attunement | Completed |
-| INF-A10 | Training Ground | In progress |
+| INF-A10 | Training Ground | Completed |
 | INF-A11 | Induction service | Not started |
 | INF-A12 | Run service | Not started |
 | INF-A13 | Application server | Not started |
@@ -639,7 +639,7 @@ the state, in the voice of `Req` R7.2.
 ### INF-A10 Training Ground
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A6, INF-A8
 - **Requirements**: R4.1 to R4.5, N5
 - **Design**: ID 3.4, 4.5
@@ -666,18 +666,18 @@ wand was not found.
 
 **Acceptance criteria.**
 
-- [ ] The orb is at the center during Still, and its speed in Follow rises from
+- [x] The orb is at the center during Still, and its speed in Follow rises from
       about 0.3 to about 1.2 frame-heights per second (measured on its
       positions, within 20%); it stays inside the view.
-- [ ] Synthetic tip positions that rest on the orb complete Still after three
+- [x] Synthetic tip positions that rest on the orb complete Still after three
       seconds of frame time; leaving the orb for more than half a second
       restarts the collection.
-- [ ] Synthetic positions that follow the orb complete Follow; positions that
+- [x] Synthetic positions that follow the orb complete Follow; positions that
       ignore it end it with the escaped message and allow a repeat; no tip for
       two seconds gives the not-found message.
-- [ ] The motion settings in the state equal the library's calibrator's on the
+- [x] The motion settings in the state equal the library's calibrator's on the
       same two speed lists.
-- [ ] The tip is flipped to view coordinates when the view is mirrored, and
+- [x] The tip is flipped to view coordinates when the view is mirrored, and
       the orb is given in view coordinates.
 
 ### INF-A11 Induction service
