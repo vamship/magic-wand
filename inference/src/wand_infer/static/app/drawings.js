@@ -51,13 +51,3 @@ export function makeSeeds(count = 60, random = Math.random) {
     2 + random() * 4,
   ]);
 }
-
-// The guide line in pixels, from the reading's line in view fractions.
-export function lineInPixels(line, width, height) {
-  return {
-    x0: line.x0 * width,
-    y0: line.y0 * height,
-    x1: line.x1 * width,
-    y1: line.y1 * height,
-  };
-}

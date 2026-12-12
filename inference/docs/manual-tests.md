@@ -84,31 +84,25 @@ The results table is empty until the checklist has been run by hand.
   Expect: The ranges narrow and the red region goes. For an object that is
   exactly the same color, it says to pose again.
 
-### The Training Ground
+### The Bonding
 
-- **4.1** Press Continue, then Begin. Hold the tip on the resting orb.
-  Expect: The orb glows brighter while the tip is on it; the ring fills over
-  three seconds; moving away for more than half a second empties it.
+- **4.1** Press Continue, then Begin. Hold the wand still.
+  Expect: The ring fills over about three and a half seconds and glows while
+  the wand is seen; "Hold your wand still".
 
-- **4.2** Follow the orb as it travels.
-  Expect: A line is drawn on the view and a message says to follow the orb
-  along it. The orb moves side to side for about seven seconds, glides to the
-  middle and rests for three or four seconds (the next line is drawn and the
-  message says to get ready), then moves up and down along it, faster over
-  time; the ring fills over about eighteen seconds. The glow stays on while
-  the tip is within a good hand's width of the orb.
+- **4.2** Move the wand in any pattern you like (a circle, side to side, a
+  scribble).
+  Expect: The message changes to move the wand any way you like; the ring
+  fills over about five and a half seconds.
 
-- **4.2a** Hold the wand in view after the follow.
-  Expect: The ring fills over two seconds (Bond); covering the ball for a
-  second says "I lost your wand" and empties it.
-
-- **4.3** Repeat the step ignoring the orb.
-  Expect: "The orb escaped!" and a Try again button.
+- **4.3** Repeat, but hold the wand still during the second step.
+  Expect: A message that the movement was not clear, and a Try again button
+  that repeats only the moving.
 
 - **4.4** Hide the wand for three seconds during a step.
   Expect: "I cannot see your wand" and a Try again button.
 
-- **4.5** Finish the training. Save a profile with a good name, then with the
+- **4.5** Finish the bonding. Save a profile with a good name, then with the
   name `../x`.
   Expect: The first is kept; the second is refused with a reason. Steadiness
   and swiftness are shown.
@@ -202,7 +196,7 @@ The results table is empty until the checklist has been run by hand.
 | 1.1 to 1.3 | | |
 | 2.1 to 2.2 | | |
 | 3.1 to 3.7 | | |
-| 4.1 to 4.5 (with 4.2a) | | |
+| 4.1 to 4.5 | | |
 | 5.1 to 5.4 | | |
 | 6.1 to 6.7 | | |
 | 7.1 to 7.2 | | |

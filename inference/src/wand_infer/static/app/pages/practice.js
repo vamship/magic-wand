@@ -75,9 +75,13 @@ export function Strictness({ state, notify }) {
 
 export function Practice({ state, store, notify }) {
   const [spells, setSpells] = useState([]);
+  // Asked for again when the model, or the number of its spells, changes.
   useEffect(() => {
-    api.get("/api/spells").then(setSpells).catch((e) => notify(e.message));
-  }, [state.model.id]);
+    api
+      .get("/api/spells")
+      .then(setSpells)
+      .catch((error) => notify(error.message));
+  }, [state.model.id, state.model.labels.length]);
 
   const chosen = state.practice.chosen;
   const attempt = state.practice.attempt;
@@ -122,6 +126,8 @@ export function Practice({ state, store, notify }) {
       <div class="side-column">
         <p class="muted">Draw freely, or choose a spell to follow its
           guide. No spell is cast here.</p>
+        ${spells.length === 0 &&
+        html`<p class="muted">No spells to show yet.</p>`}
         <ul class="spells">
           ${spells.map(
             (s) => html`<li><button

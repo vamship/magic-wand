@@ -149,14 +149,14 @@ def test_practice_records_the_chosen_spell_and_the_favored_one(rig):
         service.choose_practice("nothing")
 
 
-def test_the_frame_hook_feeds_the_stages_and_returns_the_orb(rig):
+def test_the_frame_hook_feeds_the_stages(rig):
     state, service, _ = rig
     detection = TipDetection(0.0, True, 0.5, 0.5, 0.04)
     output = SimpleNamespace(detection=detection)
     assert service.on_frame(output) is None  # training not started
     service.training.start()
-    extra = service.on_frame(output)
-    assert extra["orb"]["glow"] is True
+    service.on_frame(output)
+    assert state.snapshot.training.on_target  # the wand is seen
 
 
 def test_entering_a_stage_starts_it_afresh(rig):

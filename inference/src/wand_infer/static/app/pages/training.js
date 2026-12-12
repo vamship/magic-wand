@@ -1,7 +1,6 @@
-// The Training Ground: motion calibration told as following an orb. The
-// orb rests (hold the tip on it), then travels along a line (follow it), then
-// the wand is held in view (the bond). At the end the two readings are shown
-// and a profile can be saved.
+// The Bonding: motion calibration told as bonding with the wand. Hold the
+// wand still, then move it any way you like. At the end the two readings are
+// shown and a profile can be saved.
 
 import { useState } from "preact/hooks";
 
@@ -9,7 +8,6 @@ import { api } from "../api.js";
 import { html } from "../html.js";
 import { Orb } from "../icons.js";
 import { LiveView } from "../live.js";
-import { OrbLayer } from "../orb.js";
 import { playSound } from "../sound.js";
 
 const RADIUS = 52;
@@ -84,16 +82,17 @@ export function TrainingGround({ state, store, notify }) {
   }
 
   return html`<section class="scroll">
-    <h1 class="stage-title"><${Orb} size=${48} /> The Training Ground</h1>
+    <h1 class="stage-title"><${Orb} size=${48} /> The Bonding</h1>
     <div class="attune">
       <div class="view-column">
-        <${LiveView}><${OrbLayer} store=${store} /><//>
+        <${LiveView} />
       </div>
       <div class="side-column">
         <${Ring} progress=${training.progress} glow=${training.onTarget} />
         <p class="guidance" aria-live="polite">
           ${waiting
-            ? "Hold your wand up. When you are ready, begin."
+            ? "Hold your wand up and begin. First keep it still, then " +
+              "move it any way you like."
             : training.message}
         </p>
         ${training.failed &&

@@ -1,11 +1,12 @@
 """The whole journey without a camera or a browser (INF-V1).
 
 A fake camera draws the disc where the story needs it: held up, clicked on,
-held still, following the orb, and drawing the spell patterns. The
+held still, waving, and drawing the spell patterns. The
 application runs behind the test client with the mock model.
 """
 
 import json
+import math
 import shutil
 import sys
 import threading
@@ -37,7 +38,6 @@ class FakeCamera(FrameSource):
 
     def __init__(self):
         self.mode = "static"
-        self.orb = None
         self.script = deque()
         self.frames = []
         self.record = False
@@ -63,9 +63,9 @@ class FakeCamera(FrameSource):
         with self._lock:
             if self.script:
                 center = self.script.popleft()
-            elif self.mode == "orb" and self.orb:
-                # The view is mirrored: the camera sees the orb's x flipped.
-                center = (1.0 - self.orb["x"], self.orb["y"])
+            elif self.mode == "wave":
+                phase = 2 * math.pi * 1.5 * self._count / FPS  # 1.5 sweeps/s
+                center = (0.5 + 0.25 * math.sin(phase), 0.5)
             else:
                 center = CENTER
         image = render_frame(self._style, center)
@@ -151,9 +151,6 @@ def test_the_whole_journey_with_the_mock_model(journey):
     assert not snapshot.journey.active
     post(client, "/api/journey/begin")
     assert state.snapshot.journey.stage is Stage.WAND_SHOP
-    run.engine.add_motion_listener(
-        lambda reading: setattr(camera, "orb", reading.get("orb"))
-    )
 
     # The Wand Shop.
     wands = client.get("/api/wands").json()
@@ -202,13 +199,13 @@ def test_the_whole_journey_with_the_mock_model(journey):
     post(client, "/api/journey/advance")
     assert state.snapshot.journey.stage is Stage.TRAINING_GROUND
 
-    # The Training Ground: hold still on the orb, then follow it.
-    camera.mode = "orb"
+    # The Bonding: hold still, then move the wand any way.
     post(client, "/api/training/start")
     wait_for(
-        lambda: state.snapshot.training.step.value in ("done", "follow"),
+        lambda: state.snapshot.training.step.value == "wave",
         "the still step",
     )
+    camera.mode = "wave"
     wait_for(
         lambda: state.snapshot.training.step.value == "done",
         "the training to finish",

@@ -98,9 +98,10 @@ application, so the two behave alike.
   component can read it, each field has one writer, and the Web UI is updated
   from it.
 - **Run Service**: lists cameras, models, profiles and wands; begins and ends
-  the journey (loads the model; the camera is already open, see 4.4); pauses and resumes
-  casting; sends each gesture's prediction to the right place for the stage.
-- **Induction Service**: the Wand Shop, the Attunement, the Training Ground
+  the journey (loads the model; the camera is already open, see 4.4);
+  pauses and resumes casting; sends each gesture's prediction to the right
+  place for the stage.
+- **Induction Service**: the Wand Shop, the Attunement, the Bonding
   and the Practice Hall. It owns the settings that the induction produces.
 - **Capture Engine**: owns the camera and the frame loop. It runs the
   **Detector** on every frame.
@@ -126,7 +127,7 @@ collection engine.
 ### 3.1 The journey
 
 ```text
- Gate --> Wand Shop --> Attunement --> Training Ground --> Practice Hall
+ Gate --> Wand Shop --> Attunement --> Bonding --> Practice Hall
   |                                                            |  ^
   | returning wizard: saved profile --------------------------+  | continue
   |                                                               v
@@ -138,7 +139,7 @@ collection engine.
 | Gate | Choose camera and model, or a saved profile | Camera, model |
 | Wand Shop | Choose a wand | Starting vision settings |
 | Attunement | Pose, click on the ball, confirm live | Vision settings |
-| Training Ground | Hold the tip on a still orb, follow a moving one | Motion |
+| Bonding | Hold the wand still, then move it any way | Motion |
 | Practice Hall | Draw freely, study patterns, set strictness | Strictness |
 | Spell Chamber | Cast spells; recognized ones show and act | Results |
 
@@ -157,7 +158,7 @@ collection engine.
 
 The stages are the values of the state's Journey field. The Capture Engine
 works in one of two modes: **track**, in which the segmenter is off and only
-the tip is followed (Gate, Wand Shop, Attunement, Training Ground, and a
+the tip is followed (Gate, Wand Shop, Attunement, Bonding, and a
 paused Spell Chamber), and **detect**, in which gestures are cut and sent to
 the Recognizer (Practice Hall and Spell Chamber).
 
@@ -201,7 +202,7 @@ the Recognizer (Practice Hall and Spell Chamber).
  POSE        FIND                 TUNE                  DONE
  live view,  frosted still        mask over the still:  meter full
  countdown   picture; tap or      ball green, others    continue to the
- "pose"  --> drag over the    --> red; click to add --> Training Ground
+ "pose"  --> drag over the    --> red; click to add --> Bonding
              tiles of the wand    or to drop
              (5 tiles)            (5 clicks)
 ```
@@ -255,54 +256,41 @@ the Recognizer (Practice Hall and Spell Chamber).
 
 5. A new pose discards the picks and the clicks and returns to Pose.
 6. When the meter is full, the settings are final for the induction and the
-   wizard continues. Live detection is not tested here: the Bond step of the
-   Training Ground does it (`ID` 3.4).
+   wizard continues. Live detection is not tested here; the Bonding measures
+   movement (`ID` 3.4).
 
-### 3.4 The Training Ground
+### 3.4 The Bonding
 
 ```text
- STILL                  FOLLOW                          BOND
- orb rests in the  -->  orb moves along a line: side-   hold the wand in
- middle; tip held       to-side, then up and down;  --> view 2 s, found in
- on it for 3 s          tip follows                     90% of frames
- -> idle speeds         -> moving speeds                -> steady detection
-                 \            /
-                  v          v
+ STILL                       WAVE
+ hold the wand still    -->  move the wand any way you like
+ for 3 s -> idle speeds      for 5 s -> moving speeds
+                 \             /
+                  v           v
         library's motion calibrator --> motion settings
 ```
 
-1. **Still.** An orb rests at the center of the view. While the tip is within
-   0.12 frame-heights of it, the engine's tip positions are collected. Leaving
-   for more than half a second discards what was collected; the step ends
-   after three seconds of steady collection. The speeds of these positions give
-   the idle measurement.
-2. **Follow.** A guide line is drawn on the view and a message tells the
-   wizard to follow the orb along it. The orb first moves from side to side
-   along a horizontal line through the middle of the view, then up and down
-   along a vertical one, each for 7 seconds after a short wait. Between the
-   lines the orb glides to the middle and rests for 3.5 seconds, with the
-   next line already drawn, so the wizard can move the wand across; nothing
-   is measured then (17.5 seconds in all). Its speed rises from about 0.2 to about 0.8 frame-heights per second
-   over the whole follow, as it did before, so the wizard's speeds cover idle
-   to a brisk gesture. The tip positions are collected throughout. The step
-   succeeds if the tip was within 0.35 frame-heights of the orb for at least
-   40% of the time (the tolerance is generous, as the orb is hard to follow
-   exactly); otherwise it reports that the orb escaped and can be
-   repeated.
+As in the data collection application, there are two measurements and no
+orb or path. The page shows the live view, a progress ring, the instruction
+and whether the wand is seen.
+
+1. **Still.** The wizard is asked to hold the wand still where the camera
+   sees it. The first half second is dropped (the wizard is getting ready),
+   and the tip detections of the next three seconds are collected. The speeds
+   of these give the idle measurement.
+2. **Wave.** The wizard is asked to move the wand any way they like. After the
+   same short wait, the tip detections of five seconds are collected. They
+   give the moving measurement.
 3. The two measurements go to the library's motion calibrator, which proposes
-   the motion settings. They become the induction's motion settings, and the
-   page shows them as two readings in the story's words: steadiness (from the
-   idle speed) and swiftness (from the start speed).
-4. **Bond.** The wizard is asked to hold the wand in view. The step is full
-   when the tip is found in 90% of frames for two seconds in a row; a lapse
-   (a drop below 90% over at least ten frames) restarts it. It does not
-   change any settings. A percentage shows its progress.
-5. The orb's position is computed by the Induction Service, once per frame,
-   and sent with the motion reading, so that the page draws exactly the orb
-   the service compares with. Orb positions are in view coordinates (what the
-   wizard sees); the tip is flipped to view coordinates when the view is
-   mirrored. The guide line is part of the training reading, as two end
-   points per leg, in the same coordinates.
+   the motion settings. If there are too few readings, or the movement is not
+   clearly faster than the noise (too few strokes), the step reports why and
+   can be repeated (the waving, not the stillness). The settings become the
+   induction's motion settings, and the page shows them as two readings in
+   the story's words: steadiness (from the idle speed) and swiftness (from the
+   typical moving speed).
+4. If the tip is not found for two seconds during a step, the step stops and
+   says it cannot see the wand. Training again after it is done starts from
+   the stillness.
 
 ## 4. Component Details
 
@@ -313,7 +301,7 @@ exchanges with the others.
 
 **What it does.** It is everything the user sees and touches. It holds no rules
 of its own. It sends commands to the Application Server, shows what the
-Application State says, draws the orb, the trail, the guide and the effects,
+Application State says, draws the trail, the guide and the effects,
 and plays the sounds.
 
 **How it works.**
@@ -324,7 +312,7 @@ and plays the sounds.
 - **Data flow.** It keeps the latest state snapshot and renders from it. A
   user action is an HTTP request whose response says only whether it was
   accepted; the effect shows up in the next snapshot. The live video, the
-  `motion` readings (with the orb, when there is one) and the `action` events
+  `motion` readings and the `action` events
   arrive as streams.
 - **Theme.** A dark, candle-lit look.
 
@@ -359,11 +347,11 @@ and plays the sounds.
     frosted still picture with its hint, tapping and
     dragging over its tiles, the green and red regions over the still
     picture, sparks at clicks (gold for the ball, red for a region dropped),
-    the meter with its three parts named in the story's words (Found, Alone,
-    Bond), the guidance text and the Pose again button.
-  - **Training Ground**: the live view with the orb (glowing brighter while
-    the tip is on it), a progress ring for the step, the step's instruction,
-    and, at the end, the two readings and the box to save a profile.
+    the meter with its two parts named in the story's words (Found, Alone),
+    the guidance text and the Pose again button.
+  - **Bonding**: the live view, a progress ring for the step (brighter while
+    the wand is seen), the step's instruction, and, at the end, the two
+    readings and the box to save a profile.
   - **Practice Hall**: the live view with the glowing trail, the list of
     spells (each with its sigil), the guide pattern of the chosen spell, the
     confidence of the last attempt at it, the strictness slider with the
@@ -464,7 +452,7 @@ it.
 - **Attunement**: the phase, the clicks made, the three parts of the meter,
   the guidance text and whether a mask is available. Owner: Induction
   Service.
-- **Training**: the step, its progress, whether the tip is on the orb, the
+- **Training**: the step, its progress, whether the tip is seen, the
   outcome of the last step and the two readings. Owner: Induction Service.
 - **Practice**: the chosen spell and the last attempt (the confidence given
   to the chosen spell and the spell the classifier favored). Owner:
@@ -532,7 +520,7 @@ state.
 
 ### 4.5 Induction Service
 
-**What it does.** It runs the Wand Shop, the Attunement, the Training Ground
+**What it does.** It runs the Wand Shop, the Attunement, the Bonding
 and the Practice Hall, and owns the settings they produce.
 
 **How it works.**
@@ -552,12 +540,9 @@ and the Practice Hall, and owns the settings they produce.
   state and returns the mask with the green and red regions. Clicks arrive in
   view coordinates and are flipped to camera coordinates when the view is
   mirrored. It counts the picked tiles and the clicks for Found and Alone.
-- **Training Ground.** As section 3.4. It computes the orb's position for each
-  frame from the time since the step began, watches the engine's tip
-  detections, collects the positions, and passes the speeds of the two
-  measurements to the library's motion calibrator. It adds the orb and the
-  guide line to each motion reading. In the Bond step it watches the tip
-  detections to keep the Bond part.
+- **Bonding.** As section 3.4. It watches the engine's tip detections,
+  collects those of the two steps and passes them to the library's motion
+  calibrator.
 - **Profiles.** It saves the vision and motion settings in force as a profile
   through the library, in the format data collection reads (R4.6), and loads
   a profile into the settings. It refuses a name that holds a path.
@@ -586,7 +571,7 @@ view.
   the Detector; draw the annotations (tip marker, motion state) or the
   detection mask; publish the picture as the latest frame, mirrored left to
   right when `mirrorPreview` is set; publish the `motion` reading, with the
-  tip's position and, in the Training Ground, the orb; hand a finished gesture
+  tip's position; hand a finished gesture
   to the Recognizer or a discard reason to the Run Service. Only the
   published picture is mirrored. Positions reach the Detector as the camera
   saw them (R6.9).
@@ -702,7 +687,7 @@ its fields to the state and sends events to the Application Server.
 | Event | Carries |
 |---|---|
 | `state` | The whole Application State snapshot, on connect and on change |
-| `motion` | Tip position, speed, moving or idle, thresholds, orb (a stream) |
+| `motion` | Tip position, speed, moving or idle, thresholds (a stream) |
 | `action` | Result id, kind, spell, confidence, effect, color, text, sound |
 
 ### 5.2 HTTP interface
@@ -863,10 +848,10 @@ its id.
   the wand's give a meter that fills with clicks on the disc, stays low with
   clicks elsewhere, reports another matching region, and needs the live check;
   a new pose resets it.
-- **Training Ground**: synthetic tip positions that rest on the orb, follow
-  it, and ignore it give completion, the repeat message and the escaped orb;
-  the motion settings equal the library's calibrator's on the same speeds;
-  the orb is in view coordinates and the tip is flipped when mirrored.
+- **Bonding**: synthetic tip positions that rest and then move in any
+  pattern give completion; resting through the second step gives the repeat
+  message; the motion settings equal the library's calibrator's on the same
+  detections.
 - **Profiles**: a saved profile loads back to the same settings and is read
   by data collection's loader; a name with a path is refused.
 - **Engine and journey**: a fake frame source drives begin, each stage, going

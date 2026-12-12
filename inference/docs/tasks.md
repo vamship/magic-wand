@@ -140,6 +140,8 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A17 | Training with a guide line and the Bond | Completed |
 | INF-U9 | Attunement page: found and alone | Completed |
 | INF-U10 | Training page: guide line and Bond | Completed |
+| INF-A18 | Bonding | Not started |
+| INF-U11 | Bonding page | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -163,6 +165,8 @@ Dependencies, in the order work can start:
  INF-A10 --> INF-A17
  INF-U8, INF-A16 --> INF-U9
  INF-U4, INF-A17 --> INF-U10
+ INF-A17 --> INF-A18
+ INF-U10, INF-A18 --> INF-U11
  INF-A13, INF-A14 --> INF-V1
  INF-U2 to INF-U7, INF-V1 --> INF-V2
  INF-V2, TR-V2 (a trained model) --> INF-V3
@@ -176,7 +180,7 @@ Dependencies, in the order work can start:
 | 3.1 The journey | INF-A11, INF-A12, INF-U1 |
 | 3.2 Recognizing a gesture | INF-A4, INF-A5, INF-A7, INF-A8, INF-A12 |
 | 3.3 The Attunement | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
-| 3.4 The Training Ground | INF-A10, INF-U4, INF-A17, INF-U10 |
+| 3.4 The Bonding | INF-A10, INF-U4, INF-A17, INF-U10, INF-A18, INF-U11 |
 | 4.1 Web UI | INF-U1 to INF-U7 |
 | 4.2 Application server | INF-A13 |
 | 4.3 Application state | INF-A6 |
@@ -197,7 +201,7 @@ Dependencies, in the order work can start:
 | R1 | INF-A3, INF-A12, INF-U2 |
 | R2 | INF-A1, INF-A11, INF-U2 |
 | R3 | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
-| R4 | INF-A10, INF-A11, INF-U4, INF-A17, INF-U10 |
+| R4 | INF-A10, INF-A11, INF-U4, INF-A17, INF-U10, INF-A18, INF-U11 |
 | R5 | INF-A2, INF-A11, INF-U5 |
 | R6 | INF-A7, INF-A8, INF-A12, INF-U6, INF-U7 |
 | R7 | INF-U1 to INF-U7 |
@@ -1245,6 +1249,51 @@ its percentage.
 - [x] The message is shown during the follow.
 - [x] The Bond step shows its percentage and the Continue button follows it.
 - [x] The page is checked once with a camera and the wand.
+
+### INF-A18 Bonding
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A17
+- **Requirements**: R4.1 to R4.6
+- **Design**: ID 3.4
+
+**Description.** Replace the Training Ground of INF-A10 and INF-A17 with the
+Bonding of `ID` 3.4, as in the data collection application: hold still for
+three seconds, then move the wand in any pattern for five, the first half
+second of each dropped, and give the two sets of detections to the library's
+motion calibrator. No orb, guide line or Bond step. The steps are Still and
+Wave; a failed Wave can be repeated, and training again after it is done
+starts from the Still.
+
+**Acceptance criteria.**
+
+- [ ] Detections held still and then moved in any pattern complete the
+      bonding, and the motion settings are the calibrator's on the same
+      detections.
+- [ ] Holding still through the Wave gives the repeat message and the Wave
+      can be repeated on its own.
+- [ ] No tip for two seconds stops the step with the "cannot see" message.
+- [ ] The state has no orb, line or Bond step, and the journey test is
+      updated.
+
+### INF-U11 Bonding page
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-U10, INF-A18
+- **Requirements**: R4.3, R4.5, R4.6
+- **Design**: ID 3.4, 4.1
+
+**Description.** Rename the stage and its page to the Bonding, remove the orb
+layer, and show the live view, the progress ring, the instruction for each
+step and, at the end, the two readings and the box to save a profile.
+
+**Acceptance criteria.**
+
+- [ ] The page and the stage's star are named Bonding.
+- [ ] The instruction changes from keeping still to moving the wand any way.
+- [ ] The page is checked once with a camera and the wand.
 
 ## 9. Verification tasks
 

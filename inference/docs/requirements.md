@@ -11,8 +11,9 @@ it, and which requirement IDs the design and task documents refer to.
 
 The inference application (`wand-infer`) recognizes spells live, and presents
 itself as the induction of a wizard. The wizard chooses a wand, shows it to
-the camera so that the application learns its color, trains by following a
-glowing orb so that the application learns how the wand rests and moves,
+the camera so that the application learns its color, bonds with it by
+holding it still and then moving it so that the application learns how the
+wand rests and moves,
 practices, and then casts spells. Induction is the calibration, told as a
 story. Casting is the pipeline of `docs/architecture.md` section 2.1: the
 application finds the wand, cuts its motion into gestures, classifies each
@@ -36,14 +37,12 @@ threshold, calibration, idle, motion, model id and others) are defined in
 
 - **Induction**: the sequence of stages that calibrates the application for
   one wizard, one wand and one camera and room: the Wand Shop, the Attunement,
-  the Training Ground and the Practice Hall.
+  the Bonding and the Practice Hall.
 - **Stage**: one step of the journey. The stages are the Gate (setup), the
-  Wand Shop, the Attunement, the Training Ground, the Practice Hall and the
+  Wand Shop, the Attunement, the Bonding, the Practice Hall and the
   Spell Chamber (casting).
 - **Wand**: a choice in the Wand Shop. Each wand is a ball of one color and
   gives the starting vision settings for that color.
-- **Orb**: a glowing object drawn on the live view that the wizard follows
-  with the wand in the Training Ground.
 - **Spell pattern**: the reference path of a spell, shown as a guide.
 - **Strictness**: a setting from lenient to strict that sets the confidence
   threshold. A stricter setting ignores more gestures and gives fewer false
@@ -69,7 +68,7 @@ threshold, calibration, idle, motion, model id and others) are defined in
   chosen: unknown format, unreadable files, or normalization settings or
   version that differ from the library's.
 - R1.3 The user can instead choose a saved profile, which skips the Wand Shop,
-  the Attunement and the Training Ground and goes to the Practice Hall.
+  the Attunement and the Bonding and goes to the Practice Hall.
 - R1.4 Defaults for the camera, model and profile can be set in the
   configuration or on the command line.
 - R1.5 The application reports the mode (resolution and frame rate) the
@@ -111,28 +110,19 @@ threshold, calibration, idle, motion, model id and others) are defined in
 - R3.6 A meter of two parts, the wand found and the wand alone, fills as the
   calibration becomes good. The attunement is complete when the meter is full,
   and the wizard cannot go on before. The attunement does not test live
-  detection; that is part of the Training Ground (R4.2).
+  detection; the Bonding measures the wand's movement (R4).
 - R3.7 The wizard can pose again at any time, which discards the picks and
   clicks.
 - R3.8 The result is vision settings, derived by the shared color calibrator.
 
-### R4. The Training Ground (motion calibration)
-- R4.1 The wizard is asked to hold the wand's tip on an orb that stays still.
-  The application measures how still the tip is. The step ends when enough
-  steady time has been measured.
-- R4.2 The orb then moves along a line shown on the view, first from side to
-  side and then up and down, at the speeds of the earlier design (from slow to
-  brisk), and the wizard follows it with the wand. Between the two lines the
-  orb rests for a few seconds so that the wizard can move across, and the
-  tip need only be near the orb, not exactly on it. A message tells the wizard
-  to track the orb along the line. The application measures the tip's speed.
-  The step ends when the wand has followed the orb for long enough.
-- R4.2a A last step, the Bond, asks the wizard to hold the wand in view: it
-  is complete when the tip is found in 90% of frames for two seconds in a
-  row. A lapse restarts it, and a percentage shows how far it is.
-- R4.3 The wizard sees how well they follow the orb (for example the orb
-  glowing brighter while the tip is on it) and the progress of each step.
-- R4.4 A step that cannot finish (no wand found, or too little following) says
+### R4. The Bonding (motion calibration)
+- R4.1 The wizard is asked to hold the wand still for a few seconds. The
+  application measures how still the tip is.
+- R4.2 The wizard is then asked to move the wand for a few seconds, in any
+  pattern they like. The application measures the tip's speed. No orb or path
+  is shown, and no particular movement is asked for.
+- R4.3 The wizard sees the progress of each step and whether the wand is seen.
+- R4.4 A step that cannot finish (no wand found, or too little movement) says
   why and can be repeated.
 - R4.5 The result is motion settings, derived by the shared motion
   calibrator, and shown to the wizard in the story's words.
@@ -227,8 +217,8 @@ threshold, calibration, idle, motion, model id and others) are defined in
   detection itself waits to be sure the gesture ended (`endHoldS`) is not
   counted.
 - N3. **Frame rate**: processing keeps up with a camera delivering 640x480 at
-  30 frames per second on a typical laptop, and the live view and the orb
-  run at that rate.
+  30 frames per second on a typical laptop, and the live view
+  runs at that rate.
 - N4. **Platform**: macOS and Linux. Windows is best effort and untested.
 - N5. **Offline testability**: the pipeline and every stage can be tested with
   video files, synthetic frames and positions, and a fake classifier, with no

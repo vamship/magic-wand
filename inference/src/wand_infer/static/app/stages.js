@@ -5,7 +5,7 @@ export const STAGES = [
   { id: "gate", name: "Gate", story: "The Gate" },
   { id: "wand_shop", name: "Wand Shop", story: "Choose your wand" },
   { id: "attunement", name: "Attunement", story: "Attune your wand" },
-  { id: "training_ground", name: "Training Ground", story: "Train" },
+  { id: "training_ground", name: "Bonding", story: "Bond with your wand" },
   { id: "practice_hall", name: "Practice Hall", story: "Practice" },
   { id: "spell_chamber", name: "Spell Chamber", story: "Cast spells" },
 ];

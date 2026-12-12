@@ -145,7 +145,7 @@ class InductionService:
             self.choose_practice(None)
 
     def on_frame(self, output: DetectorOutput) -> dict[str, Any] | None:
-        """The engine's frame hook: feeds the stages, returns the orb."""
+        """The engine's frame hook: feeds the stages."""
         self.attunement.on_frame(output.detection)
         return self.training.on_frame(output.detection)
 

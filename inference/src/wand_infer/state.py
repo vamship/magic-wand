@@ -57,8 +57,7 @@ class AttunementPhase(str, Enum):
 class TrainingStep(str, Enum):
     IDLE = "idle"
     STILL = "still"
-    FOLLOW = "follow"
-    BOND = "bond"
+    WAVE = "wave"
     DONE = "done"
 
 
@@ -164,7 +163,7 @@ class AttunementState:
 
 @dataclass(frozen=True)
 class TrainingState:
-    """The Training Ground's step and its readings (design section 3.4)."""
+    """The Bonding's step and its readings (design section 3.4)."""
 
     step: TrainingStep = TrainingStep.IDLE
     progress: float = 0.0
