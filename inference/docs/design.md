@@ -249,11 +249,11 @@ the Recognizer (Practice Hall and Spell Chamber).
    after three seconds of steady collection. The speeds of these positions give
    the idle measurement.
 2. **Follow.** The orb travels along a smooth closed curve over most of the
-   view, for 14 seconds. Its speed rises from about 0.3 to about 1.2
-   frame-heights per second, so the wizard's speeds cover idle to a fast
-   gesture. The tip positions are collected throughout. The step succeeds if
-   the tip was within 0.15 frame-heights of the orb for at least 60% of the
-   time; otherwise it reports that the orb escaped and can be repeated.
+   view, for 14 seconds after a short wait. Its speed rises from about 0.2 to
+   about 0.8 frame-heights per second, so the wizard's speeds cover idle to a
+   brisk gesture. The tip positions are collected throughout. The step
+   succeeds if the tip was within 0.22 frame-heights of the orb for at least
+   50% of the time; otherwise it reports that the orb escaped and can be repeated.
 3. The two measurements go to the library's motion calibrator, which proposes
    the motion settings. They become the induction's motion settings, and the
    page shows them as two readings in the story's words: steadiness (from the

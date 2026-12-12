@@ -75,8 +75,8 @@ def speed_of_path(path, start, end):
 
 def test_the_orb_speed_rises_and_the_orb_stays_inside_the_view():
     path = OrbPath(ASPECT)
-    assert 0.3 <= speed_of_path(path, 0.0, 1.6) <= 0.42
-    assert 1.05 <= speed_of_path(path, FOLLOW_S - 1.6, FOLLOW_S) <= 1.25
+    assert 0.2 <= speed_of_path(path, 0.0, 2.0) <= 0.3
+    assert 0.7 <= speed_of_path(path, FOLLOW_S - 2.0, FOLLOW_S) <= 0.9
     points = np.array([path.at(t) for t in np.arange(0, FOLLOW_S, 0.01)])
     assert points.min() > 0.05 and points.max() < 0.95
     assert path.at(0.0) == pytest.approx(path.at(-3.0))  # before it starts

@@ -32,17 +32,17 @@ from wand_infer.state import (
 )
 
 STILL_ON_TARGET_FH = 0.12  # frame-heights
-FOLLOW_ON_TARGET_FH = 0.15
+FOLLOW_ON_TARGET_FH = 0.22
 STILL_HOLD_S = 3.0
 STILL_LOSS_S = 0.5  # off the orb for longer than this restarts the hold
 NOT_FOUND_S = 2.0
-READY_S = 1.5  # the orb waits before it starts to move
+READY_S = 2.5  # the orb waits before it starts to move
 FOLLOW_S = 14.0
-FOLLOW_MIN_ON_TARGET = 0.6
-START_SPEED = 0.3  # frame-heights per second
-END_SPEED = 1.2
-STROKE_PERIOD_S = 1.6
-STROKE_DEPTH = 0.35  # the speed swings by this fraction, so there are strokes
+FOLLOW_MIN_ON_TARGET = 0.5
+START_SPEED = 0.2  # frame-heights per second
+END_SPEED = 0.8
+STROKE_PERIOD_S = 2.0
+STROKE_DEPTH = 0.3  # the speed swings by this fraction, so there are strokes
 CENTER = (0.5, 0.5)
 STEADINESS_SCALE = 0.25  # idle speed that gives a steadiness of 0
 SWIFTNESS_SCALE = 2.0  # typical gesture speed that gives a swiftness of 1
