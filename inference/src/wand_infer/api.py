@@ -74,12 +74,24 @@ def _jpeg(image: np.ndarray | None, what: str) -> Response:
     return Response(data.tobytes(), media_type="image/jpeg", headers=headers)
 
 
+def _as_seen(pattern, mirror: bool):
+    """The pattern's points as the wizard sees them: the view is mirrored,
+    so a pattern drawn in camera coordinates is flipped across."""
+    if pattern is None:
+        return None
+    points = spellbook.pattern_points(pattern)
+    if not mirror:
+        return points
+    return [(1.0 - x, y) for x, y in points]
+
+
 def create_router(
     run: RunService,
     state: ApplicationState,
     catalog: Catalog,
     config_dir: Path,
     defaults: dict | None = None,
+    mirror: bool = True,
 ) -> APIRouter:
     router = APIRouter()
 
@@ -141,9 +153,7 @@ def create_router(
                     "color": actions.action_for(label.id).color
                     if actions
                     else None,
-                    "points": spellbook.pattern_points(pattern)
-                    if pattern
-                    else None,
+                    "points": _as_seen(pattern, mirror),
                 }
             )
         return result

@@ -8,6 +8,7 @@ from support import scene_frames
 from test_capture_engine import QueueSource, gesture_centers
 
 from wand_core.settings import WorkingSettings, save_profile
+from wand_infer import spellbook
 from wand_infer.app import create_application
 from wand_infer.catalog import Catalog
 from wand_infer.server import EventClient, EventHub
@@ -58,6 +59,11 @@ def test_a_journey_runs_through_the_http_interface(served):
     assert state.snapshot.journey.stage.value == "wand_shop"
     spells = client.get("/api/spells").json()
     assert spells and spells[0]["points"] and spells[0]["color"]
+    raw = spellbook.load_patterns(run._catalog.patterns_path).patterns
+    first = spells[0]
+    expected = spellbook.pattern_points(raw[first["id"]])
+    assert first["points"][0][0] == pytest.approx(1.0 - expected[0][0])
+    assert first["points"][0][1] == pytest.approx(expected[0][1])
     assert client.put("/api/wand", json={"id": "nope"}).status_code == 404
     wand = client.get("/api/wands").json()[0]["id"]
     assert client.put("/api/wand", json={"id": wand}).status_code == 200

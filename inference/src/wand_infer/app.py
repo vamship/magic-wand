@@ -68,6 +68,7 @@ def create_application(
             "model": settings.model,
             "profile": settings.profile,
         },
+        settings.mirror_preview,
     )
     router.include_router(stream.router)
     app = build_app(
