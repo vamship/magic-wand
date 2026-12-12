@@ -133,7 +133,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U6 | Spell Chamber page | Completed |
 | INF-U7 | Effects and sounds | Completed |
 | INF-V1 | End-to-end test | Completed |
-| INF-V2 | Walkthrough with the mock model | Not started |
+| INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
 
 Dependencies, in the order work can start:
@@ -1075,7 +1075,7 @@ same gestures written to a video, and loads a saved real classifier.
 ### INF-V2 Walkthrough with the mock model
 
 - **Type**: test
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U2 to INF-U7, INF-V1
 - **Requirements**: R1 to R7, N3, N4
 - **Design**: ID 3, 4
