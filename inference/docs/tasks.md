@@ -136,7 +136,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
 | INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Completed |
-| INF-A16 | Attunement of five picks and five clicks | In progress |
+| INF-A16 | Attunement of five picks and five clicks | Completed |
 | INF-A17 | Training with a guide line and the Bond | Not started |
 | INF-U9 | Attunement page: found and alone | Not started |
 | INF-U10 | Training page: guide line and Bond | Not started |
@@ -1156,7 +1156,7 @@ guidance text, Pose again and Continue.
 ### INF-A16 Attunement of five picks and five clicks
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A15
 - **Requirements**: R3.3 to R3.8
 - **Design**: ID 3.3
@@ -1170,13 +1170,13 @@ to Find from Tune keeps the picks. Tiles with no usable color do not count.
 
 **Acceptance criteria.**
 
-- [ ] One or four counted tiles leave the phase at Find, and Found at 20% and
+- [x] One or four counted tiles leave the phase at Find, and Found at 20% and
       80%; the fifth goes to Tune on its own.
-- [ ] A background tile does not count and says why.
-- [ ] With another region marked, any number of clicks leaves Alone at most
+- [x] A background tile does not count and says why.
+- [x] With another region marked, any number of clicks leaves Alone at most
       0.8; excluding the region and reaching five clicks makes it Done.
-- [ ] With no region marked, five clicks on the ball make it Done.
-- [ ] The state has no Verify phase and no Steady part, and the journey test
+- [x] With no region marked, five clicks on the ball make it Done.
+- [x] The state has no Verify phase and no Steady part, and the journey test
       is updated.
 
 ### INF-A17 Training with a guide line and the Bond

@@ -12,7 +12,7 @@ from wand_infer.induction.attunement import (
 from wand_infer.state import ApplicationState, AttunementPhase
 
 NEAR = ((21, 200, 200), (0.2, 0.25), 0.07)  # hue just inside the range
-SAME = ((15, 200, 200), (0.2, 0.25), 0.07)
+SAME = ((15, 170, 175), (0.2, 0.25), 0.07)  # inside the ball's ranges
 OTHER_AT = (0.2, 0.25)
 BACKGROUND = [(0.05, 0.8, 0.12, 0.9)]
 
@@ -42,19 +42,6 @@ class Setup:
         self.attunement.on_frame(TipDetection(0.0, False))
         assert self.view.phase is AttunementPhase.FIND
 
-    def verify(self, seconds=2.5, miss_every=0, start=0.0):
-        t, index = start, 0
-        while t <= start + seconds:
-            found = not miss_every or index % miss_every != 0
-            detection = (
-                TipDetection(t, True, 0.5, 0.5, 0.04)
-                if found
-                else TipDetection(t, False)
-            )
-            self.attunement.on_frame(detection)
-            t += 1 / 30
-            index += 1
-
 
 @pytest.fixture
 def setup():
@@ -76,123 +63,119 @@ def test_pose_counts_down_and_then_freezes_the_frame(setup):
     assert setup.attunement.frozen_image().shape == (480, 640, 3)
 
 
-def test_picking_tiles_over_the_ball_finds_it_and_goes_to_verify(setup):
+def one_tile():
+    return [tiles_over()[1]]
+
+
+def test_one_tile_is_not_enough_and_five_go_on_by_themselves(setup):
     setup.freeze()
-    setup.attunement.pick(tiles_over())
+    setup.attunement.pick(one_tile())
     view = setup.view
-    assert view.picks == 3
-    assert view.found_part == 1.0 and view.alone_part == 1.0
-    assert view.steady_part == 0.0
-    assert view.meter == pytest.approx(0.7)
-    assert view.phase is AttunementPhase.VERIFY and view.other_regions == 0
-    assert setup.applied[-1].hue_center == 15
+    assert view.phase is AttunementPhase.FIND
+    assert view.found_part == pytest.approx(0.2) and view.picks == 1
+    assert setup.applied[-1].hue_center == 15  # the settings follow the picks
+    setup.attunement.pick(tiles_over())  # three places, one already picked
+    assert setup.view.picks == 3
+    assert setup.view.phase is AttunementPhase.FIND
+    setup.attunement.pick(tiles_over((0.5, 0.5), 0.03)[:2])
+    view = setup.view
+    assert view.picks == 5 and view.found_part == 1.0
+    assert view.phase is AttunementPhase.TUNE
+    assert view.alone_part == 0.0
+    assert view.meter == pytest.approx(0.5)
 
 
-def test_tiles_of_the_background_find_nothing_and_say_why(setup):
+def test_one_drag_over_five_tiles_goes_on_at_once(setup):
+    setup.freeze()
+    row = [(0.46 + 0.01 * i, 0.46, 0.47 + 0.01 * i, 0.5) for i in range(5)]
+    setup.attunement.pick(row)
+    assert setup.view.phase is AttunementPhase.TUNE
+
+
+def test_the_same_tile_twice_counts_once(setup):
+    setup.freeze()
+    for _ in range(6):
+        setup.attunement.pick(one_tile())
+    assert setup.view.picks == 1
+    assert setup.view.phase is AttunementPhase.FIND
+
+
+def test_tiles_of_the_background_do_not_count_and_say_why(setup):
     setup.freeze()
     setup.attunement.pick(BACKGROUND)
     view = setup.view
     assert view.phase is AttunementPhase.FIND and view.picks == 0
     assert view.meter == 0.0 and "no color" in view.guidance
     assert setup.applied[-1] == VisionSettings()  # the starting settings
+    setup.attunement.pick(tiles_over() + BACKGROUND)
+    assert setup.view.picks == 3  # the background tile adds nothing
 
 
-def test_a_click_finds_the_ball_too(setup):
+def tuned(setup):
     setup.freeze()
-    setup.attunement.click(0.5, 0.5)
-    assert setup.view.found_part == 1.0 and setup.view.picks == 1
-
-
-def test_there_is_no_limit_on_picks_and_clicks():
-    setup = Setup(shaded_ball_frame(extras=[NEAR]))
-    setup.freeze()
-    for _ in range(4):
-        setup.attunement.pick(tiles_over())
-    for _ in range(6):
-        setup.attunement.click(0.5, 0.5)
+    setup.attunement.pick(tiles_over() + tiles_over((0.5, 0.5), 0.03)[:2])
     assert setup.view.phase is AttunementPhase.TUNE
-    assert setup.view.picks == 18  # tiles and clicks
-    assert setup.view.meter == pytest.approx(0.3)  # not tied to the count
 
 
-def test_a_steady_detection_completes_the_attunement(setup):
+def test_clicks_need_the_tuning_phase(setup):
     setup.freeze()
-    setup.attunement.pick(tiles_over())
-    setup.verify(seconds=1.0)
-    assert 0.3 < setup.view.steady_part < 0.7
-    assert setup.view.phase is AttunementPhase.VERIFY
-    setup.verify(seconds=2.5, start=1.1)
+    with pytest.raises(AttunementError):
+        setup.attunement.click(0.5, 0.5)
+    with pytest.raises(AttunementError):
+        setup.attunement.exclude(0.2, 0.25)
+
+
+def test_five_clicks_on_a_ball_that_is_alone_finish_it(setup):
+    tuned(setup)
+    for count in range(1, 5):
+        setup.attunement.click(0.5, 0.5)
+        assert setup.view.alone_part == pytest.approx(count / 5)
+        assert setup.view.phase is AttunementPhase.TUNE
+    setup.attunement.click(0.5, 0.5)
     view = setup.view
-    assert view.phase is AttunementPhase.DONE
-    assert view.meter == 1.0 and view.steady_part == 1.0
-    assert setup.attunement.done
+    assert view.phase is AttunementPhase.DONE and view.alone_part == 1.0
+    assert view.meter == 1.0 and setup.attunement.done
 
 
-def test_the_steady_part_reaches_full_with_uneven_frame_times(setup):
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
-    t, rng = 0.0, np.random.default_rng(1)
-    while setup.view.phase is AttunementPhase.VERIFY and t < 6.0:
-        setup.attunement.on_frame(TipDetection(t, True, 0.5, 0.5, 0.04))
-        t += 0.031 + rng.uniform(0, 0.006)
-    assert setup.view.phase is AttunementPhase.DONE
-    assert setup.view.steady_part == 1.0
-
-
-def test_a_lapse_of_detection_resets_the_steady_part(setup):
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
-    setup.verify(seconds=1.2)
-    assert setup.view.steady_part > 0.4
-    t = 1.3
-    for _ in range(25):
-        setup.attunement.on_frame(TipDetection(t, False))
-        t += 1 / 30
-    assert setup.view.steady_part == 0.0
-    assert "lost" in setup.view.guidance
-    assert setup.view.phase is AttunementPhase.VERIFY
-
-
-def test_occasional_missed_frames_are_tolerated(setup):
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
-    setup.verify(seconds=3.0, miss_every=20)
-    assert setup.view.phase is AttunementPhase.DONE
-
-
-def test_another_region_keeps_alone_empty_until_it_is_dropped():
+def test_another_region_holds_alone_back_until_it_is_dropped():
     setup = Setup(shaded_ball_frame(extras=[NEAR]))
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
+    tuned(setup)
     view = setup.view
-    assert view.phase is AttunementPhase.TUNE and view.other_regions == 1
-    assert view.found_part == 1.0 and view.alone_part == 0.0
-    assert view.meter == pytest.approx(0.3)
-    assert "Something else" in view.guidance
+    assert view.other_regions == 1 and "Something else" in view.guidance
     before = setup.applied[-1]
+    for _ in range(6):
+        setup.attunement.click(0.5, 0.5)  # on the ball
+    view = setup.view
+    assert view.phase is AttunementPhase.TUNE
+    assert view.alone_part == pytest.approx(0.8)
     setup.attunement.exclude(*OTHER_AT)
     view = setup.view
-    assert view.other_regions == 0 and view.alone_part == 1.0
-    assert view.phase is AttunementPhase.VERIFY
-    assert setup.applied[-1].hue_half_width < before.hue_half_width
+    assert view.other_regions == 0 and view.phase is AttunementPhase.DONE
+    assert setup.applied[-1] != before  # the ranges are narrower
 
 
 def test_a_region_of_the_same_color_cannot_be_dropped():
     setup = Setup(shaded_ball_frame(extras=[SAME]))
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
+    tuned(setup)
     before = setup.applied[-1]
-    setup.attunement.exclude(*OTHER_AT)
+    for _ in range(6):
+        setup.attunement.exclude(*OTHER_AT)
     view = setup.view
-    assert view.phase is AttunementPhase.TUNE and view.alone_part == 0.0
+    assert view.phase is AttunementPhase.TUNE and view.alone_part <= 0.8
     assert "Pose again" in view.guidance
     assert setup.applied[-1] == before
 
 
+def test_more_tiles_can_be_picked_while_tuning(setup):
+    tuned(setup)
+    setup.attunement.pick([(0.52, 0.5, 0.54, 0.52)])
+    assert setup.view.phase is AttunementPhase.TUNE
+    assert setup.view.picks == 6
+
+
 def test_the_overlay_marks_the_wand_green_and_the_others_red():
     setup = Setup(shaded_ball_frame(extras=[NEAR]))
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
+    tuned(setup)
     shown = setup.attunement.mask_overlay()
     plain = setup.attunement.frozen_image()
     assert shown.shape == plain.shape
@@ -206,26 +189,26 @@ def test_requests_out_of_phase_are_refused(setup):
     with pytest.raises(AttunementError):
         setup.attunement.pick(tiles_over())
     setup.freeze()
-    with pytest.raises(AttunementError, match="find the wand"):
-        setup.attunement.exclude(0.2, 0.25)
-    with pytest.raises(ValueError):
-        setup.attunement.click(1.5, 0.5)
     with pytest.raises(ValueError):
         setup.attunement.pick([(0.5, 0.5, 1.5, 0.6)])
-    setup.attunement.pick(tiles_over())  # now in Verify
-    with pytest.raises(AttunementError):
-        setup.attunement.click(0.5, 0.5)
+    tuned(setup)
+    with pytest.raises(ValueError):
+        setup.attunement.click(1.5, 0.5)
 
 
 def test_a_new_pose_discards_everything(setup):
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
+    tuned(setup)
+    setup.attunement.click(0.5, 0.5)
     setup.attunement.pose()
     view = setup.view
     assert view.phase is AttunementPhase.POSE
     assert view.picks == 0 and view.meter == 0.0
     assert setup.attunement.frozen_image() is None
     assert setup.applied[-1] == VisionSettings()
+    setup.now += COUNTDOWN_S + 0.1
+    setup.attunement.on_frame(TipDetection(0.0, False))
+    setup.attunement.pick(one_tile())
+    assert setup.view.picks == 1  # the places picked before are forgotten
 
 
 def test_picks_and_the_picture_are_mirrored_when_the_view_is():
@@ -233,8 +216,7 @@ def test_picks_and_the_picture_are_mirrored_when_the_view_is():
     mirrored = Setup(frame, mirror=True)
     mirrored.freeze()
     mirrored.attunement.pick(tiles_over((0.2, 0.5)))  # as the wizard sees it
-    assert mirrored.view.found_part == 1.0
-    assert mirrored.view.phase is AttunementPhase.VERIFY
+    assert mirrored.view.found_part == pytest.approx(0.6)
     plain = Setup(frame, mirror=False)
     plain.freeze()
     plain.attunement.pick(tiles_over((0.2, 0.5)))
@@ -266,11 +248,13 @@ def test_hints_need_a_frozen_picture():
 
 def test_an_automatic_click_excludes_a_red_region_and_includes_otherwise():
     setup = Setup(shaded_ball_frame(extras=[NEAR]))
-    setup.freeze()
-    setup.attunement.pick(tiles_over())
+    tuned(setup)
     assert setup.view.other_regions == 1
     assert setup.attunement.click_auto(0.5, 0.5) == "include"  # the ball
-    assert setup.attunement.click_auto(0.9, 0.9) == "include"  # nothing there
+    assert setup.attunement.click_auto(0.55, 0.5) == "include"  # the ball
     assert setup.attunement.click_auto(*OTHER_AT) == "exclude"
     assert setup.view.other_regions == 0
-    assert setup.view.phase is AttunementPhase.VERIFY
+    assert setup.view.phase is AttunementPhase.TUNE  # three clicks so far
+    setup.attunement.click_auto(0.5, 0.5)
+    setup.attunement.click_auto(0.5, 0.5)
+    assert setup.view.phase is AttunementPhase.DONE

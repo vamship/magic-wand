@@ -166,7 +166,7 @@ def test_the_whole_journey_with_the_mock_model(journey):
     post(client, "/api/journey/advance")
     assert state.snapshot.journey.stage is Stage.ATTUNEMENT
 
-    # The Attunement: pose, freeze, click on the ball, hold it in view.
+    # The Attunement: pose, freeze, pick five tiles, click on the ball.
     post(client, "/api/attunement/pose")
     wait_for(
         lambda: state.snapshot.attunement.phase.value == "find",
@@ -177,10 +177,21 @@ def test_the_whole_journey_with_the_mock_model(journey):
     assert hints["tiles"]
     tiles = [
         {"x0": 0.46 + dx, "y0": 0.45 + dy, "x1": 0.5 + dx, "y1": 0.5 + dy}
-        for dx, dy in [(0, 0), (0.03, 0.02), (0.05, 0.04)]
+        for dx, dy in [
+            (0, 0),
+            (0.03, 0.02),
+            (0.05, 0.04),
+            (0.01, 0.03),
+            (0.04, 0),
+        ]
     ]
-    post(client, "/api/attunement/picks", {"tiles": tiles})
+    post(client, "/api/attunement/picks", {"tiles": tiles[:3]})
+    assert state.snapshot.attunement.phase.value == "find"
+    post(client, "/api/attunement/picks", {"tiles": tiles[3:]})
+    assert state.snapshot.attunement.phase.value == "tune"
     assert client.get("/api/attunement/mask").status_code == 200
+    for _ in range(5):
+        post(client, "/api/attunement/clicks", {"x": 0.5, "y": 0.5})
     wait_for(
         lambda: state.snapshot.attunement.phase.value == "done",
         "the attunement to finish",

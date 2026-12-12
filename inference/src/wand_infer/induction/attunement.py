@@ -1,18 +1,17 @@
 """The Attunement: color calibration told as finding the wand's color.
 
 After a countdown the view freezes. The wizard taps tiles of a frosted
-picture to say which show the wand, then tunes the result with clicks that
-add the ball or drop another region; the library's color calibrator derives
-the vision settings from all of it. A meter with three parts (the wand
-found, the ball alone, a steady detection on live video) shows how good the
-calibration is (``inference/docs/design.md`` section 3.3).
+picture to say which show the wand (five tiles, then it goes on by itself),
+then tunes the result with five clicks that add the ball or drop another
+region; the library's color calibrator derives the vision settings from all
+of it. A meter with two parts (the wand found, the ball alone) shows how
+good the calibration is (``inference/docs/design.md`` section 3.3).
 """
 
 from __future__ import annotations
 
 import math
 import time
-from collections import deque
 from collections.abc import Callable
 
 import cv2
@@ -35,13 +34,12 @@ from wand_infer.state import (
 )
 
 COUNTDOWN_S = 3.0
-STEADY_WINDOW_S = 2.0
-STEADY_RATIO = 0.9
-MIN_JUDGED_FRAMES = 10
+PICKS_NEEDED = 5  # tiles with a usable color, to find the wand
+CLICKS_NEEDED = 5  # tuning clicks, to be alone
+UNFINISHED_ALONE = 0.8  # the most Alone can be while a region is marked
 
-FOUND_SHARE = 0.3
-ALONE_SHARE = 0.4
-STEADY_SHARE = 0.3
+FOUND_SHARE = 0.5
+ALONE_SHARE = 0.5
 
 HINT_HUE_FACTOR = 1.5  # a hinted tile's hue may be this far off, in margins
 HINT_LOOSEN = 0.7  # and its saturation and brightness this much lower
@@ -78,11 +76,10 @@ class Attunement:
         self._frozen: np.ndarray | None = None
         self._result: ColorCalibration | None = None
         self._picks = 0
+        self._clicks = 0
+        self._places: set[tuple[float, ...]] = set()
         self._ignored_before = 0
-        self._alone = False
         self._inseparable = False
-        self._window: deque[tuple[float, bool]] = deque()
-        self._steady = 0.0
         self._guidance = ""
         self._revision = 0
 
@@ -106,10 +103,10 @@ class Attunement:
         self._frozen = None
         self._result = None
         self._picks = 0
+        self._clicks = 0
+        self._places = set()
         self._ignored_before = 0
-        self._alone = False
         self._inseparable = False
-        self._reset_steady()
 
     def pose(self) -> None:
         """Start (or start again) with the countdown; discards the picks."""
@@ -139,21 +136,23 @@ class Attunement:
         try:
             result = self._calibrator.add_patches(self._frozen, rects)
         except UnusableColorError:
+            self._ignored_before += len(rects)  # the calibrator counted them
             self._guidance = (
                 "Those tiles have no color I can follow. "
                 "Pick the tiles that show your wand."
             )
             self._write()
             return
-        self._picks += len(rects) - (
-            result.ignored_patches - self._ignored_before
-        )
+        fresh = {tuple(round(v, 4) for v in r) for r in rects} - self._places
+        self._places |= fresh
+        unusable = result.ignored_patches - self._ignored_before
         self._ignored_before = result.ignored_patches
+        self._picks = max(0, self._picks + len(fresh) - unusable)
         self._take(result)
 
     def click(self, horizontal: float, vertical: float) -> None:
         """A click on the ball: adds to the calibration."""
-        self._require_frozen()
+        self._require_tuning()
         point = self._camera_point(horizontal, vertical)
         try:
             result = self._calibrator.add_clicks(self._frozen, [point])
@@ -163,14 +162,14 @@ class Attunement:
             )
             self._write()
             return
-        self._picks += 1
+        self._clicks += 1
         self._take(result)
 
     def click_auto(self, horizontal: float, vertical: float) -> str:
         """A click on the tuned picture: on a region marked as another
         thing it excludes that region, anywhere else it adds to the wand.
         Returns which it was, ``exclude`` or ``include``."""
-        self._require_frozen()
+        self._require_tuning()
         result = self._result
         if result is not None and result.labels is not None:
             x, y = self._camera_point(horizontal, vertical)
@@ -190,12 +189,15 @@ class Attunement:
 
     def exclude(self, horizontal: float, vertical: float) -> None:
         """A click on a region that is not the wand: narrows the ranges."""
-        self._require_frozen()
-        if self._result is None:
-            raise AttunementError("find the wand's color first")
+        self._require_tuning()
         point = self._camera_point(horizontal, vertical)
         result = self._calibrator.add_exclusions(self._frozen, [point])
-        self._take(result, excluded=point)
+        self._clicks += 1
+        self._take(result)
+
+    def _require_tuning(self) -> None:
+        if self._phase is not AttunementPhase.TUNE:
+            raise AttunementError("find the wand's color first")
 
     def _require_frozen(self) -> None:
         if self._phase not in (AttunementPhase.FIND, AttunementPhase.TUNE):
@@ -216,26 +218,42 @@ class Attunement:
             x0, x1 = 1.0 - x1, 1.0 - x0
         return (x0, y0, x1, y1)
 
-    def _take(self, result: ColorCalibration, excluded=None) -> None:
+    def _take(self, result: ColorCalibration) -> None:
         self._result = result
         self._apply_vision(result.settings)
-        self._reset_steady()
         self._inseparable = bool(result.not_separable)
-        wand_regions = sum(1 for r in result.regions if r.wand)
-        self._alone = (
-            result.detection.found
-            and result.other_regions == 0
-            and wand_regions > 0
-            and not self._inseparable
-        )
-        self._phase = AttunementPhase.TUNE
-        if self._alone:
-            self._phase = AttunementPhase.VERIFY
+        if self._phase is AttunementPhase.FIND and self._found >= 1.0:
+            self._phase = AttunementPhase.TUNE
+        if self._phase is AttunementPhase.TUNE and self._alone >= 1.0:
+            self._phase = AttunementPhase.DONE
         self._guidance = self._guidance_for(result)
         self._revision += 1
         self._write()
 
+    @property
+    def _found(self) -> float:
+        return min(self._picks / PICKS_NEEDED, 1.0)
+
+    @property
+    def _alone(self) -> float:
+        result = self._result
+        if result is None or self._phase is AttunementPhase.FIND:
+            return 0.0
+        share = min(self._clicks / CLICKS_NEEDED, 1.0)
+        wand_regions = sum(1 for r in result.regions if r.wand)
+        clean = (
+            result.detection.found
+            and wand_regions > 0
+            and result.other_regions == 0
+            and not self._inseparable
+        )
+        return share if clean else min(share, UNFINISHED_ALONE)
+
     def _guidance_for(self, result: ColorCalibration) -> str:
+        if self._phase is AttunementPhase.DONE:
+            return "Your wand is attuned."
+        if self._phase is AttunementPhase.FIND:
+            return "Keep tapping the tiles that show your wand."
         if self._inseparable:
             return (
                 "Something else shines just like your wand in this light. "
@@ -248,7 +266,7 @@ class Attunement:
             )
         if not result.detection.found:
             return "I cannot see a wand there yet. Pick more of its tiles."
-        return "Now hold your wand in view so I can follow it."
+        return "Click on your wand to make sure I have it."
 
     # --- Frames --------------------------------------------------------------
 
@@ -256,8 +274,6 @@ class Attunement:
         """Take the next live detection (called for every frame)."""
         if self._phase is AttunementPhase.POSE:
             self._tick_pose()
-        elif self._phase is AttunementPhase.VERIFY:
-            self._tick_verify(detection)
 
     def _tick_pose(self) -> None:
         if self._ends_at is None or self._clock() < self._ends_at:
@@ -273,37 +289,6 @@ class Attunement:
         )
         self._revision += 1
         self._write()
-
-    def _tick_verify(self, detection: TipDetection) -> None:
-        now = detection.timestamp_s
-        self._window.append((now, detection.found))
-        # Keep the newest sample that is at least the window old, so the
-        # span can reach the full window even when frames do not fall
-        # exactly two seconds apart.
-        while (
-            len(self._window) > 1
-            and now - self._window[1][0] >= STEADY_WINDOW_S
-        ):
-            self._window.popleft()
-        found = sum(1 for _, ok in self._window if ok)
-        ratio = found / len(self._window)
-        if len(self._window) >= MIN_JUDGED_FRAMES and ratio < STEADY_RATIO:
-            self._reset_steady()
-            self._guidance = "I lost your wand. Hold it where I can see it."
-            self._write()
-            return
-        span = now - self._window[0][0]
-        self._steady = min(span / STEADY_WINDOW_S, 1.0)
-        if self._steady >= 1.0 and ratio >= STEADY_RATIO:
-            self._phase = AttunementPhase.DONE
-            self._guidance = "Your wand is attuned."
-        else:
-            self._guidance = "Now hold your wand in view so I can follow it."
-        self._write()
-
-    def _reset_steady(self) -> None:
-        self._window.clear()
-        self._steady = 0.0
 
     # --- Pictures ------------------------------------------------------------
 
@@ -364,29 +349,18 @@ class Attunement:
     # --- The state -----------------------------------------------------------
 
     def _write(self) -> None:
-        phase = self._phase
-        found = 1.0 if self._result is not None else 0.0
-        alone = 1.0 if self._alone or phase is AttunementPhase.DONE else 0.0
-        meter = (
-            1.0
-            if phase is AttunementPhase.DONE
-            else round(
-                FOUND_SHARE * found
-                + ALONE_SHARE * alone
-                + STEADY_SHARE * self._steady,
-                4,
-            )
-        )
+        found = self._found
+        alone = 1.0 if self._phase is AttunementPhase.DONE else self._alone
+        meter = round(FOUND_SHARE * found + ALONE_SHARE * alone, 4)
         result = self._result
         self._state.update(
             Owner.INDUCTION_SERVICE,
             attunement=AttunementState(
-                phase=phase,
+                phase=self._phase,
                 countdown_ends_at=self._ends_at,
                 picks=self._picks,
-                found_part=found,
-                alone_part=alone,
-                steady_part=round(self._steady, 4),
+                found_part=round(found, 4),
+                alone_part=round(alone, 4),
                 meter=meter,
                 other_regions=result.other_regions if result else 0,
                 guidance=self._guidance,
