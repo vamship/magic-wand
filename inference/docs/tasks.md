@@ -127,7 +127,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A14 | Models and replay commands | Completed |
 | INF-U1 | Theme and shell | Completed |
 | INF-U2 | Gate and Wand Shop pages | Completed |
-| INF-U3 | Attunement page | Not started |
+| INF-U3 | Attunement page | In progress |
 | INF-U4 | Training Ground page | Not started |
 | INF-U5 | Practice Hall page | Not started |
 | INF-U6 | Spell Chamber page | Not started |
@@ -898,7 +898,7 @@ Texts speak in the story's voice.
 ### INF-U3 Attunement page
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U1, INF-A9
 - **Requirements**: R3.1 to R3.5
 - **Design**: ID 3.3, 4.1
