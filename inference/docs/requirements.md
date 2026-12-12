@@ -131,7 +131,9 @@ threshold, calibration, idle, motion, model id and others) are defined in
 
 ### R5. The Practice Hall
 - R5.1 The wizard can draw with the wand. The path of the tip is drawn on the
-  live view as a glowing trail, and it fades away once the wand stops moving.
+  live view as a glowing trail. When the wand stops moving, that stroke fades
+  away on its own, and moving the wand again starts a new stroke and does not
+  bring the fading one back.
 - R5.2 A list of the spells of the chosen model is shown, each with its
   pattern. Choosing one shows its pattern as a guide on the view.
 - R5.3 While a spell is chosen, each gesture the wizard finishes is classified
@@ -161,6 +163,9 @@ threshold, calibration, idle, motion, model id and others) are defined in
 - R6.6 The strictness can be changed during casting, and applies to the next
   gesture. The change lasts until the application stops and is not written to a
   file.
+- R6.6a The wizard can show the path of the wand in the same way as in the
+  Practice Hall, and turn it off with a checkbox. It is on to begin with, and
+  the choice is remembered.
 - R6.7 The wizard can pause and resume casting. While paused the live view
   continues and motion is ignored.
 - R6.8 The live view shows the camera image, mirrored by default like a

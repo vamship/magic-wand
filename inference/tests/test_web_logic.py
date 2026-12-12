@@ -56,13 +56,54 @@ def test_the_trail_grows_while_moving_and_fades_after_it_stops():
             t = m.updateTrail(t, {found: true, moving: true, x: i / 10,
               y: 0.5}, i * 10);
           }
-          const moving = m.trailOpacity(t, 1000);
+          const growing = [t.current.length, t.fading.length];
           t = m.updateTrail(t, {found: true, moving: false}, 1000);
-          return [t.points.length, moving, m.trailOpacity(t, 1750),
-            m.trailOpacity(t, 2500), m.pruneTrail(t, 2500).points.length];
+          const stroke = t.fading[0];
+          return [growing, t.current.length, stroke.points.length,
+            m.strokeOpacity(stroke, 1000), m.strokeOpacity(stroke, 1750),
+            m.strokeOpacity(stroke, 2500),
+            m.pruneTrail(t, 2500).fading.length];
         }""",
     )
-    assert result == [5, 1, 0.5, 0, 0]
+    assert result == [[5, 0], 0, 5, 1, 0.5, 0, 0]
+
+
+def test_moving_again_does_not_bring_back_a_fading_stroke():
+    result = run(
+        "trail.js",
+        """m => {
+          const move = (t, x, now) => m.updateTrail(
+            t, {found: true, moving: true, x, y: 0.5}, now);
+          let t = m.emptyTrail();
+          t = move(move(t, 0.1, 0), 0.2, 10);
+          t = m.updateTrail(t, {found: true, moving: false}, 100);
+          const before = m.strokeOpacity(t.fading[0], 850);
+          t = move(move(t, 0.5, 900), 0.6, 910);  // the wand moves again
+          return [before, m.strokeOpacity(t.fading[0], 850),
+            m.strokeOpacity(t.fading[0], 1000), t.fading.length,
+            t.current.length, t.fading[0].points.length];
+        }""",
+    )
+    # The old stroke went on fading from when it stopped; the new one is
+    # separate and starts afresh.
+    assert result == [0.5, 0.5, 0.4, 1, 2, 2]
+
+
+def test_two_strokes_fade_on_their_own_schedules():
+    result = run(
+        "trail.js",
+        """m => {
+          const move = (t, now) => m.updateTrail(
+            t, {found: true, moving: true, x: 0.5, y: 0.5}, now);
+          const stop = (t, now) => m.updateTrail(t, {found: false}, now);
+          let t = m.emptyTrail();
+          t = stop(move(move(t, 0), 1), 100);
+          t = stop(move(move(t, 500), 501), 1000);
+          const gone = (now) => m.pruneTrail(t, now).fading.length;
+          return [gone(1500), gone(1700), gone(2600)];
+        }""",
+    )
+    assert result == [2, 1, 0]
 
 
 def test_the_trail_fades_whatever_its_length():
@@ -76,7 +117,7 @@ def test_the_trail_fades_whatever_its_length():
                   y: .5}}, i);
               }}
               t = m.updateTrail(t, {{found: false}}, 5000);
-              return m.pruneTrail(t, 5000 + m.FADE_MS).points.length;
+              return m.pruneTrail(t, 5000 + m.FADE_MS).fading.length;
             }}""",
         )
         assert points == 0

@@ -10,7 +10,7 @@ import { html } from "../html.js";
 import { Candle } from "../icons.js";
 import { EffectLayer } from "../effects.js";
 import { LiveView } from "../live.js";
-import { Strictness } from "./practice.js";
+import { Strictness, TrailLayer } from "./practice.js";
 import { resultLook } from "../look.js";
 import { Sigil } from "../sigil.js";
 
@@ -53,6 +53,13 @@ export function History({ history, spells }) {
 export function Chamber({ state, store, notify }) {
   const [spells, setSpells] = useState([]);
   const [mask, setMask] = useState(false);
+  // Remembered between visits; on unless the wizard turned it off.
+  const [showPath, setShowPath] = useState(
+    () => localStorage.getItem("showPath") !== "false",
+  );
+  useEffect(() => {
+    localStorage.setItem("showPath", String(showPath));
+  }, [showPath]);
   const paused = state.journey.paused;
 
   useEffect(() => {
@@ -94,6 +101,7 @@ export function Chamber({ state, store, notify }) {
     <div class="attune">
       <div class="view-column">
         <${LiveView} view=${mask ? "mask" : "camera"}>
+          ${showPath && html`<${TrailLayer} store=${store} />`}
           <${EffectLayer} store=${store} />
           <div class="latest-layer"><${LatestSpell} result=${latest}
             spell=${spell} /></div>
@@ -109,6 +117,11 @@ export function Chamber({ state, store, notify }) {
           <button class="button quiet" aria-pressed=${mask}
             onClick=${() => setMask(!mask)}>${mask ? "Camera" : "Mask"}</button>
         </p>
+        <label class="option">
+          <input type="checkbox" checked=${showPath}
+            onChange=${(event) => setShowPath(event.target.checked)} />
+          Show the path of the wand
+        </label>
         <h2>Try a spell's magic</h2>
         <div class="preview-row">
           ${spells.map(

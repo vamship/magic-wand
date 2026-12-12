@@ -129,6 +129,12 @@ The results table is empty until the checklist has been run by hand.
   Expect: A recognized spell shows its sigil, name and confidence, the effect
   of its action and its sound.
 
+- **6.1a** Draw a spell, stop, and move the wand again while the line fades.
+  Expect: The path is drawn as in the Practice Hall; the old line keeps
+  fading and is not brought back; the new movement draws a new line. Uncheck
+  "Show the path of the wand": no path is drawn, and the choice is kept after
+  leaving and coming back.
+
 - **6.2** Cast a spell well, then sloppily.
   Expect: The sloppier cast is smaller and dimmer than the clean one.
 

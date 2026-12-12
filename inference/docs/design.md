@@ -362,8 +362,12 @@ and plays the sounds.
     spells; the strictness slider; Pause or Resume; a muted line with the
     frame rate, the classification time and the number of ignored gestures.
 - **The trail.** The page keeps the tip positions of the motion readings while
-  the reading says moving, and draws them as a glowing line. When the reading
-  says idle, the line fades out over 1.5 seconds and is dropped.
+  the reading says moving, and draws them as a glowing line (a stroke). When
+  the reading says idle, the stroke fades out over 1.5 seconds on its own and
+  is dropped; moving again starts a new stroke, and a fading stroke is never
+  brought back. The Spell Chamber draws the same trail under its effects when
+  its checkbox "Show the path of the wand" is checked (on to begin with, kept
+  in the browser).
 - **Sigils.** The pattern of a spell, drawn as a glowing line inside a round
   medallion in the spell's color. The Spell Book provides the pattern points.
 - **The latest spell.** A recognized result shows its sigil, the spell's name

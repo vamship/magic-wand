@@ -481,3 +481,6 @@ legend {
   background: #ff6b6b;
   box-shadow: 0 0 14px 6px #c0392b;
 }
+
+.option { display: block; margin: 8px 0; cursor: pointer; }
+.option input { accent-color: var(--gold); margin-right: 6px; }
