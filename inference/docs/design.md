@@ -253,7 +253,8 @@ the Recognizer (Practice Hall and Spell Chamber).
    about 0.8 frame-heights per second, so the wizard's speeds cover idle to a
    brisk gesture. The tip positions are collected throughout. The step
    succeeds if the tip was within 0.22 frame-heights of the orb for at least
-   50% of the time; otherwise it reports that the orb escaped and can be repeated.
+   50% of the time; otherwise it reports that the orb escaped and can be
+   repeated.
 3. The two measurements go to the library's motion calibrator, which proposes
    the motion settings. They become the induction's motion settings, and the
    page shows them as two readings in the story's words: steadiness (from the
