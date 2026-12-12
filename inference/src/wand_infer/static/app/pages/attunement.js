@@ -23,7 +23,7 @@ export const PARTS = [
   { key: "alonePart", name: "Alone", hint: "nothing else shines like it" },
 ];
 
-const DEFAULT_TILE = 0.04;
+const TILE = 0.02; // the height of a tile, as a fraction of the picture's
 
 // Fractions of the picture, from 0 to 1, for a point in the picture's box.
 export function clickPoint(box, x, y) {
@@ -140,7 +140,6 @@ function drawFrost(canvas, still, grid, hints, picks) {
 
 function Frost({ attunement, notify, onSpark }) {
   const canvas = useRef(null);
-  const [tile, setTile] = useState(DEFAULT_TILE);
   const [hints, setHints] = useState({ columns: 0, rows: 0, tiles: [] });
   const [picks, setPicks] = useState([]);
   const stroke = useRef(null);
@@ -148,17 +147,17 @@ function Frost({ attunement, notify, onSpark }) {
 
   useEffect(() => {
     api
-      .get(`/api/attunement/hints?tile=${tile}`)
+      .get(`/api/attunement/hints?tile=${TILE}`)
       .then(setHints)
       .catch(() => setHints({ columns: 0, rows: 0, tiles: [] }));
-  }, [tile, attunement.maskRevision]);
+  }, [attunement.maskRevision]);
 
-  const grid = still ? gridFor(tile, still.width, still.height) : null;
+  const grid = still ? gridFor(TILE, still.width, still.height) : null;
   useEffect(() => {
     if (!still || !canvas.current) return;
     const used = hints.columns ? hints : grid;
     drawFrost(canvas.current, still, used, hints.tiles, picks);
-  }, [still, tile, hints, picks]);
+  }, [still, hints, picks]);
 
   function tileUnder(event) {
     const box = canvas.current.getBoundingClientRect();
@@ -206,11 +205,6 @@ function Frost({ attunement, notify, onSpark }) {
         onPointerUp=${finish}
         onPointerCancel=${finish}></canvas>
     </div>
-    <label class="frost-slider">Frost
-      <input type="range" min="0.02" max="0.1" step="0.01" value=${tile}
-        aria-label="Frost: the size of the tiles"
-        onInput=${(event) => setTile(Number(event.target.value))} />
-    </label>
   </div>`;
 }
 

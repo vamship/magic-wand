@@ -214,9 +214,8 @@ the Recognizer (Practice Hall and Spell Chamber).
    have in the picture. A ball splits into tiles of its highlight, body and
    shadow. The wizard taps tiles, or drags across several, to say they show
    the wand.
-   - A **Frost** slider sets the tile size, from fine to coarse (2% to 10% of
-     the picture's height; 4% to begin with). Changing it keeps the picks
-     (they are kept as places in the picture, not as tiles).
+   - The tiles are fine: 2% of the picture's height. There is no slider.
+     Picks are kept as places in the picture, not as tiles.
    - A gentle **hint** lights tiles whose color is near the chosen wand's
      (the vision settings of the Wand Shop) so the wand is easier to see.
      Tiles are never hidden and the hint decides nothing.
@@ -354,7 +353,7 @@ and plays the sounds.
     ball in its color, its name and description. Choosing one lights it and
     enables Continue.
   - **Attunement**: the live view or the frozen frame, the countdown, the
-    frosted still picture with its Frost slider and hint, tapping and
+    frosted still picture with its hint, tapping and
     dragging over its tiles, the green and red regions over the still
     picture, sparks at clicks (gold for the ball, red for a region dropped),
     the meter with its three parts named in the story's words (Found, Alone,

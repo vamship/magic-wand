@@ -476,8 +476,6 @@ legend {
 /* --- Frosted attunement --------------------------------------------------- */
 
 .frost { display: block; width: 100%; max-width: 640px; cursor: pointer; }
-.frost-slider { display: block; margin: 8px 0; }
-.frost-slider input { accent-color: var(--gold); vertical-align: middle; }
 .spark-host { position: relative; }
 .spark.exclude {
   background: #ff6b6b;

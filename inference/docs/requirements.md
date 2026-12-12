@@ -88,7 +88,7 @@ threshold, calibration, idle, motion, model id and others) are defined in
   After a countdown the view freezes.
 - R3.2 The frozen view is shown through frosted glass: the camera's still
   picture split into tiles of one averaged color each, in the same places as
-  in the picture. A slider changes the size of the tiles. The wizard taps,
+  in the picture, fine ones. The wizard taps,
   or drags across, the tiles that show their wand, and the colors of those
   tiles are the first samples of the calibration. Tiles near the chosen
   wand's color are hinted gently.

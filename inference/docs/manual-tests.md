@@ -60,9 +60,8 @@ The results table is empty until the checklist has been run by hand.
   Expect: A countdown of three seconds over the live view, then the picture
   freezes and shows through frosted tiles, with the wand where it was.
 
-- **3.2** Look at the frosted picture and the Frost slider.
-  Expect: Tiles near the wand's color glow faintly; the slider makes the tiles
-  larger or smaller and keeps what has been picked.
+- **3.2** Look at the frosted picture.
+  Expect: Fine tiles, with those near the wand's color glowing faintly.
 
 - **3.3** Tap one tile of the wand.
   Expect: The tile is outlined in gold with a spark; Found moves to 20% and
