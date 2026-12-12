@@ -162,6 +162,47 @@ the tip is followed (Gate, Wand Shop, Attunement, Bonding, and a
 paused Spell Chamber), and **detect**, in which gestures are cut and sent to
 the Recognizer (Practice Hall and Spell Chamber).
 
+### 3.1a The Wand Shop
+
+A wand is a name, a ball color and, once the wizard keeps one, a saved
+calibration: the vision and motion settings, in the profile file named by the
+wand's id (`config/profiles/<id>.yaml`, the format data collection reads).
+
+1. **Choosing.** Choosing a wand loads its saved calibration when the profile
+   exists (the settings' sources are `profile:<id>`), and otherwise its color's
+   starting vision settings and the default motion settings. The shelf shows
+   which wands have a saved calibration.
+2. **Routing.** After choosing, the page offers: **Use it as it is** (only for
+   a wand with a saved calibration; goes to the Practice Hall), **Tune the
+   color**, **Tune the motion** and **Tune both**. Each tuning choice sets the
+   route, which the Run Service keeps: the Attunement is visited when the color
+   is to be tuned, the Bonding when the motion is, and `advance` goes to the
+   next stage on the route and then to the Practice Hall. Stages that are not
+   on the route are not reached, so their stars stay dim. A wand with no saved
+   calibration offers only Tune both.
+3. **Keeping.** The Attunement and Bonding pages (when finished) and the
+   Practice Hall have a button **Keep these settings for this wand**, which
+   saves the vision and motion settings in force as the wand's profile,
+   overwriting it. Saving under another name stays on the Bonding page.
+4. **Registering.** The shelf has **Register a new wand**: five color swatches
+   (pink, blue, orange, yellow, green), a name box filled with a suggestion
+   and a button to suggest another. The suggestion is a color word and a wood,
+   picked at random:
+
+| Color | Words | Starting hue (of 180) |
+|---|---|---|
+| pink | Rose, Blush, Peony, Coral | 168 |
+| blue | Azure, Sapphire, Cobalt, Indigo | 110 |
+| orange | Ember, Amber, Marigold, Copper | 15 |
+| yellow | Sunbeam, Saffron, Citrine, Honey | 27 |
+| green | Verdant, Emerald, Moss, Jade | 60 |
+
+   The woods are Oak, Willow, Elm, Ash, Birch, Holly, Yew, Rowan, Cedar and
+   Hazel. The id is the name in lower case with dashes. A name already used
+   (by any wand, built in or registered) is refused with a reason. The wand is
+   written to `config/wands.local.yaml` (not in git) and shown on the shelf at
+   once.
+
 ### 3.2 Recognizing a gesture
 
 ```text
@@ -341,8 +382,11 @@ and plays the sounds.
     (the mock marked as such; unusable ones greyed with the reason), the saved
     profiles ("returning wizards"), the warnings, and the button to begin.
   - **Wand Shop**: a shelf of the available wands, each a wand icon with a
-    ball in its color, its name and description. Choosing one lights it and
-    enables Continue.
+    ball in its color, its name and description, and a mark when it has a
+    saved calibration. Choosing one lights it and shows the four ways on
+    (use it as it is, tune the color, tune the motion, tune both). A button
+    opens the registration: color swatches, a name box with its suggestion
+    and a button to suggest another.
   - **Attunement**: the live view or the frozen frame, the countdown, the
     frosted still picture with its hint, tapping and
     dragging over its tiles, the green and red regions over the still
@@ -710,7 +754,11 @@ its fields to the state and sends events to the Application Server.
 | `POST /api/journey/stage` | Go to a stage already reached |
 | `POST /api/journey/advance` | Finish the current stage and go to the next |
 | `POST /api/journey/end` | End the journey and close the camera |
-| `PUT /api/wand` | Choose a wand |
+| `PUT /api/wand` | Choose a wand (loads its saved calibration if it has one) |
+| `POST /api/wands` | Register a wand: a color and a name |
+| `GET /api/wands/suggestion` | A suggested name for a color (`?color=`) |
+| `POST /api/journey/route` | After choosing: use it, or tune what is needed |
+| `PUT /api/wand/settings` | Keep the settings in force for the chosen wand |
 | `POST /api/attunement/pose` | Start (or restart) the pose countdown |
 | `POST /api/attunement/clicks` | A click: include, exclude or auto |
 | `GET /api/attunement/frame` | The still picture |
@@ -768,7 +816,8 @@ overrides it per machine and is not in git.
 the vision settings that differ from `vision.yaml` for this color (keys as in
 `lib/docs/design.md`, section 6). It ships with a wand for each ball color the
 project has: orange (the defaults of `vision.yaml`) and yellow (taken from the
-yellow profile).
+yellow profile). Wands the wizard registers are in `config/wands.local.yaml`
+(same format, not in git), which is read after `wands.yaml`.
 
 `config/actions.yaml`:
 

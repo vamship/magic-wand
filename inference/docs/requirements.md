@@ -81,6 +81,21 @@ threshold, calibration, idle, motion, model id and others) are defined in
   ball in its color and a short description, and chooses one.
 - R2.2 The wands and their starting vision settings are set in a
   configuration file. Choosing a wand loads its starting settings.
+- R2.3 A wand has a saved calibration (its color and its motion settings) once
+  the wizard has kept one. Choosing a wand loads both when they exist, and the
+  wand shows that it has them.
+- R2.4 After choosing a wand, the wizard chooses what to do with its
+  calibration: use it as it is and go to the Practice Hall (when it has one),
+  tune the color again, tune the motion again, or tune both. A wand with no
+  saved calibration is tuned in both.
+- R2.5 The wizard can keep the current color and motion settings for the
+  chosen wand, overwriting what was kept before, once they have tuned them.
+  Nothing is kept without the wizard asking.
+- R2.6 The wizard can register a new wand: they choose its ball color from
+  pink, blue, orange, yellow and green, and the application suggests a name
+  made of a color word and a kind of wood, chosen at random, which the wizard
+  can change or have suggested again. A new wand has the starting settings of
+  its color and is kept between runs. Names are unique.
 
 ### R3. The Attunement (color calibration)
 - R3.1 The wizard is asked to pose in front of the camera with the chosen wand.

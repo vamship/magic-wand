@@ -142,6 +142,9 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U10 | Training page: guide line and Bond | Completed |
 | INF-A18 | Bonding | Completed |
 | INF-U11 | Bonding page | Completed |
+| INF-A19 | Wand registry and name suggestions | Not started |
+| INF-A20 | Wand calibration and the route | Not started |
+| INF-U12 | Wand Shop: routing, keeping and registering | Not started |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -167,6 +170,9 @@ Dependencies, in the order work can start:
  INF-U4, INF-A17 --> INF-U10
  INF-A17 --> INF-A18
  INF-U10, INF-A18 --> INF-U11
+ INF-A11 --> INF-A19
+ INF-A19, INF-A12 --> INF-A20
+ INF-A19, INF-A20, INF-U11 --> INF-U12
  INF-A13, INF-A14 --> INF-V1
  INF-U2 to INF-U7, INF-V1 --> INF-V2
  INF-V2, TR-V2 (a trained model) --> INF-V3
@@ -179,6 +185,7 @@ Dependencies, in the order work can start:
 | 2 Components | INF-A2 to INF-A13, INF-U1 to INF-U7 |
 | 3.1 The journey | INF-A11, INF-A12, INF-U1 |
 | 3.2 Recognizing a gesture | INF-A4, INF-A5, INF-A7, INF-A8, INF-A12 |
+| 3.1a The Wand Shop | INF-A19, INF-A20, INF-U12 |
 | 3.3 The Attunement | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
 | 3.4 The Bonding | INF-A10, INF-U4, INF-A17, INF-U10, INF-A18, INF-U11 |
 | 4.1 Web UI | INF-U1 to INF-U7 |
@@ -199,7 +206,7 @@ Dependencies, in the order work can start:
 | Requirement | Tasks |
 |---|---|
 | R1 | INF-A3, INF-A12, INF-U2 |
-| R2 | INF-A1, INF-A11, INF-U2 |
+| R2 | INF-A1, INF-A11, INF-U2, INF-A19, INF-A20, INF-U12 |
 | R3 | INF-A9, INF-U3, INF-L1, INF-A15, INF-U8, INF-A16, INF-U9 |
 | R4 | INF-A10, INF-A11, INF-U4, INF-A17, INF-U10, INF-A18, INF-U11 |
 | R5 | INF-A2, INF-A11, INF-U5 |
@@ -1293,6 +1300,78 @@ step and, at the end, the two readings and the box to save a profile.
 
 - [ ] The page and the stage's star are named Bonding.
 - [ ] The instruction changes from keeping still to moving the wand any way.
+- [ ] The page is checked once with a camera and the wand.
+
+### INF-A19 Wand registry and name suggestions
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A11
+- **Requirements**: R2.6
+- **Design**: ID 3.1a, 5.4
+
+**Description.** Registering wands: the five colors with their starting vision
+settings (pink, blue, orange, yellow, green), the random name suggestion (a
+color word and a wood), unique ids and names across `wands.yaml` and
+`wands.local.yaml`, writing the registered wand to `wands.local.yaml`, reading
+that file after `wands.yaml`, and `POST /api/wands` and `GET
+/api/wands/suggestion`. A name already used is refused with a reason.
+
+**Acceptance criteria.**
+
+- [ ] The suggestion for each color is a word of that color and a wood, and a
+      seeded generator gives repeatable suggestions.
+- [ ] A registered wand is on the list at once, is kept in
+      `wands.local.yaml` and is there after a restart; `wands.yaml` is never
+      written.
+- [ ] A name used already (any case) is refused; an unknown color is refused.
+- [ ] Each color's starting settings find a ball of that color in a synthetic
+      frame.
+
+### INF-A20 Wand calibration and the route
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A19, INF-A12
+- **Requirements**: R2.3 to R2.5
+- **Design**: ID 3.1a, 5.2
+
+**Description.** Choosing a wand loads its saved profile when
+`profiles/<id>.yaml` exists; the wand list says which wands have one;
+`POST /api/journey/route` (`use`, `color`, `motion`, `both`; `use` only for a
+wand with a calibration) sets the route; `advance` follows the route and
+leaves out the stages not on it; `PUT /api/wand/settings` keeps the vision and
+motion settings in force as the wand's profile.
+
+**Acceptance criteria.**
+
+- [ ] A wand with a saved profile loads its vision and motion settings;
+      one without gets its color's settings and the default motion.
+- [ ] Each route visits the stages it should and no others, and the Practice
+      Hall is reachable after it; `use` is refused for a wand with no profile.
+- [ ] Keeping writes the settings in force and no others, and overwrites.
+- [ ] Choosing another wand discards the route and the tuning.
+
+### INF-U12 Wand Shop: routing, keeping and registering
+
+- **Type**: feat
+- **Status**: Not started
+- **Depends on**: INF-A19, INF-A20, INF-U11
+- **Requirements**: R2.1 to R2.6
+- **Design**: ID 3.1a, 4.1
+
+**Description.** The Wand Shop page shows a mark on wands with a saved
+calibration, the four ways on after choosing, the registration (color swatches,
+the name box with its suggestion and a button for another); the Attunement,
+Bonding and Practice pages get the button to keep the settings for the wand.
+
+**Acceptance criteria.**
+
+- [ ] The four ways on are shown after choosing a wand (only tuning both for a
+      wand with no calibration), and each leads where the design says.
+- [ ] Registering shows the new wand on the shelf at once; a refused name shows
+      the reason.
+- [ ] The keep button saves and says so.
 - [ ] The page is checked once with a camera and the wand.
 
 ## 9. Verification tasks
