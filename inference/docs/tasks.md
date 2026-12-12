@@ -135,7 +135,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U7 | Effects and sounds | Completed |
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
 | INF-A15 | Attunement game | Completed |
-| INF-U8 | Attunement game page | Not started |
+| INF-U8 | Attunement game page | In progress |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
 | INF-V3 | Real model | Not started |
@@ -1120,7 +1120,7 @@ follow, regions marked, a region that cannot be separated, and a lost wand.
 ### INF-U8 Attunement game page
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U3, INF-U7, INF-A15
 - **Requirements**: R3.1 to R3.6, R7.2
 - **Design**: ID 3.3, 4.1
