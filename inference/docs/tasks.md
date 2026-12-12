@@ -121,7 +121,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A8 | Capture engine | Completed |
 | INF-A9 | Attunement | Completed |
 | INF-A10 | Training Ground | Completed |
-| INF-A11 | Induction service | In progress |
+| INF-A11 | Induction service | Completed |
 | INF-A12 | Run service | Not started |
 | INF-A13 | Application server | Not started |
 | INF-A14 | Models and replay commands | Not started |
@@ -683,7 +683,7 @@ wand was not found.
 ### INF-A11 Induction service
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A2, INF-A3, INF-A9, INF-A10
 - **Requirements**: R1.3, R2.2, R4.6, R5.1 to R5.5
 - **Design**: ID 4.5, 3.1
@@ -704,18 +704,18 @@ re-entering a stage starts it afresh and keeps the settings of the others.
 
 **Acceptance criteria.**
 
-- [ ] Choosing the yellow wand yields vision settings equal to the wand's over
+- [x] Choosing the yellow wand yields vision settings equal to the wand's over
       the defaults, and a later wand choice invalidates the Attunement and the
       Training Ground results.
-- [ ] A saved profile loads back to the same settings, and the library's
+- [x] A saved profile loads back to the same settings, and the library's
       profile loader (used by data collection) reads the file.
-- [ ] A name with a path separator or an empty name is refused; no file is
+- [x] A name with a path separator or an empty name is refused; no file is
       written.
-- [ ] Loading a profile sets both settings and marks the three calibration
+- [x] Loading a profile sets both settings and marks the three calibration
       stages as reached.
-- [ ] A prediction in the Practice Hall with a chosen spell records its
+- [x] A prediction in the Practice Hall with a chosen spell records its
       confidence and the favored spell; with none chosen, nothing.
-- [ ] Re-entering the Attunement discards its clicks and keeps the motion
+- [x] Re-entering the Attunement discards its clicks and keeps the motion
       settings.
 
 ### INF-A12 Run service
