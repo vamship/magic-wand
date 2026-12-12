@@ -128,7 +128,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U1 | Theme and shell | Completed |
 | INF-U2 | Gate and Wand Shop pages | Completed |
 | INF-U3 | Attunement page | Completed |
-| INF-U4 | Training Ground page | In progress |
+| INF-U4 | Training Ground page | Completed |
 | INF-U5 | Practice Hall page | Not started |
 | INF-U6 | Spell Chamber page | Not started |
 | INF-U7 | Effects and sounds | Not started |
@@ -923,7 +923,7 @@ Verify phase, the Pose again button, and Continue when the attunement is done.
 ### INF-U4 Training Ground page
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-U1, INF-A10
 - **Requirements**: R4.1 to R4.6
 - **Design**: ID 3.4, 4.1
@@ -937,14 +937,14 @@ save a profile, with Continue.
 
 **Acceptance criteria.**
 
-- [ ] The orb follows the readings at the frame rate, rests during Still and
+- [x] The orb follows the readings at the frame rate, rests during Still and
       moves during Follow; it glows when the tip is on it.
-- [ ] The ring follows the step's progress and the instruction follows the
+- [x] The ring follows the step's progress and the instruction follows the
       step.
-- [ ] A failed step shows its reason and a repeat button.
-- [ ] Saving a profile sends the name and shows the result, including the
+- [x] A failed step shows its reason and a repeat button.
+- [x] Saving a profile sends the name and shows the result, including the
       refusal of a bad name.
-- [ ] The page is checked once with a camera and the wand, and the result noted
+- [x] The page is checked once with a camera and the wand, and the result noted
       in the task.
 
 ### INF-U5 Practice Hall page
