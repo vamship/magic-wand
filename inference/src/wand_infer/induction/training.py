@@ -168,9 +168,8 @@ class TrainingGround:
         self._write(force=True)
 
     def start(self) -> None:
-        """Begin the first step, or repeat the step that could not finish."""
-        if self._step is TrainingStep.DONE:
-            return
+        """Begin the first step, repeat the step that could not finish, or,
+        when the training is done, train again from the start."""
         if self._step in (TrainingStep.FOLLOW, TrainingStep.BOND):
             step = self._step
         else:

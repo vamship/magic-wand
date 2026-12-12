@@ -284,3 +284,15 @@ def test_the_bond_reaches_full_with_uneven_frame_times():
         rig.frame()
         rig.t += rng.uniform(0, 0.006)
     assert rig.view.step is TrainingStep.DONE
+
+
+def test_training_again_after_it_is_done_starts_from_the_still_step():
+    rig = Rig()
+    finish_follow(rig)
+    rig.bond()
+    assert rig.view.step is TrainingStep.DONE
+    rig.ground.start()
+    assert rig.view.step is TrainingStep.STILL
+    assert rig.view.progress == 0.0 and rig.view.failed is None
+    rig.run(STILL_HOLD_S + 0.5)
+    assert rig.view.step is TrainingStep.FOLLOW
