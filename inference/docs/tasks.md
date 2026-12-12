@@ -118,7 +118,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A5 | Recognizer | Completed |
 | INF-A6 | Application state | Completed |
 | INF-A7 | Action trigger | Completed |
-| INF-A8 | Capture engine | Not started |
+| INF-A8 | Capture engine | In progress |
 | INF-A9 | Attunement | Not started |
 | INF-A10 | Training Ground | Not started |
 | INF-A11 | Induction service | Not started |
@@ -557,7 +557,7 @@ action.
 ### INF-A8 Capture engine
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A4, INF-A5, INF-A6
 - **Requirements**: R6.1, R6.7 to R6.9, R8.6, N3
 - **Design**: ID 4.6, 3.2
