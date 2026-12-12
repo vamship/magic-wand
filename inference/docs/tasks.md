@@ -118,7 +118,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A5 | Recognizer | Completed |
 | INF-A6 | Application state | Completed |
 | INF-A7 | Action trigger | Completed |
-| INF-A8 | Capture engine | In progress |
+| INF-A8 | Capture engine | Completed |
 | INF-A9 | Attunement | Not started |
 | INF-A10 | Training Ground | Not started |
 | INF-A11 | Induction service | Not started |
@@ -557,7 +557,7 @@ action.
 ### INF-A8 Capture engine
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A4, INF-A5, INF-A6
 - **Requirements**: R6.1, R6.7 to R6.9, R8.6, N3
 - **Design**: ID 4.6, 3.2
@@ -578,23 +578,23 @@ It is given a frame source, so tests use a fake one.
 
 **Acceptance criteria.**
 
-- [ ] With a fake source of synthetic frames, the engine delivers the gesture
+- [x] With a fake source of synthetic frames, the engine delivers the gesture
       to the Recognizer once, with the positions of the unmirrored frames,
       while the published picture is mirrored when `mirrorPreview` is set and
       not when it is off.
-- [ ] In `track` mode the same input produces no gesture while the picture and
+- [x] In `track` mode the same input produces no gesture while the picture and
       the tip marker go on; in `detect` mode gestures return.
-- [ ] A discard reason reaches its callback; every tip detection reaches the
+- [x] A discard reason reaches its callback; every tip detection reaches the
       hook; the latest raw frame is the unannotated, unmirrored frame.
-- [ ] Changing the settings in the state changes the detection from the next
+- [x] Changing the settings in the state changes the detection from the next
       frame.
-- [ ] A source that cannot open, and one that stops delivering frames,
+- [x] A source that cannot open, and one that stops delivering frames,
       produce a failure with a reason, and the thread ends.
-- [ ] The measured frame rate of a fake source with known timestamps is within
+- [x] The measured frame rate of a fake source with known timestamps is within
       5% of the true value.
-- [ ] A blocked classifier does not delay the loop: the engine still processes
+- [x] A blocked classifier does not delay the loop: the engine still processes
       frames.
-- [ ] Stopping the engine ends the thread and closes the source.
+- [x] Stopping the engine ends the thread and closes the source.
 
 ### INF-A9 Attunement
 
