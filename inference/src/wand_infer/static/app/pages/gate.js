@@ -77,10 +77,12 @@ export function Gate({ state, notify }) {
   async function begin() {
     setBusy(true);
     try {
+      // Coming back to the Gate with the journey under way: begin again.
+      if (state.journey.active) await api.post("/api/journey/end");
       await api.post("/api/journey/begin", beginBody(choice));
       notify(null);
     } catch (error) {
-      notify(null); // the state's failure reason is shown below
+      notify(error.message);
     } finally {
       setBusy(false);
     }
@@ -114,8 +116,13 @@ export function Gate({ state, notify }) {
             ${camera.name || "Camera " + camera.index}
           </label>`,
         )}
-        ${choice.camera != null && cameras.length > 0 && html`<${CameraPicture}
-          key=${`${choice.camera}-${round}`} index=${choice.camera} />`}
+        ${state.journey.active
+          ? html`<p class="muted">Your journey is using the seeing glass.
+            Begin again to choose another.</p>`
+          : choice.camera != null &&
+            cameras.length > 0 &&
+            html`<${CameraPicture}
+              key=${`${choice.camera}-${round}`} index=${choice.camera} />`}
         <button class="button quiet" onClick=${look}>Look again</button>
       </fieldset>
       <fieldset>
