@@ -129,7 +129,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U2 | Gate and Wand Shop pages | Completed |
 | INF-U3 | Attunement page | Completed |
 | INF-U4 | Training Ground page | Completed |
-| INF-U5 | Practice Hall page | Not started |
+| INF-U5 | Practice Hall page | In progress |
 | INF-U6 | Spell Chamber page | Not started |
 | INF-U7 | Effects and sounds | Not started |
 | INF-V1 | End-to-end test | Not started |
@@ -950,7 +950,7 @@ save a profile, with Continue.
 ### INF-U5 Practice Hall page
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U1, INF-A11
 - **Requirements**: R5.1 to R5.5
 - **Design**: ID 4.1
