@@ -136,7 +136,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-L1 | Patches and excluding clicks in the color calibrator | Completed |
 | INF-A15 | Attunement game | Completed |
 | INF-U8 | Attunement game page | Completed |
-| INF-A16 | Attunement of five picks and five clicks | Not started |
+| INF-A16 | Attunement of five picks and five clicks | In progress |
 | INF-A17 | Training with a guide line and the Bond | Not started |
 | INF-U9 | Attunement page: found and alone | Not started |
 | INF-U10 | Training page: guide line and Bond | Not started |
@@ -1156,7 +1156,7 @@ guidance text, Pose again and Continue.
 ### INF-A16 Attunement of five picks and five clicks
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A15
 - **Requirements**: R3.3 to R3.8
 - **Design**: ID 3.3
