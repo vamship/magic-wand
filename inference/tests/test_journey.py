@@ -220,6 +220,24 @@ def test_the_whole_journey_with_the_mock_model(journey):
     post(client, "/api/journey/advance")
     assert state.snapshot.journey.stage is Stage.PRACTICE_HALL
 
+    # Back to the Bonding from the Practice Hall, and bond again.
+    post(client, "/api/journey/stage", {"stage": "training_ground"})
+    assert state.snapshot.journey.stage is Stage.TRAINING_GROUND
+    assert state.snapshot.training.step.value == "idle"
+    post(client, "/api/training/start")
+    wait_for(
+        lambda: state.snapshot.training.step.value == "wave", "the still step"
+    )
+    camera.mode = "wave"
+    wait_for(
+        lambda: state.snapshot.training.step.value == "done",
+        "the second bonding to finish",
+    )
+    assert state.snapshot.journey.active and not state.snapshot.journey.failure
+    camera.mode = "static"
+    post(client, "/api/journey/stage", {"stage": "practice_hall"})
+    assert state.snapshot.journey.stage is Stage.PRACTICE_HALL
+
     # The Practice Hall: an attempt is recorded and no action is made.
     patterns = spellbook.load_patterns(config / spellbook.PATTERNS_FILE)
     labels = [label.id for label in state.snapshot.model.labels]

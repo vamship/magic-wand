@@ -66,3 +66,8 @@ def test_every_text_color_meets_a_contrast_of_4_5_to_1():
             ratio = contrast(colors[text], colors[background])
             assert ratio >= 4.5, (text, background, ratio)
     assert contrast(colors["midnight"], colors["gold"]) >= 4.5  # buttons
+
+
+def test_the_live_view_closes_its_stream_when_it_leaves_the_page():
+    source = (STATIC_DIR / "app" / "live.js").read_text()
+    assert "image.current.src = NOTHING" in source  # frees a connection
