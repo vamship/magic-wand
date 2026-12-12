@@ -123,7 +123,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A10 | Training Ground | Completed |
 | INF-A11 | Induction service | Completed |
 | INF-A12 | Run service | Completed |
-| INF-A13 | Application server | Not started |
+| INF-A13 | Application server | In progress |
 | INF-A14 | Models and replay commands | Not started |
 | INF-U1 | Theme and shell | Not started |
 | INF-U2 | Gate and Wand Shop pages | Not started |
@@ -766,7 +766,7 @@ journey's state is refused with a reason.
 ### INF-A13 Application server
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A12
 - **Requirements**: R8.1, R8.7, R8.8, R6.3
 - **Design**: ID 4.2, 5.1, 5.2
