@@ -129,12 +129,12 @@ def create_router(
     @router.get("/cameras/{index}/stream")
     async def camera_stream(request: Request, index: int):
         try:
-            source = await asyncio.to_thread(preview.open, index)
+            shown = await asyncio.to_thread(preview.show, index)
         except PreviewError as error:
             code = "journey" if "in use" in str(error) else "camera"
             raise ConflictError(str(error), code) from error
         return StreamingResponse(
-            preview.parts(request, source), media_type=MEDIA_TYPE
+            preview.parts(request, shown), media_type=MEDIA_TYPE
         )
 
     @router.get("/models")

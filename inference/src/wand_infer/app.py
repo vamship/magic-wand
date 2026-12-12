@@ -90,7 +90,7 @@ def create_application(
         hub,
         [router],
         static_dir=static_dir,
-        on_shutdown=lambda: (preview.stop(), run.end()),
+        on_shutdown=lambda: (preview.shutdown(), run.end()),
     )
     app.state.preview = preview
     return app, run, state

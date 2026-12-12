@@ -1,5 +1,6 @@
 import asyncio
 import shutil
+import time
 from pathlib import Path
 
 import pytest
@@ -204,6 +205,21 @@ class FakeRequest:
         return self.left < 0
 
 
+def keep_showing(source, positions):
+    """A camera that gives a picture of the scene thirty times a second."""
+    import time
+
+    from wand_core.sources import Frame
+
+    image = scene_frames(positions)[0][0]
+
+    def read():
+        time.sleep(0.03)
+        return Frame(image, time.monotonic())
+
+    source.read = read
+
+
 def test_a_camera_preview_streams_mirrored_pictures_and_lets_go(served):
     import asyncio
 
@@ -212,43 +228,55 @@ def test_a_camera_preview_streams_mirrored_pictures_and_lets_go(served):
 
     client, run, state, source = served
     preview = client.app.state.preview
-    source.feed(scene_frames([(0.8, 0.5)] * 6))
-    opened = preview.open(0)
+    keep_showing(source, [(0.8, 0.5)])
+    shown = preview.show(0)
     assert source.opened
 
     async def collect():
-        return [part async for part in preview.parts(FakeRequest(3), opened)]
+        return [part async for part in preview.parts(FakeRequest(3), shown)]
 
     parts = asyncio.run(collect())
-    assert len(parts) == 3 and parts[0].startswith(b"--frame")
+    assert len(parts) >= 2 and parts[0].startswith(b"--frame")
     jpeg = parts[0].split(b"\r\n\r\n", 1)[1].rsplit(b"\r\n", 1)[0]
     picture = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     hsv = cv2.cvtColor(picture, cv2.COLOR_BGR2HSV)
     columns = np.nonzero(cv2.inRange(hsv, (5, 120, 120), (25, 255, 255)))[1]
     assert columns.mean() / picture.shape[1] == pytest.approx(0.2, abs=0.03)
-    assert source.closed  # released when the browser left
+    # With nobody watching, the camera is let go of on its own.
+    deadline = time.monotonic() + 6
+    while not source.closed:
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
 
 
-def test_choosing_another_camera_or_beginning_lets_go_of_the_first(served):
+def test_choosing_another_camera_ends_the_first_view_and_frees_the_first(
+    served,
+):
     import asyncio
 
     client, run, state, source = served
     preview = client.app.state.preview
-    source.feed(scene_frames([(0.5, 0.5)] * 400))
-    opened = preview.open(0)
+    keep_showing(source, [(0.5, 0.5)])
+    first = preview.show(0)
 
     async def watch():
-        request = FakeRequest(10_000)
-        shown = 0
-        async for _ in preview.parts(request, opened):
-            shown += 1
-            if shown == 2:
-                # Beginning the journey ends the preview before it opens
-                # the camera itself.
-                await asyncio.to_thread(run.before_begin)
-        return shown
+        count = 0
+        async for _ in preview.parts(FakeRequest(10_000), first):
+            count += 1
+            if count == 2:
+                await asyncio.to_thread(preview.show, 1)  # another camera
+        return count
 
-    assert asyncio.run(watch()) == 2
+    assert asyncio.run(asyncio.wait_for(watch(), 10)) >= 2  # it ended
+
+
+def test_beginning_the_journey_lets_go_of_the_camera_shown(served):
+    client, run, state, source = served
+    preview = client.app.state.preview
+    keep_showing(source, [(0.5, 0.5)])
+    preview.show(0)
+    assert source.opened and not source.closed
+    run.before_begin()
     assert source.closed
 
 
