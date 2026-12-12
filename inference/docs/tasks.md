@@ -130,7 +130,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U3 | Attunement page | Completed |
 | INF-U4 | Training Ground page | Completed |
 | INF-U5 | Practice Hall page | Completed |
-| INF-U6 | Spell Chamber page | Not started |
+| INF-U6 | Spell Chamber page | In progress |
 | INF-U7 | Effects and sounds | Not started |
 | INF-V1 | End-to-end test | Not started |
 | INF-V2 | Walkthrough with the mock model | Not started |
@@ -979,7 +979,7 @@ inside a round medallion; the same sigil component is used by the Spell Chamber.
 ### INF-U6 Spell Chamber page
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-U1, INF-A7
 - **Requirements**: R6.2 to R6.8, R6.10
 - **Design**: ID 4.1
