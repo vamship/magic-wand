@@ -117,7 +117,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A4 | Detector | Completed |
 | INF-A5 | Recognizer | Completed |
 | INF-A6 | Application state | Completed |
-| INF-A7 | Action trigger | In progress |
+| INF-A7 | Action trigger | Completed |
 | INF-A8 | Capture engine | Not started |
 | INF-A9 | Attunement | Not started |
 | INF-A10 | Training Ground | Not started |
@@ -521,7 +521,7 @@ to a JSON-ready dictionary with camel case keys.
 ### INF-A7 Action trigger
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A1, INF-A5, INF-A6
 - **Requirements**: R6.2 to R6.6
 - **Design**: ID 4.9
@@ -540,19 +540,19 @@ action.
 
 **Acceptance criteria.**
 
-- [ ] A confidence equal to the threshold is recognized; one just below is
+- [x] A confidence equal to the threshold is recognized; one just below is
       ignored and counted, with no event and no history entry.
-- [ ] Strictness 0 gives the range's `min` and 1 gives its `max`; a value
+- [x] Strictness 0 gives the range's `min` and 1 gives its `max`; a value
       outside 0 to 1 is refused.
-- [ ] A changed strictness applies to the next prediction and leaves earlier
+- [x] A changed strictness applies to the next prediction and leaves earlier
       results as they were.
-- [ ] The position of the confidence is 0 at the threshold and 1 at a
+- [x] The position of the confidence is 0 at the threshold and 1 at a
       confidence of 1.
-- [ ] A recognized result gets the spell's entry, or the default for a spell
+- [x] A recognized result gets the spell's entry, or the default for a spell
       with no entry; the action's text is the display name unless the entry
       sets one.
-- [ ] The history keeps the newest `historySize` results, newest first.
-- [ ] A preview sends an action event of kind `preview` and adds no result.
+- [x] The history keeps the newest `historySize` results, newest first.
+- [x] A preview sends an action event of kind `preview` and adds no result.
 
 ### INF-A8 Capture engine
 
