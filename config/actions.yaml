@@ -1,0 +1,50 @@
+# What happens when a spell is recognized. See inference/docs/design.md
+# section 5.4.
+#
+# effect: sparkle, flash, ripple or none.
+# sound: chime, shimmer, whoosh, bell, or null for none.
+# text: optional; the spell's display name is used when it is left out.
+
+# How strict to be at the start, from 0 (lenient) to 1 (strict), and the
+# confidence thresholds that 0 and 1 give. A gesture below the threshold is
+# ignored.
+strictness: 0.5
+thresholdRange:
+  min: 0.40
+  max: 0.95
+
+# Used for a spell with no entry below.
+default:
+  effect: sparkle
+  color: "#ffd166"
+  sound: chime
+
+spells:
+  alohomora:
+    effect: ripple
+    color: "#f2c14e"
+    sound: chime
+  reparo:
+    effect: sparkle
+    color: "#7bdff2"
+    sound: shimmer
+  silencio:
+    effect: flash
+    color: "#b8c0ff"
+    sound: bell
+  revelio:
+    effect: ripple
+    color: "#fff3b0"
+    sound: shimmer
+  aparecum:
+    effect: sparkle
+    color: "#ff9770"
+    sound: whoosh
+  herbivicus:
+    effect: sparkle
+    color: "#80ed99"
+    sound: chime
+  expelliarmus:
+    effect: flash
+    color: "#ef476f"
+    sound: whoosh

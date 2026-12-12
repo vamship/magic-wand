@@ -111,7 +111,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-D3 | Task list | In progress |
 | INF-D4 | Architecture and glossary update | In progress |
 | INF-F1 | Inference package and tooling | Completed |
-| INF-A1 | Configuration | In progress |
+| INF-A1 | Configuration | Completed |
 | INF-A2 | Spell book and mock model | Not started |
 | INF-A3 | Catalogs | Not started |
 | INF-A4 | Detector | Not started |
@@ -308,7 +308,7 @@ instructions file.
 ### INF-A1 Configuration
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-F1
 - **Requirements**: R2.2, R6.6, R8.5, R8.7
 - **Design**: ID 5.4, 6
@@ -325,17 +325,17 @@ vision settings are those of `config/profiles/mac-camera-yellow.yaml`.
 
 **Acceptance criteria.**
 
-- [ ] With no `inference.yaml`, every default of `ID` 5.4 applies; values in
+- [x] With no `inference.yaml`, every default of `ID` 5.4 applies; values in
       the local file replace values of the main one, key by key.
-- [ ] Each of these fails with an error that names the file and the key: a
+- [x] Each of these fails with an error that names the file and the key: a
       missing `strictness`, a strictness or range bound outside 0 to 1, a
       range whose `min` is not below its `max`, an unknown effect, an unknown
       sound preset, a color that is not a hex color, a wand with no `id` or a
       duplicate `id`, an unknown vision key in a wand, an unknown key anywhere,
       and a `historySize` below 1.
-- [ ] A helper, given a list of label ids, returns warnings for labels with no
+- [x] A helper, given a list of label ids, returns warnings for labels with no
       entry in the actions and for entries whose id is not a label.
-- [ ] The shipped files load; the actions cover every label of the shipped
+- [x] The shipped files load; the actions cover every label of the shipped
       `labels.yaml`; the orange wand's settings equal the defaults and the
       yellow wand's equal the yellow profile's vision settings.
 

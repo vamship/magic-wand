@@ -1,0 +1,22 @@
+# Settings of the inference application (wand-infer). Override per machine in
+# inference.local.yaml (not in git). See inference/docs/design.md section 5.4.
+
+# The folder that holds the trained models, as models/<family>/<model id>.
+modelsLocation: models
+# The model to preselect at the Gate: a model id, or `mock` for the mock model.
+model: mock
+# The calibration profile to preselect (a name in config/profiles), or null.
+profile: null
+server:
+  host: 127.0.0.1
+  port: 8001
+# The requested camera mode; the camera may deliver another.
+camera:
+  index: 0
+  width: 640
+  height: 480
+  fps: 30
+# Show the live view mirrored, like a mirror.
+mirrorPreview: true
+# How many recognized spells the Spell Chamber remembers.
+historySize: 10

@@ -1,0 +1,20 @@
+# The wands of the Wand Shop. Each is a ball color. `vision` lists only the
+# vision settings that differ from vision.yaml for that color; the Attunement
+# refines them. `color` is how the ball is drawn on the shelf.
+wands:
+  - id: ember
+    name: Ember Oak
+    description: A warm orange ball on a stick of oak. Quick to answer.
+    color: "#f28c28"
+    vision: {}
+  - id: sunbeam
+    name: Sunbeam Willow
+    description: A bright yellow ball on a supple willow wand.
+    color: "#f2d024"
+    vision:
+      hueCenter: 27
+      hueHalfWidth: 8
+      satMin: 86
+      satMax: 190
+      valMin: 181
+      valMax: 255
