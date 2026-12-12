@@ -121,7 +121,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A8 | Capture engine | Completed |
 | INF-A9 | Attunement | Completed |
 | INF-A10 | Training Ground | Completed |
-| INF-A11 | Induction service | Not started |
+| INF-A11 | Induction service | In progress |
 | INF-A12 | Run service | Not started |
 | INF-A13 | Application server | Not started |
 | INF-A14 | Models and replay commands | Not started |
@@ -683,7 +683,7 @@ wand was not found.
 ### INF-A11 Induction service
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-A2, INF-A3, INF-A9, INF-A10
 - **Requirements**: R1.3, R2.2, R4.6, R5.1 to R5.5
 - **Design**: ID 4.5, 3.1
