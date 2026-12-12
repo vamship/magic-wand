@@ -116,7 +116,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A3 | Catalogs | Completed |
 | INF-A4 | Detector | Completed |
 | INF-A5 | Recognizer | Completed |
-| INF-A6 | Application state | Not started |
+| INF-A6 | Application state | In progress |
 | INF-A7 | Action trigger | Not started |
 | INF-A8 | Capture engine | Not started |
 | INF-A9 | Attunement | Not started |
@@ -496,7 +496,7 @@ dropped as `busy`. Stopping the worker waits for the thread to end.
 ### INF-A6 Application state
 
 - **Type**: feat
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-F1
 - **Requirements**: R1.5, R6.8
 - **Design**: ID 4.3
