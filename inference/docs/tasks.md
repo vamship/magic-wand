@@ -125,7 +125,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-A12 | Run service | Completed |
 | INF-A13 | Application server | Completed |
 | INF-A14 | Models and replay commands | Completed |
-| INF-U1 | Theme and shell | In progress |
+| INF-U1 | Theme and shell | Completed |
 | INF-U2 | Gate and Wand Shop pages | Not started |
 | INF-U3 | Attunement page | Not started |
 | INF-U4 | Training Ground page | Not started |
@@ -839,7 +839,7 @@ and a message when the video, model or profile cannot be used.
 ### INF-U1 Theme and shell
 
 - **Type**: feat
-- **Status**: In progress
+- **Status**: Completed
 - **Depends on**: INF-A13
 - **Requirements**: R7.1 to R7.5
 - **Design**: ID 4.1
@@ -857,17 +857,17 @@ hand.
 
 **Acceptance criteria.**
 
-- [ ] The vendored libraries and fonts are present with a `VERSIONS.md` that
+- [x] The vendored libraries and fonts are present with a `VERSIONS.md` that
       lists each file's name, version, license and source.
-- [ ] The shell shows the page of the current stage; two browser windows show
+- [x] The shell shows the page of the current stage; two browser windows show
       the same page and state.
-- [ ] The navigation marks the current stage, lights the reached stages and
+- [x] The navigation marks the current stage, lights the reached stages and
       makes them clickable, and locks the others.
-- [ ] Every text and its background meet a contrast of 4.5 to 1 (checked with a
+- [x] Every text and its background meet a contrast of 4.5 to 1 (checked with a
       script or a tool and noted in the task).
-- [ ] Each icon renders at 24 and 96 pixels; none is a logo or crest of a
+- [x] Each icon renders at 24 and 96 pixels; none is a logo or crest of a
       third party.
-- [ ] No JavaScript or CSS line exceeds 80 columns.
+- [x] No JavaScript or CSS line exceeds 80 columns.
 
 ### INF-U2 Gate and Wand Shop pages
 

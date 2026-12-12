@@ -1,0 +1,31 @@
+// The pages of the stages. Each is an empty frame with the stage's title
+// until its own task fills it in.
+
+import { html } from "./html.js";
+import { ICONS } from "./icons.js";
+
+const ICON_OF = {
+  gate: "key",
+  wand_shop: "wand",
+  attunement: "star",
+  training_ground: "orb",
+  practice_hall: "scroll",
+  spell_chamber: "candle",
+};
+
+function Frame({ stage, children }) {
+  const Icon = ICONS[ICON_OF[stage.id]];
+  return html`<section class="scroll stage-frame">
+    <h1 class="stage-title"><${Icon} size=${48} /> ${stage.name}</h1>
+    ${children}
+  </section>`;
+}
+
+export const PAGES = Object.fromEntries(
+  Object.keys(ICON_OF).map((id) => [
+    id,
+    (props) => html`<${Frame} stage=${props.stage}>
+      <p class="muted" style="text-align:center">${props.stage.story}</p>
+    <//>`,
+  ]),
+);
