@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "family": "mlp",
+  "labels": [
+    "alohomora",
+    "aparecum",
+    "expelliarmus",
+    "herbivicus",
+    "reparo",
+    "revelio",
+    "silencio"
+  ],
+  "normalization": {
+    "points": 64,
+    "version": 1
+  },
+  "hyperparameters": {
+    "hiddenLayers": 1,
+    "hiddenUnits": 128,
+    "activation": "relu",
+    "dropout": 0.1,
+    "learningRate": 0.0001,
+    "weightDecay": 0.0001,
+    "batchSize": 64,
+    "maxEpochs": 400,
+    "patience": 15
+  },
+  "modelId": "mlp-20261213-102720",
+  "metrics": {
+    "accuracy": 0.9943701618578465,
+    "macroF1": 0.9943629887866173,
+    "logLoss": 0.017732752872502082,
+    "labelAucMean": 0.9999298435030057,
+    "rejectionAuc": 0.9027629688581006
+  },
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "reportPath": "reports/mlp/training/mlp-20261213-102720"
+}
