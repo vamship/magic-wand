@@ -112,6 +112,11 @@ def journey(tmp_path):
     shutil.copytree(
         REPO_CONFIG, config, ignore=shutil.ignore_patterns("*.local.yaml")
     )
+    (config / "inference.yaml").write_text(
+        (config / "inference.yaml")
+        .read_text()
+        .replace("model: mlp-20261213-102720", "model: mock")
+    )
     camera = FakeCamera()
     catalog = Catalog(config, tmp_path / "models", lambda: [])
     app, run, state = create_application(

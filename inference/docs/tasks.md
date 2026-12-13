@@ -147,7 +147,7 @@ fields are snake case; in JSON and YAML they are camel case
 | INF-U12 | Wand Shop: routing, keeping and registering | Completed |
 | INF-V1 | End-to-end test | Completed |
 | INF-V2 | Walkthrough with the mock model | In progress |
-| INF-V3 | Real model | Not started |
+| INF-V3 | Real model | In progress |
 
 Dependencies, in the order work can start:
 
@@ -1437,7 +1437,7 @@ the final choices can be made (`ID` 9).
 ### INF-V3 Real model
 
 - **Type**: test
-- **Status**: Not started
+- **Status**: In progress
 - **Depends on**: INF-V2, TR-V2 (a trained model in `models/`)
 - **Requirements**: R6, N2
 - **Design**: ID 4, 7, 9
@@ -1460,3 +1460,11 @@ accordingly.
       measured and noted.
 - [ ] `config/actions.yaml` holds the chosen range, strictness, effects,
       colors and sounds.
+
+**Progress.** Model `mlp-20261213-102720` (training report
+`reports/mlp/training/mlp-20261213-102720/`) is listed and usable, and is the
+default model in `config/inference.yaml`. The threshold range is now 0.50 to
+0.99. On the test set the model recognizes 98.5% of spells at threshold 0.9,
+but 54% of backward motions still pass; at 0.99 the figures are 93.6% and
+25.6%. Still to do: the walkthrough with a person, the strictness, effects,
+colors and sounds, and the latency measure.

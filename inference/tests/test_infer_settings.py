@@ -213,7 +213,7 @@ def test_shipped_files_load_and_cover_every_label(repository_config):
     actions = settings.load_actions(repository_config)
     wands = settings.load_wands(repository_config)
     labels = settings.load_labels(repository_config)
-    assert inference.model == "mock"
+    assert inference.model.startswith(("mock", "mlp-"))
     assert settings.label_warnings(actions, list(labels)) == []
     assert len(wands.wands) >= 2
 

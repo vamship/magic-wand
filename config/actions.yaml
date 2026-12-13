@@ -10,8 +10,8 @@
 # ignored.
 strictness: 0.5
 thresholdRange:
-  min: 0.40
-  max: 0.95
+  min: 0.50
+  max: 0.99
 
 # Used for a spell with no entry below.
 default:
