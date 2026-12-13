@@ -17,3 +17,12 @@ protocol uses those runs.
 5. Train it on the full training set and score the test set once. This is
    the only time the test set is read.
 6. No retuning after the test, whatever the result.
+
+## Record
+
+Coarse run `20261213-101119-mlp-coarse`, seed 7536. Top 5 by mean log loss:
+candidates 4, 5, 7, 14 and 1 (0.0140, 0.0144, 0.0163, 0.0164, 0.0164).
+
+They use 1 or 2 layers, 64, 128 or 256 units, and learning rate 0.0001 or
+0.001. The fine grid is those values crossed with dropout 0.1 and 0.3 and
+weight decay 0.0001 and 0.001: 2 x 3 x 2 x 2 x 2 = 48 candidates.
