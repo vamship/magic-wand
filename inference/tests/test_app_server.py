@@ -24,6 +24,11 @@ def served(tmp_path):
     shutil.copytree(
         REPO_CONFIG, config, ignore=shutil.ignore_patterns("*.local.yaml")
     )
+    (config / "inference.yaml").write_text(
+        (config / "inference.yaml")
+        .read_text()
+        .replace("model: mlp-20261213-102720", "model: mock")
+    )
     save_profile(config, "mine", WorkingSettings())
     source = QueueSource()
     catalog = Catalog(config, tmp_path / "models", lambda: [])

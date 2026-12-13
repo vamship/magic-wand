@@ -4,7 +4,7 @@
 # The folder that holds the trained models, as models/<family>/<model id>.
 modelsLocation: models
 # The model to preselect at the Gate: a model id, or `mock` for the mock model.
-model: mock
+model: mlp-20261213-102720
 # The calibration profile to preselect (a name in config/profiles), or null.
 profile: null
 server:

@@ -23,6 +23,11 @@ def config(tmp_path):
     shutil.copytree(
         REPO_CONFIG, folder, ignore=shutil.ignore_patterns("*.local.yaml")
     )
+    (folder / "inference.yaml").write_text(
+        (folder / "inference.yaml")
+        .read_text()
+        .replace("model: mlp-20261213-102720", "model: mock")
+    )
     return folder
 
 
