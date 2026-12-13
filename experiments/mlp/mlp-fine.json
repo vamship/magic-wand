@@ -8,11 +8,12 @@
     "settings": {"metric": "log_loss", "direction": "min"}
   },
   "hyperparameters": {
-    "hiddenLayers": [2],
-    "hiddenUnits": [128],
+    "hiddenLayers": [1, 2],
+    "hiddenUnits": [64, 128, 256],
     "activation": ["relu"],
-    "learningRate": [0.001],
-    "dropout": [0, 0.1, 0.3],
-    "weightDecay": {"min": 0.00001, "max": 0.001, "count": 3, "type": "log"}
+    "learningRate": [0.0001, 0.001],
+    "dropout": [0.1, 0.3],
+    "weightDecay": [0.0001, 0.001],
+    "maxEpochs": [400]
   }
 }

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "name": "mlp-coarse",
+  "name": "mlp-fine",
   "family": "mlp",
   "validation": {
     "scheme": "kFold",
@@ -16,19 +16,30 @@
   "hyperparameters": {
     "hiddenLayers": [
       1,
-      2,
-      3
+      2
     ],
     "hiddenUnits": [
       64,
       128,
       256
     ],
-    "learningRate": {
-      "min": 0.0001,
-      "max": 0.01,
-      "count": 3,
-      "type": "log"
-    }
+    "activation": [
+      "relu"
+    ],
+    "learningRate": [
+      0.0001,
+      0.001
+    ],
+    "dropout": [
+      0.1,
+      0.3
+    ],
+    "weightDecay": [
+      0.0001,
+      0.001
+    ],
+    "maxEpochs": [
+      400
+    ]
   }
 }

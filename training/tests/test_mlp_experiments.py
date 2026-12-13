@@ -24,7 +24,7 @@ def families():
 
 
 @pytest.mark.parametrize(
-    ("name", "count"), [("mlp-coarse", 27), ("mlp-fine", 9)]
+    ("name", "count"), [("mlp-coarse", 27), ("mlp-fine", 48)]
 )
 def test_definitions_load_and_enumerate(name, count):
     definition = definitions.load(EXPERIMENTS / f"{name}.json")
