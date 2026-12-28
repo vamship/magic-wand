@@ -17,3 +17,10 @@ __pycache__/
 data/**/videos/
 config/profiles/
 config/*.local.yaml
+
+# Raw videos and archives of the final submission (only the final video,
+# submissions/presentation/magic-wand-presentation.mov, is in git).
+submissions/Video/
+*.zip
+# The draft deck that presentation/build/ makes.
+submissions/presentation/magic-wand.pptx

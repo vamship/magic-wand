@@ -1,0 +1,9 @@
+{
+  "name": "magic-wand-slides",
+  "private": true,
+  "description": "Builds the Magic Wand slide deck (see README.md)",
+  "dependencies": {
+    "pptxgenjs": "^3.12.0",
+    "sharp": "^0.33.0"
+  }
+}

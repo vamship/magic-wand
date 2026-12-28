@@ -1,0 +1,25 @@
+{
+  "id": "magic-wand",
+  "group": "AI/ML",
+  "title": "Magic Wand",
+  "role": "EECE5644 course project, team of 4",
+  "location": "Northeastern University",
+  "start": "2026-11",
+  "end": "2026-12",
+  "summary": "Wave a ping-pong ball on a stick at a webcam and it casts a spell: the system names which of 7 spells you drew, or ignores the motion.",
+  "highlights": ["99.4% test accuracy", "7,101 gestures recorded", "4 model families compared"],
+  "results": [
+    { "value": "99.4%", "label": "test accuracy" },
+    { "value": "7,101", "label": "gestures we recorded" },
+    { "value": "0.99", "label": "rejection AUC, random forest" }
+  ],
+  "thumbnail": "assets/cv/magic-wand/thumb.gif",
+  "links": {
+    "code": "https://github.com/mrunalnshah/magic-wand",
+    "video": "https://drive.google.com/file/d/1cHS_ZQDMSfJm_eAUv6hL1HRFjXxN3T90/view?usp=share_link",
+    "report": ""
+  },
+  "featured": true,
+  "quote": "Thank you, Vamshi, Yuqi, and Xiaowen, for the evenings spent waving a ping-pong ball at our laptops. It taught me that naming a spell is the easy part; knowing when something is not a spell is the real problem.",
+  "details": "pages/magic-wand.json"
+}

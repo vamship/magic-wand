@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "runId": "20261212-194628-svm-coarse",
+  "definitionName": "svm-coarse",
+  "seed": 42,
+  "testFraction": 0.2,
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "startedAt": "2026-12-12T19:46:28-05:00",
+  "finishedAt": "2026-12-12T19:50:17-05:00",
+  "candidateCount": 32,
+  "toolVersion": "0.1.0"
+}

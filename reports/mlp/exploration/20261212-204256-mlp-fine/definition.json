@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "name": "mlp-fine",
+  "family": "mlp",
+  "validation": {
+    "scheme": "kFold",
+    "folds": 5
+  },
+  "comparator": {
+    "name": "byMetric",
+    "settings": {
+      "metric": "log_loss",
+      "direction": "min"
+    }
+  },
+  "hyperparameters": {
+    "hiddenLayers": [
+      2
+    ],
+    "hiddenUnits": [
+      128
+    ],
+    "activation": [
+      "relu"
+    ],
+    "learningRate": [
+      0.0001,
+      0.0003
+    ],
+    "dropout": [
+      0.1,
+      0.3
+    ],
+    "weightDecay": {
+      "min": 1e-05,
+      "max": 0.001,
+      "count": 3,
+      "type": "log"
+    },
+    "maxEpochs": [
+      400
+    ]
+  }
+}

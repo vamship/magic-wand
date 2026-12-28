@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "name": "mlp-coarse",
+  "family": "mlp",
+  "validation": {
+    "scheme": "kFold",
+    "folds": 5
+  },
+  "comparator": {
+    "name": "byMetric",
+    "settings": {
+      "metric": "log_loss",
+      "direction": "min"
+    }
+  },
+  "hyperparameters": {
+    "hiddenLayers": [
+      1,
+      2,
+      3
+    ],
+    "hiddenUnits": [
+      64,
+      128,
+      256
+    ],
+    "learningRate": {
+      "min": 0.0001,
+      "max": 0.01,
+      "count": 3,
+      "type": "log"
+    }
+  }
+}

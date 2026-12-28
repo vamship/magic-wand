@@ -54,6 +54,41 @@ def macro_f1(true_labels: Sequence[str], predicted: Sequence[str]) -> float:
     return float(np.mean(scores))
 
 
+def macro_precision(
+    true_labels: Sequence[str], predicted: Sequence[str]
+) -> float:
+    """Precision averaged over the labels that occur in ``true_labels``.
+
+    A present label that is never predicted has a precision of 0. Not a
+    standard metric; a family may report it.
+    """
+    return _macro(true_labels, predicted, precision=True)
+
+
+def macro_recall(true_labels: Sequence[str], predicted: Sequence[str]) -> float:
+    """Recall averaged over the labels that occur in ``true_labels``.
+
+    Not a standard metric; a family may report it.
+    """
+    return _macro(true_labels, predicted, precision=False)
+
+
+def _macro(true_labels, predicted, precision: bool) -> float:
+    true_array = np.asarray(true_labels)
+    predicted_array = np.asarray(predicted)
+    if len(true_array) == 0:
+        raise ValueError("cannot score an empty set")
+    scores = []
+    for label in np.unique(true_array):
+        true_positive = np.sum(
+            (true_array == label) & (predicted_array == label)
+        )
+        reference = predicted_array if precision else true_array
+        count = np.sum(reference == label)
+        scores.append(true_positive / count if count else 0.0)
+    return float(np.mean(scores))
+
+
 def log_loss(
     true_labels: Sequence[str],
     probabilities: np.ndarray,

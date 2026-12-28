@@ -1,0 +1,34 @@
+{
+  "formatVersion": 1,
+  "name": "svm-coarse",
+  "family": "svm",
+  "validation": {
+    "scheme": "kFold",
+    "folds": 5
+  },
+  "comparator": {
+    "name": "byMetric",
+    "settings": {
+      "metric": "log_loss",
+      "direction": "min"
+    }
+  },
+  "hyperparameters": {
+    "kernel": [
+      "rbf",
+      "poly"
+    ],
+    "c": {
+      "min": 0.1,
+      "max": 100,
+      "count": 4,
+      "type": "log"
+    },
+    "gamma": {
+      "min": 0.0001,
+      "max": 0.1,
+      "count": 4,
+      "type": "log"
+    }
+  }
+}

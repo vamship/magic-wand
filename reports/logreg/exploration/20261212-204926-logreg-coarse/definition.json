@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "name": "logreg-coarse",
+  "family": "logreg",
+  "validation": {
+    "scheme": "kFold",
+    "folds": 5
+  },
+  "comparator": {
+    "name": "byMetric",
+    "settings": {
+      "metric": "log_loss",
+      "direction": "min"
+    }
+  },
+  "hyperparameters": {
+    "c": {
+      "min": 0.0001,
+      "max": 1000,
+      "count": 8,
+      "type": "log"
+    }
+  }
+}

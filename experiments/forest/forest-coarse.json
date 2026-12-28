@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "forest-coarse",
+  "family": "forest",
+  "validation": {"scheme": "kFold", "folds": 5},
+  "comparator": {
+    "name": "byMetric",
+    "settings": {"metric": "log_loss", "direction": "min"}
+  },
+  "hyperparameters": {
+    "treeCount": [100, 300],
+    "minSamplesLeaf": [1, 3, 10],
+    "featureFraction": {"min": 0.02, "max": 0.3, "count": 3, "type": "log"},
+    "criterion": ["gini", "entropy"]
+  }
+}

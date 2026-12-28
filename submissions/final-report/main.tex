@@ -1,0 +1,504 @@
+\documentclass[12pt]{article}
+
+% ---------- Page setup ----------
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}          % space between paragraphs, no indent
+\usepackage{titlesec}
+\usepackage{graphicx}         % figures (PDF)
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{needspace}        % keeps the short bibliography together
+\usepackage{booktabs}         % clean tables
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage[table]{xcolor}
+\usepackage[colorlinks, linkcolor=black, citecolor=black,
+            urlcolor=blue!55!black]{hyperref}
+
+% Compact section headings
+\titleformat{\section}{\large\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.3em}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{0.6em}{0.2em}
+
+\setlist{nosep, leftmargin=1.2em}
+\graphicspath{{figures/}}
+
+\pagestyle{empty}             % no page numbers
+
+\begin{document}
+
+% ---------- Header ----------
+\begin{center}
+    {\small EECE5644 --- Fall 2026 \quad\textbar\quad Final Report}\\[0.8em]
+    {\LARGE\bfseries Magic Wand:}\\[0.3em]
+    {\Large\bfseries Recognizing Spells from Wand Motion with a Webcam}\\[1em]
+    {\large Vamshi\textsuperscript{\dag} \quad\textbullet\quad
+            Yuqi\textsuperscript{\dag} \quad\textbullet\quad
+            Xiaowen\textsuperscript{\dag} \quad\textbullet\quad
+            Mrunal\textsuperscript{\dag}}\\[0.3em]
+    {\small \textsuperscript{\dag}Equal contribution
+            \quad\textbar\quad December 15, 2026}\\[0.5em]
+    {\small \textbf{Code:}
+            \href{https://github.com/vamship/magic-wand}%
+                 {github.com/vamship/magic-wand}
+            \qquad
+            \textbf{Presentation video:}
+            \href{https://drive.google.com/file/d/1cHS_ZQDMSfJm_eAUv6hL1HRFjXxN3T90/view?usp=share_link}%
+                 {Google Drive}}
+\end{center}
+
+\vspace{0.3em}
+\hrule
+\vspace{0.6em}
+
+% ---------- 1 ----------
+\section*{1. Problem}
+We recognize Harry Potter spells drawn with a wand (a colored ping pong
+ball on a stick) in front of a laptop camera. For each motion the system
+decides \emph{which spell it is}, or that it is \emph{not a spell}. Park
+wands track the tip with infrared light~\cite{kawash}, and a hobby version
+classifies a picture of the finished path~\cite{singh}. We use a plain
+webcam and classify the \emph{motion}, so the order and direction of the
+stroke are kept.
+
+% ---------- 2 ----------
+\section*{2. System Architecture}
+The system has three subsystems, data collection, training and inference,
+and a shared library. Vision, motion detection, gesture normalization and
+the classifiers are implemented once, in the library, and every subsystem
+runs that implementation, so a gesture seen live has the same form as the
+gestures the classifier was trained on. Inference runs in real time
+(Figure~\ref{fig:system}); Figure~\ref{fig:inference} shows what each stage
+produces for one real gesture from the test set. The flows of data
+collection and training are in Figures~\ref{fig:collection}
+and~\ref{fig:training}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{arch-inference.pdf}
+  \caption{Inference, redrawn from the architecture document
+    (\texttt{docs/architecture.md}, section 2.1). Each frame is processed
+    as it arrives, and a gesture is classified and acted on as soon as it
+    ends. Below the confidence threshold, no action is performed.}
+  \label{fig:system}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{pipeline-real.pdf}
+  \caption{Live use, on one real \emph{alohomora} from the test set.
+    (1) Vision finds the ball by color with OpenCV~\cite{opencv}: this
+    session kept hues of $146^\circ \pm 16^\circ$, a green ball. (2) Motion
+    detection, the library's segmenter with this session's settings: the
+    gesture (shaded) starts when the tip's speed rises above the start
+    threshold and ends when it stays below the end threshold. (3) The
+    gesture resampled to 64 points equally spaced in time, from the red
+    circle; these become the 190 numbers. (4) The MLP's probabilities.
+    (5) The confidence is above the threshold, so the effect plays.}
+  \label{fig:inference}
+\end{figure}
+
+\textbf{The live app.} Our inference app runs this pipeline with a saved
+model. Its calibration is told as a wizard's induction: the user chooses a
+wand (the ball's color), taps the tiles of a frosted, frozen picture that
+show the ball so that the app learns its color, holds the wand still and
+then waves it so that the app learns how it rests and moves, and practices.
+The app then shows each recognized spell with its confidence. A strictness
+setting, from lenient to strict, sets the confidence threshold; a gesture
+below it is ignored. The live app currently runs the MLP.
+
+% ---------- 3 ----------
+\section*{3. Data Collection}
+\textbf{The challenge.} There is no public dataset of wand motions, so we
+recorded our own: about 1,000 gestures of each spell, by four people, in
+different rooms and lighting. That needs a recording tool that is fast to
+use and works with any webcam and light. We built one data collection app,
+and each of us used it independently on our own laptop.
+
+\textbf{What a gesture is.} A gesture is a motion with the wand still
+before and after it. The app tracks the tip's speed: motion starts when the
+speed rises above a start threshold, and ends when it stays below a lower
+end threshold for 0.3\,s, so a short pause inside a spell does not cut it.
+A motion shorter than 0.3\,s or longer than 4\,s, too small, or with the
+tip lost for more than 0.25\,s is discarded. Hand tremor, cameras and arm
+speed differ, so the thresholds are calibrated for each person and machine.
+
+\textbf{The app} has four parts; its calibration and recording flows are
+in Figure~\ref{fig:collection}.
+\begin{itemize}
+  \item \textbf{Calibrate.} Click the ball in a frozen camera image to set
+        its color, and see what is detected. A motion screen shows the
+        live tip speed with a slider for the threshold, and a guided step
+        (hold still, then wave) proposes the thresholds. A calibration can
+        be saved and reloaded.
+  \item \textbf{Record.} Pick a spell and start. The app repeats a
+        3-second countdown, waits for the gesture, captures it on its own
+        and shows its path. One cycle takes about 5\,s and needs no
+        keyboard; Escape or a mouse click pauses, and Escape resumes.
+  \item \textbf{Review.} Step through the recordings, each drawn with its
+        start and end, and accept or reject, relabel or delete them, with
+        one-handed shortcuts.
+  \item \textbf{Merge.} Datasets recorded in parallel can be merged; a
+        conflict is reported, never overwritten. Ours stay one dataset per
+        person, shared through git, and training consolidates them into
+        one table.
+\end{itemize}
+Each recording stores the tip's positions with timestamps, the spell, and
+the settings it was recorded with (Table~\ref{tab:data},
+Figure~\ref{fig:gallery}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{arch-collection.pdf}
+  \caption{Data collection, redrawn from the architecture document
+    (sections 2.2.1 and 2.2.2): (a) calibration, (b) recording. Vision and
+    motion detection run as in inference, with the same code and the
+    settings from calibration.}
+  \label{fig:collection}
+\end{figure}
+
+\begin{table}[!ht]
+  \centering\small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Gestures & 7,101 accepted (530 more rejected) \\
+    Spells & 7, with 1,009 to 1,020 each \\
+    People & 4, about 250 gestures of each spell per person \\
+    Camera & 640 $\times$ 480, 16 to 32 frames per second \\
+    One gesture & 1.5\,s and 44 positions (median) \\
+    \bottomrule
+  \end{tabular}
+  \caption{The dataset.}
+  \label{tab:data}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.86\linewidth]{spell-gallery.pdf}
+  \caption{Real training gestures, from the green circle to the red square.
+    The last column overlays 60 gestures of each spell.}
+  \label{fig:gallery}
+\end{figure}
+
+% ---------- 4 ----------
+\section*{4. Normalization}
+Gestures differ in length, speed and frame rate (16 to 32 frames per
+second, with frames where the tip is lost), but every model needs an input
+of fixed length. The shared library turns each gesture into the same
+\textbf{190 numbers} in four steps (Figure~\ref{fig:norm}):
+\begin{enumerate}
+  \item \textbf{Resample} to 64 points evenly spaced in time, by linear
+        interpolation, after multiplying $x$ by the frame's aspect ratio so
+        both axes are in frame-heights. Every gesture gets the same length
+        whatever the frame rate, and gaps where the tip was lost are
+        filled.
+  \item \textbf{Shift} the first point to $(0,0)$, so the place in the
+        frame does not matter.
+  \item \textbf{Steps.} Each of the 63 steps between neighboring points
+        becomes three numbers: $dx$ and $dy$, the direction of the
+        movement, and its magnitude $m = \sqrt{dx^2 + dy^2}$. The points are
+        equally spaced in time, so $m$ shows how fast that part of the
+        gesture was relative to the rest.
+  \item \textbf{Duration.} Add the gesture's duration $T$ in seconds, which
+        gives the absolute speed.
+\end{enumerate}
+One sample is therefore
+\[
+  \mathbf{x} = (dx_1, dy_1, m_1, \ldots, dx_{63}, dy_{63}, m_{63}, T),
+  \qquad 63 \times 3 + 1 = 190 \text{ numbers.}
+\]
+The size of the gesture is kept (nothing is rescaled), and so is the order
+of the steps: a spell drawn backward has the same shape, but every step
+points the other way.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{normalization.pdf}
+  \caption{Normalization of one real \emph{alohomora}, from the recording
+    to the model's input. (1) The 21 positions the camera recorded,
+    colored by time; the tip was lost for 219\,ms (red). (2) The path
+    resampled to 64 points evenly spaced in time, which fills the gap.
+    (3) The path shifted to start at $(0,0)$. (4) The 63 steps as arrows.
+    (5) What every model reads: the $dx$, $dy$ and magnitude of each step
+    (blue below zero, red above), followed by the duration.}
+  \label{fig:norm}
+\end{figure}
+
+% ---------- 5 ----------
+\section*{5. Training and Evaluation}
+We built one training tool for all four models: an MLP with
+PyTorch~\cite{pytorch}, and an SVM~\cite{libsvm}, logistic regression and a
+random forest~\cite{breiman} with scikit-learn~\cite{sklearn}. It runs
+\emph{experiments}. An experiment is a JSON
+file that names the model family, the hyperparameter values to try, how to
+validate and how to rank the candidates (Figure~\ref{fig:json}). Values are
+given as a list, or as a range spaced evenly or on a log scale; the tool
+tries every combination.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{minipage}{0.78\linewidth}
+\begin{verbatim}
+{
+  "name": "logreg-coarse",
+  "family": "logreg",
+  "validation": {"scheme": "kFold", "folds": 5},
+  "comparator": {"name": "byMetric", "settings":
+                 {"metric": "log_loss", "direction": "min"}},
+  "hyperparameters": {
+    "c": {"min": 0.0001, "max": 1000, "count": 8, "type": "log"}
+  }
+}
+\end{verbatim}
+  \end{minipage}
+  \caption{An experiment: the coarse search of logistic regression tries 8
+    values of $C$ from $10^{-4}$ to $10^{3}$ on a log scale, scores each by
+    5-fold cross-validation and ranks them by mean log loss.}
+  \label{fig:json}
+\end{figure}
+
+Every family goes through the same steps (Figure~\ref{fig:training}):
+\begin{enumerate}
+  \item \textbf{Consolidate.} The datasets become one training table with
+        a fingerprint, so every run states which data it used.
+  \item \textbf{Split} 80\% for training and 20\% for testing, by spell,
+        with a fixed seed. The test set is set aside until step 5.
+  \item \textbf{Explore.} Every candidate is scored by 5-fold
+        cross-validation on the training set (the held-out fold is the
+        validation data) and ranked by mean log loss, which rewards
+        confident right answers and punishes confident wrong ones. A
+        coarse search over wide ranges is followed by a fine search
+        around the best coarse candidates.
+  \item \textbf{Train} the winner on the whole training set.
+  \item \textbf{Test once:} accuracy, macro precision, recall and F1 (the
+        mean over the 7 spells), log loss, the confusion matrix and the
+        time per gesture. Every test gesture is also played in reverse: it
+        is not a spell, so it should get a low confidence.
+\end{enumerate}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{arch-training.pdf}
+  \caption{Training, redrawn from the architecture document (section 2.3):
+    its three functions, each with its inputs and outputs. The test set is
+    not touched until the final evaluation.}
+  \label{fig:training}
+\end{figure}
+The seed and the test fraction are options of every run, and the training
+data can be filtered, for example by author, to test on a person the model
+has not seen. Every run writes a report with its settings, seed, data
+fingerprint and results, so each number here can be traced to a run.
+
+\textbf{How each model learns.}
+\begin{itemize}
+  \item \textbf{MLP:} the 190 inputs are standardized, and the network is
+        trained with Adam and cross-entropy loss. It stops early on a
+        stopping set of 10\% of the training data (patience 15 epochs) and
+        keeps the weights of its best epoch, so the test set decides
+        nothing.
+  \item \textbf{SVM:} pairwise kernel SVMs, whose decision values a
+        calibration layer, fitted by cross-validation on the training set,
+        turns into probabilities.
+  \item \textbf{Logistic regression:} standardized inputs, a softmax over
+        the 7 spells and an L2 penalty of strength $1/C$.
+  \item \textbf{Random forest:} trees grown on bootstrap samples; the
+        probability of a spell is its share in the leaves a gesture
+        reaches, averaged over the trees.
+\end{itemize}
+
+Table~\ref{tab:search} sums up the searches and Figure~\ref{fig:search}
+shows every candidate. Reasonable settings score close together, and the
+fine search improves on the best coarse candidate by at most 19\% (the
+SVM); for the MLP the coarse winner stayed the winner. The MLP was searched
+and tested with seed 7536 (Vamshi's run), the other three with seed 42, so
+its test set is a different random 20\% of the same data, of the same size
+and spell balance. Seed 7536 was drawn at random and fixed before the
+search, after an earlier round with several seeds was discarded because
+choosing across their overlapping test sets would have leaked test data.
+
+\begin{table}[!ht]
+  \centering\small
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcc%
+      >{\raggedright\arraybackslash}Xrr@{}}
+    \toprule
+    Model & Searched (coarse; then fine) & Candidates & CV log loss
+      & Chosen setting & Time & Size \\
+    \midrule
+    MLP & layers, units, learning rate; then also dropout, weight decay
+      & 27 + 48 & $0.0140 \pm 0.0078$ & 1 layer of 128 units, learning
+      rate $10^{-4}$, dropout 0.1, weight decay $10^{-4}$ & 15:33
+      & 0.21\,MB \\
+    SVM & kernel, $C$, $\gamma$; then $\gamma$, degree, calibration
+      & 32 + 27 & $0.0085 \pm 0.0028$ & polynomial kernel, degree 3,
+      $C = 10$, $\gamma = 0.03$ & 4:31 & 0.96\,MB \\
+    Logistic regression & $C$ from $10^{-4}$ to $10^{3}$; then 0.3 to 3
+      & 8 + 7 & $0.0188 \pm 0.0074$ & $C = 0.65$ & 0:04 & 0.02\,MB \\
+    Random forest & trees, leaf size, inputs per split, criterion; then
+      trees, inputs per split & 36 + 9 & $0.0474 \pm 0.0049$ & 1,000
+      trees, 28 of 190 inputs per split, entropy & 9:33 & 12.2\,MB \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The hyperparameter searches. CV log loss: the winner's mean and
+    standard deviation over the 5 folds. Time: both searches on a laptop
+    (min:s). Size: the saved model.}
+  \label{tab:search}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{search-results.pdf}
+  \caption{Every candidate of every search: its mean cross-validation log
+    loss against the hyperparameter that matters most (both axes
+    logarithmic). Hollow: coarse search; filled: fine search; star: the
+    chosen setting.}
+  \label{fig:search}
+\end{figure}
+
+% ---------- 6 ----------
+\section*{6. Results}
+Table~\ref{tab:results} compares the four models, each on 1,421 test
+gestures, and Figure~\ref{fig:confusion} shows their few mistakes.
+
+\begin{table}[!ht]
+  \centering\small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Model & Accuracy & Macro P & Macro R & Macro F1 & Log loss
+      & \begin{tabular}[b]{@{}c@{}}Rejection\\AUC\end{tabular}
+      & \begin{tabular}[b]{@{}c@{}}ms per\\gesture\end{tabular} \\
+    \midrule
+    MLP$^{*}$ & 0.9944 & 0.9944 & 0.9944 & 0.9944 & 0.0177 & 0.903
+      & 0.009 \\
+    SVM~\cite{libsvm} & \textbf{0.9979} & \textbf{0.9979} & \textbf{0.9979}
+      & \textbf{0.9979} & \textbf{0.0090} & 0.705 & 0.054 \\
+    Logistic regression & 0.9972 & 0.9972 & 0.9972 & 0.9972 & 0.0182
+      & 0.758 & \textbf{0.005} \\
+    Random forest~\cite{breiman} & \textbf{0.9979} & \textbf{0.9979}
+      & \textbf{0.9979} & \textbf{0.9979} & 0.0401 & \textbf{0.995}
+      & 0.145 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Test results (P = precision, R = recall; best in bold). Log loss
+    scores the confidence on real spells (lower is better). Rejection AUC:
+    how well the confidence separates real spells from backward ones
+    (1 = perfectly, 0.5 = not at all). $^{*}$Tested on a different random
+    20\% of the same data (seed 7536).}
+  \label{tab:results}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{confusion-models.pdf}
+  \caption{Confusion matrices on the test spells. The SVM, logistic
+    regression and random forest make 3 or 4 mistakes in 1,421 gestures,
+    the MLP 8 on its own test set.}
+  \label{fig:confusion}
+\end{figure}
+
+\textbf{Naming spells: nearly a tie.} All four models name over 99.4\% of
+test spells correctly. The SVM, logistic regression and forest call the
+same silencio gesture revelio; 6 of the MLP's 8 mistakes are alohomora or
+reparo. Even the linear model is only one gesture behind the
+best, so normalized motion makes the spells easy to tell apart.
+
+\textbf{Rejecting backward spells: the real difference.} A backward spell
+should get a low confidence, so that no effect plays
+(Figure~\ref{fig:rejection}). The SVM and logistic regression are almost as
+sure of a backward spell as of a real one. The MLP is less sure, but at a
+threshold of 0.99 it still lets 26\% through, and recognizes only 94\% of
+real spells. Only the random forest separates
+them: from a threshold of 0.60 at most 5\% of backward spells trigger an
+effect, while 98\% of real spells are still recognized.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{rejection-curves.pdf}
+  \caption{What each confidence threshold lets through, on the test set.
+    Left: real spells recognized. Right: backward spells that would still
+    trigger an effect.}
+  \label{fig:rejection}
+\end{figure}
+
+\textbf{Why backward spells fool the models.} Some spells look like others
+drawn in reverse (Figure~\ref{fig:backward}). Of 203 backward silencios,
+the SVM called 173 revelio, logistic regression 199 and the MLP 146. The
+forest calls most of them revelio too, but with a low confidence.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\linewidth]{backward-spells.pdf}
+  \caption{Revelio and silencio drawn forward and backward (red), next to
+    the spell they are mistaken for.}
+  \label{fig:backward}
+\end{figure}
+
+% ---------- 7 ----------
+\section*{7. Conclusion}
+\begin{itemize}
+  \item \textbf{Naming spells is easy.} With normalized motion, every model
+        is above 99.4\% on held-out gestures.
+  \item \textbf{Rejecting non-spells is hard.} Models trained only on
+        spells can be very confident on motions that are not spells.
+  \item \textbf{Our choice: the random forest.} It names spells as well as
+        the others and is the only one whose confidence rejects backward
+        spells. It is the largest and slowest model (12\,MB,
+        0.15\,ms per gesture), which is still far below one camera frame.
+        Its threshold should be set on new recordings, not on the test set.
+        Running it live needs the other three families merged into the
+        shared library; today the live app can load only the MLP.
+  \item \textbf{Limits.} The test set has the same four people as the
+        training set, so a new person will likely see lower accuracy.
+  \item \textbf{Next.} Record motions that are not spells, and test on a
+        person the models have not seen.
+\end{itemize}
+
+% ---------- Team ----------
+\section*{Team Members and Contributions}
+\noindent\begin{tabular}{@{}ll@{}}
+    \textbf{Vamshi Ponnapalli} & ponnapalli.v@northeastern.edu \\
+    \textbf{Yuqi Yan} & yan.y4@northeastern.edu \\
+    \textbf{Xiaowen Zheng} & zheng.xiaow@northeastern.edu \\
+    \textbf{Mrunal Nirajkumar Shah} & shah.mr@northeastern.edu \\
+\end{tabular}
+
+% ---------- Bibliography ----------
+\needspace{12\baselineskip}  % if it can't fit, move it whole; never split
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{1pt}
+
+\bibitem{kawash} S.~Kawash, J.~M. Schwartz, and S.~C. Blum. System and
+  method for tracking a passive wand and actuating an effect based on a
+  detected wand path. U.S. Patent 10,699,557~B2, 2020.
+
+\bibitem{singh} J.~Singh. Real Harry Potter wand with computer vision.
+  Hackster.io project, 2019.
+  \url{https://www.hackster.io/jasmeet-singh/real-harry-potter-wand-with-computer-vision-520e3b}
+
+\bibitem{opencv} G.~Bradski. The OpenCV library. \emph{Dr.\ Dobb's Journal
+  of Software Tools}, 2000.
+
+\bibitem{sklearn} F.~Pedregosa et~al. Scikit-learn: Machine learning in
+  Python. \emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{libsvm} C.-C. Chang and C.-J. Lin. LIBSVM: A library for support
+  vector machines. \emph{ACM Transactions on Intelligent Systems and
+  Technology}, 2(3):27, 2011.
+
+\bibitem{pytorch} A.~Paszke et~al. PyTorch: An imperative style,
+  high-performance deep learning library. In \emph{NeurIPS}, 2019.
+
+\bibitem{breiman} L.~Breiman. Random forests. \emph{Machine Learning},
+  45(1):5--32, 2001.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

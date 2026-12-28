@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "family": "svm",
+  "labels": [
+    "alohomora",
+    "aparecum",
+    "expelliarmus",
+    "herbivicus",
+    "reparo",
+    "revelio",
+    "silencio"
+  ],
+  "normalization": {
+    "points": 64,
+    "version": 1
+  },
+  "hyperparameters": {
+    "kernel": "poly",
+    "c": 10,
+    "gamma": 0.03,
+    "degree": 3,
+    "coef0": 1.0,
+    "tolerance": 0.001,
+    "maxIterations": 1000000,
+    "calibrationC": 10,
+    "calibrationFolds": 5
+  },
+  "modelId": "svm-20261212-195143",
+  "metrics": {
+    "accuracy": 0.9978888106966924,
+    "macroF1": 0.9978922348618882,
+    "logLoss": 0.008970639983242355,
+    "labelAucMean": 0.9999797778560894,
+    "rejectionAuc": 0.7045503731352523
+  },
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "reportPath": "reports/svm/training/svm-20261212-195143"
+}

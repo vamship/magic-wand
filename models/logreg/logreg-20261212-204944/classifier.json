@@ -1,0 +1,32 @@
+{
+  "formatVersion": 1,
+  "family": "logreg",
+  "labels": [
+    "alohomora",
+    "aparecum",
+    "expelliarmus",
+    "herbivicus",
+    "reparo",
+    "revelio",
+    "silencio"
+  ],
+  "normalization": {
+    "points": 64,
+    "version": 1
+  },
+  "hyperparameters": {
+    "c": 0.646330407009565,
+    "tolerance": 0.0001,
+    "maxIterations": 1000
+  },
+  "modelId": "logreg-20261212-204944",
+  "metrics": {
+    "accuracy": 0.9971850809289233,
+    "macroF1": 0.997185017012846,
+    "logLoss": 0.018204099049109076,
+    "labelAucMean": 0.9995676980625259,
+    "rejectionAuc": 0.7583324625440946
+  },
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "reportPath": "reports/logreg/training/logreg-20261212-204944"
+}

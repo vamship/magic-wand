@@ -1,0 +1,21 @@
+{
+  "explorationRunId": "20261212-195047-svm-fine",
+  "candidate": 24,
+  "family": "svm",
+  "hyperparameters": {
+    "kernel": "poly",
+    "c": 10,
+    "gamma": 0.03,
+    "degree": 3,
+    "coef0": 1.0,
+    "tolerance": 0.001,
+    "maxIterations": 1000000,
+    "calibrationC": 10,
+    "calibrationFolds": 5
+  },
+  "seed": 42,
+  "testFraction": 0.2,
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "trainingGestures": 5680,
+  "testGestures": 1421
+}

@@ -1,0 +1,38 @@
+{
+  "photo": { "src": "assets/prof_pic.jpg", "alt": "mrunal" },
+  "greeting": "bello globo,",
+  "name": "mrunalnshah",
+  "headline": "I build end-to-end systems.",
+  "tagline": "ML/AI engineer · M.S. in AI at Northeastern",
+
+  "status": {
+    "updated": "Dec 2026",
+    "lines": [
+      { "label": "writing", "text": "two open books, <a href='books.html'>from first principles</a>" },
+      { "label": "studying", "text": "M.S. in AI, ML concentration, <a href='https://www.northeastern.edu/'>Northeastern</a>" },
+      { "label": "helping", "text": "Student Fellow, AI Makerspace" },
+      { "label": "last shipped", "text": "Magic Wand, webcam spell recognition <a href='entry.html?section=projects&id=magic-wand'>[read the build →]</a>" }
+    ]
+  },
+
+  "shipped": [
+    { "title": "Magic Wand · webcam spells", "result": "99.4% test accuracy", "href": "entry.html?section=projects&id=magic-wand" },
+    { "title": "Compliance AI · Silver Touch", "result": "85% rule-detection accuracy", "href": "entry.html?section=experience&id=silver-touch" },
+    { "title": "AI from First Principles", "result": "open book · Python + NumPy", "href": "books.html" },
+    { "title": "System Design from First Principles", "result": "open book · on GitHub", "href": "books.html" },
+    { "title": "Open study notes", "result": "125+ GitHub stars", "href": "cv.html#community" },
+    { "title": "Chest X-ray datasets · Kaggle", "result": "500+ downloads", "href": "cv.html#community" }
+  ],
+
+  "log": [
+    { "date": "2026-12", "text": "shipped Magic Wand, a webcam spell recognizer, for EECE5644" },
+    { "date": "2026-10", "text": "started as AI Makerspace Student Fellow" },
+    { "date": "2026-09", "text": "started M.S. in AI at Northeastern" },
+    { "date": "2026-05", "text": "shipped compliance AI, finished Silver Touch internship" },
+    { "date": "2026-01", "text": "Samsung Fellowship (Grade 2), Cohort 7" }
+  ],
+
+  "bio": "I read, code, listen, eat, and lose hours playing games. I'm the kind of person who gets obsessed with ideas, projects, late-night conversations, and anything that feels alive — anything with a little <span class='bang' tabindex='0'>BANG! <span class='bang-tooltip'> (qu)Bit, Atoms, Neurons, Genes</span></span> Treks, cold winds, long roads, and snowy mountains are my system reboot. I'm spiritual but in my own way, and just a normal fedora user.",
+
+  "announcement": ""
+}

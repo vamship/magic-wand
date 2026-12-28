@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "name": "logreg-fine",
+  "family": "logreg",
+  "validation": {"scheme": "kFold", "folds": 5},
+  "comparator": {
+    "name": "byMetric",
+    "settings": {"metric": "log_loss", "direction": "min"}
+  },
+  "hyperparameters": {
+    "c": {"min": 0.3, "max": 3, "count": 7, "type": "log"}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "formatVersion": 1,
+  "name": "forest-fine",
+  "family": "forest",
+  "validation": {"scheme": "kFold", "folds": 5},
+  "comparator": {
+    "name": "byMetric",
+    "settings": {"metric": "log_loss", "direction": "min"}
+  },
+  "hyperparameters": {
+    "treeCount": [300, 600, 1000],
+    "minSamplesLeaf": [1],
+    "featureFraction": {"min": 0.15, "max": 0.6, "count": 3, "type": "log"},
+    "criterion": ["entropy"]
+  }
+}

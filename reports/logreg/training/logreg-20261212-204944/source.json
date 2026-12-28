@@ -1,0 +1,15 @@
+{
+  "explorationRunId": "20261212-204937-logreg-fine",
+  "candidate": 3,
+  "family": "logreg",
+  "hyperparameters": {
+    "c": 0.646330407009565,
+    "tolerance": 0.0001,
+    "maxIterations": 1000
+  },
+  "seed": 42,
+  "testFraction": 0.2,
+  "trainingDataFingerprint": "6bfd0c2d772c73c2bfed28a8af6f3a3bdb62c80557edab05a9e7479a1cd80bab",
+  "trainingGestures": 5680,
+  "testGestures": 1421
+}

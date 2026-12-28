@@ -1,0 +1,67 @@
+[
+  {
+    "heading": "situation,",
+    "text": "The wands at Universal's Harry Potter parks track a reflective tip with infrared cameras. We wanted the same magic from a laptop webcam and a ping-pong ball on a stick: draw a spell in the air, and the computer names it, or does nothing if it wasn't a spell."
+  },
+  {
+    "heading": "task,",
+    "text": "A team of four, for EECE5644 (Machine Learning and Pattern Recognition) at Northeastern. Together we designed the method, from normalization to the training framework, built the live app, and recorded the data. Vamshi built the data collection app. I built three of the four model families (SVM, logistic regression, random forest), ran the comparison, and wrote the final report and the talk."
+  },
+  {
+    "heading": "action,",
+    "text": "One shared library runs everywhere, so a gesture seen live goes through exactly the code the training data went through.",
+    "image": "assets/cv/magic-wand/architecture.png",
+    "caption": "The live pipeline, as our architecture document draws it. Blue boxes are the shared library."
+  },
+  {
+    "subheading": "the pipeline, live",
+    "text": "Find the ball by its color, cut its motion into a gesture by speed, turn the gesture into numbers, classify, and cast only when the model is confident:",
+    "image": "assets/cv/magic-wand/pipeline.gif",
+    "caption": "One real alohomora from the test set, replayed through our own code."
+  },
+  {
+    "subheading": "recording our own data",
+    "text": "No dataset existed, so we recorded one: 7,101 gestures of 7 spells, about 250 of each per person. The app calibrates to any wand and room, captures hands-free, and lets you review, relabel, or reject every take.",
+    "image": "assets/cv/magic-wand/collection.jpg",
+    "caption": "The collection app, reviewing 1,863 of my recordings."
+  },
+  {
+    "image": "assets/cv/magic-wand/spells.png",
+    "caption": "Real recorded spells, from the green circle to the red square. The last column overlays 60 of each."
+  },
+  {
+    "subheading": "190 numbers per gesture",
+    "text": "Every gesture is resampled to 64 points equally spaced in time, shifted to start at (0, 0), and turned into 63 steps of (dx, dy, magnitude) plus its duration. Frame rate and dropped frames stop mattering; direction and speed stay.",
+    "image": "assets/cv/magic-wand/normalize.gif",
+    "caption": "A real gesture whose ball was lost for 219 ms, normalized step by step."
+  },
+  {
+    "subheading": "a fair test",
+    "text": "An 80/20 split by spell, 5-fold cross-validation ranked by log loss (a coarse search, then a fine one), and the test set read once. Every test gesture is also played backward: same shape, wrong direction, so it must not count as a spell.",
+    "image": "assets/cv/magic-wand/backward.png",
+    "caption": "Revelio and silencio, forward and backward (red), next to the spell each is mistaken for."
+  },
+  {
+    "heading": "result,",
+    "items": [
+      "99.4% to 99.8% test accuracy for all four models, on 1,421 held-out gestures",
+      "backward spells told them apart: rejection AUC 0.99 for the random forest, 0.90 for the MLP, 0.70 for the SVM",
+      "0.01 ms per gesture for the MLP, which runs in the live app"
+    ],
+    "image": "assets/cv/magic-wand/confusion.png",
+    "caption": "Test mistakes of each model. The MLP was tested on its own random 20% of the data."
+  },
+  {
+    "image": "assets/cv/magic-wand/rejection.png",
+    "caption": "Raising the confidence threshold: only the random forest stops backward spells while still recognizing real ones."
+  },
+  {
+    "heading": "stack,",
+    "items": [
+      "language: Python, NumPy",
+      "vision: OpenCV color tracking",
+      "models: PyTorch (MLP), scikit-learn (SVM, logistic regression, random forest)",
+      "apps: local web apps on FastAPI; uv workspace, pytest"
+    ]
+  }
+]
